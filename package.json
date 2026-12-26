@@ -1,0 +1,6 @@
+{
+  "name": "lantern-durham",
+  "private": true,
+  "description": "Browser check of the prototype's totals",
+  "devDependencies": { "playwright": "1.63.0" }
+}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lantern-durham"
+version = "0.1.0"
+description = "Machine learning forecasts of where recorded crime clusters in Durham City, England"
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.2", "pyarrow>=16"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+lantern = "lantern.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
