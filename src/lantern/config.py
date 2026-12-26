@@ -45,3 +45,9 @@ DEPRIVATION = RAW / "deprivation" / "iod2025_file7.csv"
 DEPRIVATION_URL = ("https://assets.publishing.service.gov.uk/media/691ded56d140bbbaa59a2a7d/"
                    "File_7_IoD2025_All_Ranks_Scores_Deciles_Population_Denominators.csv")
 DEPRIVATION_SHA256 = "b1b716aa2e476449f987b9de3e08255b4794eabfd270626de5de18b2f5eff3ef"
+
+# Older months, kept apart so Phases 1 and 2 still describe the latest 36.
+HISTORY = ROOT / "data" / "history"
+HISTORY_FIRST, HISTORY_LAST = "2014-11", "2025-10"
+# Each archive holds about 36 months. Later archives come first, because they carry corrections.
+ARCHIVES = ("2026-09", "2023-10", "2020-10", "2017-10")
