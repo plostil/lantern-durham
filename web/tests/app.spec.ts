@@ -190,3 +190,22 @@ test("uses the agreed wording", async ({ page }) => {
   for (const word of ["dangerous", "avoid", "hotspot", "next month"]) expect(text).not.toContain(word);
   for (const words of ["not a durham constabulary service", "not risk per person", "openstreetmap contributors"]) expect(text).toContain(words);
 });
+
+test("reads its figures from the right place and says so", async ({ page }, info) => {
+  const asked: string[] = [];
+  page.on("request", (q) => asked.push(new URL(q.url()).pathname));
+  await open(page);
+  const [wanted, other, words] = info.project.name === "live"
+    ? ["/api/release", "/data/release.json", "The project database"]
+    : ["/data/release.json", "/api/release", "A file saved with this page"];
+  expect(asked).toContain(wanted);
+  expect(asked).not.toContain(other);
+  await expect(page.locator(".version")).toContainText(words);
+  await expect(page.locator(".version")).toContainText(r.version.data.slice(0, 8));
+});
+
+test("says so when the figures cannot be loaded", async ({ page }) => {
+  await page.route(/release/, (route) => route.fulfill({ status: 503 }));
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText("could not be loaded");
+});

@@ -1,0 +1,16 @@
+# A database for your own computer. The password is only for this local copy, which other computers cannot reach.
+services:
+  database:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: lantern
+      POSTGRES_PASSWORD: lantern
+      POSTGRES_DB: lantern
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck: # over the network, because setup answers locally before it is finished
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lantern"]
+      interval: 2s
+      retries: 45
+    volumes: ["database:/var/lib/postgresql/data"]
+volumes:
+  database:

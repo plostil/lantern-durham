@@ -71,6 +71,8 @@ def main():
     sub.add_parser("history", help="retest the model on 108 older months and report")
     sub.add_parser("streets", help="fetch the app's street map")
     sub.add_parser("release", help="write the figures the app shows")
+    sub.add_parser("load", help="put the figures in the database")
+    sub.add_parser("serve", help="run the website with its database")
     a = p.parse_args()
     if a.command == "phase2":
         from .phase2 import phase2
@@ -81,6 +83,12 @@ def main():
     if a.command == "release":
         from .release import release
         sys.exit(release())
+    if a.command == "load":
+        from lantern_app.database import main as load
+        sys.exit(load())
+    if a.command == "serve":
+        from lantern_app.server import serve
+        sys.exit(serve())
     if a.command == "history":
         from .history import history
         sys.exit(history())

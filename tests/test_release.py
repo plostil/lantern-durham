@@ -1,11 +1,12 @@
 import json
+import subprocess
 
 import numpy as np
 import pandas as pd
 import pytest
 import shapely
 
-from lantern import config, streets
+from lantern import config, release, streets
 from lantern.loader import cell_of
 from lantern.release import NEXT, TOP, nearest, ranks, reference, shaded, sites
 
@@ -120,3 +121,10 @@ def test_street_file_says_where_it_came_from():
     d = json.loads((config.WEB_DATA / "streets.json").read_text())
     assert d["source"]["release"] == streets.RELEASE and "ODbL" in d["source"]["licence"]
     assert {f["properties"]["k"] for f in d["features"]} >= {"major", "middle", "minor", "path", "water", "green", "rail"}
+
+
+def test_a_shallow_copy_does_not_name_the_wrong_commit(monkeypatch, tmp_path):
+    git = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True)
+    git("clone", "--depth", "1", config.ROOT.as_uri(), str(tmp_path / "copy"))
+    monkeypatch.setattr(release, "ROOT", tmp_path / "copy")
+    assert release.model_commit() is None

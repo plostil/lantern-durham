@@ -1,0 +1,41 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      database:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: lantern
+          POSTGRES_PASSWORD: lantern
+          POSTGRES_DB: lantern
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U lantern" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://lantern:lantern@localhost:5432/lantern
+      LANTERN_TEST_DATABASE_URL: postgresql://lantern:lantern@localhost:5432/lantern
+      LANTERN_PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: pyproject.toml }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: pip install -e ".[dev]"
+      # The prototype check uses the browser package in the project folder; the site tests use the one in web/.
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: pytest
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npm test
+        working-directory: web

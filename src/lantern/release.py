@@ -1,10 +1,13 @@
 """Write the one file of figures that the app shows. The app itself never trains a model."""
+import hashlib
 import json
+import subprocess
 
 import numpy as np
 import pandas as pd
+import sklearn
 
-from .config import (KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, SIDE, WEB_DATA)
+from .config import (KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
 from .evaluate import by_type, slots
 from .loader import cell_of, raw_files, read_raw
 from .model import BENCHMARK, MAIN, forecast
@@ -64,6 +67,24 @@ def forecast_entry(counts, months, upcoming):
     }
 
 
+def model_commit():
+    """The commit that last changed the model code, or None if git cannot tell or changes are not yet committed."""
+    git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout.strip()
+    try:
+        if git("rev-parse", "--is-shallow-repository") == "true":
+            return None  # the history is cut short, so git would name the wrong commit
+        path = "src/lantern/model.py"
+        return None if git("status", "--porcelain", "--", path) else git("log", "-1", "--format=%H", "--", path)[:12] or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def data_checksum():
+    """One SHA-256 over the checksums of the police files, in month order."""
+    files = json.loads((REPORTS / "raw_manifest.json").read_text())
+    return hashlib.sha256("\n".join(f["sha256"] for f in files).encode()).hexdigest()
+
+
 def build():
     months, counts, cube = load()
     full = pd.read_parquet(PROCESSED / "monthly_counts.parquet")
@@ -88,7 +109,9 @@ def build():
             "places": "© OpenStreetMap contributors, Open Database License (ODbL) 1.0",
         },
         "version": {"forecastMonth": upcoming, "firstMonth": months[0], "lastMonth": months[-1],
-                    "recommended": "average" if phase2["verdict"]["use"] == BENCHMARK else "model"},
+                    "recommended": "average" if phase2["verdict"]["use"] == BENCHMARK else "model",
+                    "method": f"Gradient-boosted trees with a Poisson loss, scikit-learn {sklearn.__version__}",
+                    "code": model_commit(), "data": data_checksum()},
         "grid": {"columns": NX, "rows": NY, "west": LON0, "north": LAT0, "width": SIDE / KX, "height": SIDE / KY},
         "squares": [{"ref": reference(c), "near": nearest(c), **({"site": site[c]} if c in site else {})} for c in range(N_CELLS)],
         "months": months,
@@ -109,6 +132,6 @@ def release(dest=None):
     dest = dest or WEB_DATA / "release.json"
     data = build()
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    dest.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
     print(f"Forecast for {data['version']['forecastMonth']}, {dest.stat().st_size / 1e3:.0f} KB: {dest}")
     return 0

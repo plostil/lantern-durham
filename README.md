@@ -4,7 +4,7 @@ A machine learning project that forecasts which 250 m squares of Durham City, En
 
 It forecasts places, never people. This is an independent project, not a Durham Constabulary service.
 
-**Status:** Phases 1 and 2 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, has its first stage: a street map with the forecast. The database, logins and shared log come next. See [PLAN.md](PLAN.md).
+**Status:** Phases 1 and 2 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, has its first two stages: a street map with the forecast, and a database and server behind it. Logins and the shared log come next. See [PLAN.md](PLAN.md).
 
 ## Results so far
 
@@ -39,6 +39,35 @@ Open the address it prints. The site shows:
 - the test results, including where the forecast is less fair
 
 It loads nothing from other sites, so it works offline once installed.
+
+## Run it with the database
+
+The map above reads a saved file. This runs the same site from a PostgreSQL database, which logins and the shared log will need.
+
+You need [Docker](https://docs.docker.com/get-docker/), or your own PostgreSQL 15 or later with PostGIS. Set up Python first, as described in [Run the pipeline](#run-the-pipeline). Then, from the project folder:
+
+```bash
+docker compose up -d --wait
+export DATABASE_URL=postgresql://lantern:lantern@localhost:5432/lantern
+python -m lantern load
+(cd web && npm ci && npm run build)
+python -m lantern serve
+```
+
+On Windows PowerShell, use `$env:DATABASE_URL = "postgresql://lantern:lantern@localhost:5432/lantern"` for the second line, and run the commands in brackets one at a time inside `web`.
+
+Open <http://localhost:8000>. To stop, press Ctrl+C and run `docker compose down`. The database keeps its contents.
+
+`load` creates the tables if needed, stores the figures and reads them back. If anything differs from the file, or any figure breaks a rule, nothing changes and the previous figures stay on show. Loading the same figures again does nothing.
+
+| Address | Returns |
+|---|---|
+| `/api/release` | Everything the site shows |
+| `/api/forecasts/Burglary` | Both forecasts for one crime type, or `all`. Drugs, weapons and types with too few incidents are refused, with the reason |
+| `/api/squares` | Square outlines as GeoJSON |
+| `/api/health` | Whether the server is up. It does not check the database |
+
+The database holds counts per square, month and type, not individual police records. The website connects with a role that can only read, and the tables refuse a forecast for drugs or weapons.
 
 ## Run the pipeline
 
@@ -84,6 +113,13 @@ Run the tests:
 pytest
 ```
 
+The database tests are skipped unless `LANTERN_TEST_DATABASE_URL` is set. Each one makes its own temporary database and removes it, so the login must be allowed to create databases. With the Docker database running:
+
+```bash
+export LANTERN_TEST_DATABASE_URL=postgresql://lantern:lantern@localhost:5432/lantern
+pytest
+```
+
 Test the site, including accessibility checks and a check that it asks nothing of other sites:
 
 ```bash
@@ -92,6 +128,8 @@ npx playwright install chromium
 npm run build
 npm test
 ```
+
+With `DATABASE_URL` set, the site tests run twice: against the saved file and against the server. GitHub runs the tests at each push, except the one that compares the site's figures with the pipeline's output, which needs the police files.
 
 ## What it builds
 

@@ -1,10 +1,11 @@
-import { AVERAGE, MODEL, type Release } from "./data";
+import { AVERAGE, live, MODEL, type Release } from "./data";
 import { lower, month, percent } from "./words";
 
 const LONG = "All earlier months";
 
 export function Results({ r }: { r: Release }) {
   const { recent, older } = r.tests;
+  const v = r.version;
   const deprived = recent.groups?.find((g) => g.method === AVERAGE && g.group.startsWith("Most"));
   const won = Object.entries(older.leads).filter(([, v]) => v.result === "model").sort((a, b) => b[1].mean_gap - a[1].mean_gap);
   const burglary = older.leads["Burglary"];
@@ -50,6 +51,12 @@ export function Results({ r }: { r: Release }) {
             </p>
           </div>
         )}
+        <h3 id="version">Which model and data made these figures</h3>
+        <dl className="version">
+          <dt>Police data</dt><dd>{month(v.firstMonth)} to {month(v.lastMonth)}, fingerprint {v.data.slice(0, 8)}</dd>
+          <dt>Model</dt><dd>{v.method}{v.code && `, code version ${v.code.slice(0, 7)}`}</dd>
+          <dt>Read from</dt><dd>{live ? "The project database" : "A file saved with this page"}</dd>
+        </dl>
       </div>
     </section>
   );

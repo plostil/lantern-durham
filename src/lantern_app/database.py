@@ -1,0 +1,88 @@
+"""Set up the database and load the published figures into it."""
+import hashlib
+import json
+import os
+
+import psycopg
+from psycopg.conninfo import conninfo_to_dict
+
+from lantern.config import ROOT, WEB_DATA
+
+from . import figures
+
+MIGRATIONS = ROOT / "db"
+LOCK = 20261101  # any fixed number: stops two loads running at once
+
+
+class LoadError(Exception):
+    """The figures were refused. Whatever was on show before is still there."""
+
+
+def url():
+    value = os.environ.get("DATABASE_URL")
+    if not value:
+        raise LoadError("Set DATABASE_URL to the database's address. The README shows how.")
+    try:
+        good = "@" not in conninfo_to_dict(value).get("host", "")
+    except psycopg.Error:
+        good = False
+    if not good:  # the usual message would repeat part of the password
+        raise LoadError("DATABASE_URL is not a valid address. Characters such as % and @ in a password must be written as %25 and %40.")
+    return value
+
+
+def migrate(conn, folder=MIGRATIONS):
+    """Run each numbered SQL file once, in order. A file that has run must not change afterwards."""
+    conn.execute("""create table if not exists schema_migrations (
+                      name text primary key, checksum text not null, applied_at timestamptz not null default now())""")
+    done = dict(conn.execute("select name, checksum from schema_migrations").fetchall())
+    for path in sorted(folder.glob("*.sql")):
+        body = path.read_text(encoding="utf-8")
+        digest = hashlib.sha256(body.encode()).hexdigest()
+        if path.name in done:
+            if done[path.name] != digest:
+                raise LoadError(f"{path.name} has changed since it was applied. Add a new numbered file instead.")
+            continue
+        conn.execute(body)
+        conn.execute("insert into schema_migrations (name, checksum) values (%s, %s)", (path.name, digest))
+
+
+def load(data, dsn=None):
+    """Put one set of figures on show. Everything happens in one transaction, so it all works or nothing changes.
+
+    Returns "loaded", "switched back" for a set that was loaded before, or "unchanged".
+    """
+    dsn = dsn or url()
+    try:
+        figures.check(data)
+        with psycopg.connect(dsn) as conn:
+            conn.execute("select pg_advisory_xact_lock(%s)", (LOCK,))
+            migrate(conn)
+            digest = figures.checksum(data)
+            now = figures.current(conn)
+            if now and now[1] == digest:
+                return "unchanged"
+            known = conn.execute("select id from model_versions where checksum = %s", (digest,)).fetchone()
+            figures.write_squares(conn, data)
+            version = known[0] if known else figures.write(conn, data)
+            if figures.read(conn, version) != data:
+                raise LoadError("The figures read back from the database differ from the file, so they were not loaded.")
+            conn.execute("update model_versions set is_current = false where is_current")
+            conn.execute("update model_versions set is_current = true where id = %s", (version,))
+            return "switched back" if known else "loaded"
+    except psycopg.OperationalError as e:
+        raise LoadError(f"The database could not be reached: {e}") from e
+    except (psycopg.Error, AttributeError, KeyError, IndexError, TypeError, ValueError) as e:
+        raise LoadError(f"The figures were refused: {type(e).__name__}: {e}") from e
+
+
+def main(path=None):
+    path = path or WEB_DATA / "release.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        result = load(data)
+    except (LoadError, OSError, json.JSONDecodeError) as e:
+        print(f"Not loaded. {e}")
+        return 1
+    print(f"Forecast for {data['version']['forecastMonth']}: {result}. Version {figures.checksum(data)[:8]}.")
+    return 0

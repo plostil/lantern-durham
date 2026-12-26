@@ -7,7 +7,7 @@ type Lead = Verdict & { result: string; mean_gap: number; average: number; model
 type Group = { group: string; method: string; flagged: number; recorded: number; per_month: number; busiest_month: number; busiest_year: number; right: number };
 
 export type Release = {
-  version: { forecastMonth: string; firstMonth: string; lastMonth: string; recommended: "average" | "model" };
+  version: { forecastMonth: string; firstMonth: string; lastMonth: string; recommended: "average" | "model"; method: string; code: string | null; data: string };
   grid: { columns: number; rows: number; west: number; north: number; width: number; height: number };
   squares: { ref: string; near: string; site?: [name: string, share: number] }[];
   months: string[];
@@ -30,7 +30,15 @@ async function json<T>(name: string): Promise<T> {
   if (!r.ok) throw new Error(`${name}: ${r.status}`);
   return r.json();
 }
-export const loadRelease = () => json<Release>("release");
+/** Set by the server. Without it, the site reads the figures saved with it. */
+const api = document.querySelector<HTMLMetaElement>('meta[name="lantern-api"]')?.content;
+export const live = api !== undefined;
+export async function loadRelease(): Promise<Release> {
+  if (!api) return json("release");
+  const r = await fetch(`${api}/release`);
+  if (!r.ok) throw new Error(`release: ${r.status}`);
+  return r.json();
+}
 export const loadStreets = () => json<GeoJSON.FeatureCollection>("streets");
 
 /** Incidents by square for one type: rows are months, columns are squares. "all" leaves out drugs and weapons. */
