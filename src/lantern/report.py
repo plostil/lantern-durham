@@ -13,16 +13,16 @@ def name(month):
 
 
 def n(v):
-    return f"{int(v):,}"
+    return f"{round(v):,}"
 
 
 def pct(a, b):
     return f"{100 * a / b:.1f}%" if b else "0.0%"
 
 
-def table(head, rows, right=1):
+def table(head, rows, right=1, text=()):
     line = lambda r: "| " + " | ".join(str(c) for c in r) + " |"
-    rule = ["---" if i < right else "---:" for i in range(len(head))]
+    rule = ["---" if i < right or head[i] in text else "---:" for i in range(len(head))]
     return "\n".join([line(head), line(rule), *map(line, rows)])
 
 

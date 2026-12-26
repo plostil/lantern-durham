@@ -38,3 +38,10 @@ CRIME_TYPES = (
 
 # Months Durham resubmitted, from https://data.police.uk/changelog/ (read 26 December 2026).
 RESUBMITTED = ("2024-03", "2025-04", "2025-05", "2026-02")
+
+# English Indices of Deprivation 2025, File 7, from
+# https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025
+DEPRIVATION = RAW / "deprivation" / "iod2025_file7.csv"
+DEPRIVATION_URL = ("https://assets.publishing.service.gov.uk/media/691ded56d140bbbaa59a2a7d/"
+                   "File_7_IoD2025_All_Ranks_Scores_Deciles_Population_Denominators.csv")
+DEPRIVATION_SHA256 = "b1b716aa2e476449f987b9de3e08255b4794eabfd270626de5de18b2f5eff3ef"

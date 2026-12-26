@@ -67,5 +67,9 @@ def main():
     sub = p.add_subparsers(dest="command", required=True)
     one = sub.add_parser("phase1", help="download, clean, compare with the prototype and report")
     one.add_argument("--skip-prototype", action="store_true", help="do not run the browser comparison")
+    sub.add_parser("phase2", help="test the model against the baselines and report")
     a = p.parse_args()
+    if a.command == "phase2":
+        from .phase2 import phase2
+        sys.exit(phase2())
     sys.exit(phase1(a.skip_prototype))

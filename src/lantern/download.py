@@ -1,4 +1,5 @@
 """Fetch Durham street-level crime from data.police.uk through its own download form."""
+import hashlib
 import http.cookiejar
 import json
 import re
@@ -8,7 +9,7 @@ import urllib.request
 import zipfile
 from datetime import datetime, timezone
 
-from .config import FORCE, MONTHS, RAW
+from .config import DEPRIVATION, DEPRIVATION_SHA256, DEPRIVATION_URL, FORCE, MONTHS, RAW
 from .loader import file_month, month_range
 
 SITE = "https://data.police.uk"
@@ -77,3 +78,15 @@ def download(dest=RAW):
         "downloaded": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     }, indent=2) + "\n")
     return out
+
+
+def download_deprivation(dest=DEPRIVATION, url=DEPRIVATION_URL):
+    """Fetch the official deprivation file once, and refuse it if its contents have changed."""
+    if not dest.exists():
+        with urllib.request.urlopen(url, timeout=60) as r:
+            body = r.read()
+        if hashlib.sha256(body).hexdigest() != DEPRIVATION_SHA256:
+            raise RuntimeError("The deprivation file differs from the one this project was checked with.")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(body)
+    return dest
