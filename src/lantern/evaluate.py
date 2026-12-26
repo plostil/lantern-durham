@@ -1,6 +1,7 @@
 """Month-by-month testing, following docs/phase2_protocol.md."""
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 
 from .model import BASELINES, BENCHMARK, FEATURES, LEARNERS, LOOKBACK, MAIN, features, fit, forecast
 
@@ -41,19 +42,21 @@ def score(actual, expected, active):
     }
 
 
-def backtest(counts, months, names=(*BASELINES, *LEARNERS), test=TEST_MONTHS):
+def _month(counts, months, t, names):
+    """Forecast and score month t. Every method is handed the earlier months only."""
+    active = counts[:t].sum(axis=0) > 0
+    p = {name: forecast(name, counts[:t], months, t) for name in names}
+    return p, [{"method": n, "month": months[t], **score(counts[t], v, active)} for n, v in p.items()]
+
+
+def backtest(counts, months, names=(*BASELINES, *LEARNERS), test=TEST_MONTHS, jobs=1):
     """Forecast each of the last `test` months from earlier months. Returns (scores, forecasts)."""
-    rows, forecasts = [], {n: [] for n in names}
-    for t in range(len(months) - test, len(months)):
-        active = counts[:t].sum(axis=0) > 0
-        for name in names:
-            p = forecast(name, counts[:t], months, t)
-            forecasts[name].append(p)
-            rows.append({"method": name, "month": months[t], **score(counts[t], p, active)})
-    df = pd.DataFrame(rows)
+    done = Parallel(n_jobs=jobs)(delayed(_month)(counts, months, t, names)
+                                 for t in range(len(months) - test, len(months)))
+    df = pd.DataFrame([row for _, rows in done for row in rows])
     for c in ("caught", "caught_active", "best_possible"):
         df[f"{c}_share"] = df[c] / df["recorded"].where(df["recorded"] > 0)
-    return df, {n: np.array(v) for n, v in forecasts.items()}
+    return df, {n: np.array([p[n] for p, _ in done]) for n in names}
 
 
 def wide(scores, column="caught_share"):
@@ -85,6 +88,15 @@ def gap_interval(gaps, draws=10_000):
     g = np.asarray(gaps, float)
     means = np.random.default_rng(0).choice(g, (draws, len(g))).mean(axis=1)
     return tuple(np.percentile(means, [2.5, 97.5]))
+
+
+def block_interval(gaps, level=95, block=12, draws=10_000):
+    """Interval for the mean monthly gap, resampling runs of 12 months because nearby months are alike."""
+    g = np.asarray(gaps, float)
+    starts = np.random.default_rng(0).integers(0, len(g) - block + 1, (draws, -(-len(g) // block)))
+    picks = (starts[:, :, None] + np.arange(block)).reshape(draws, -1)[:, :len(g)]
+    edge = (100 - level) / 2
+    return tuple(np.percentile(g[picks].mean(axis=1), [edge, 100 - edge]))
 
 
 def by_type(cube, months, types, test=TEST_MONTHS):

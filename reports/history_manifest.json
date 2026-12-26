@@ -1,0 +1,530 @@
+[
+  {
+    "file": "archive_2017-10/2014-11-durham-street.csv",
+    "sha256": "80e290d3a9453128c158c650eb2b5e46c237e349c3fb7a8cddccb9eb730ca2a1"
+  },
+  {
+    "file": "archive_2017-10/2014-12-durham-street.csv",
+    "sha256": "30120be61fc53151258ab84721b97940026e0154cdf241aa48b6b1ee30e21501"
+  },
+  {
+    "file": "archive_2017-10/2015-01-durham-street.csv",
+    "sha256": "9740e10c984eda2d2ba1423588499a0bd7846ef5703bcfd70ccf4880071f9766"
+  },
+  {
+    "file": "archive_2017-10/2015-02-durham-street.csv",
+    "sha256": "101f4d63386feeb1974de70427a795dfbe485d29d5b8baa6752295382f4a3319"
+  },
+  {
+    "file": "archive_2017-10/2015-03-durham-street.csv",
+    "sha256": "5432d89555d21a08b4b852fe294bf76a7c6c72389ba60145b7b6a6bb06303146"
+  },
+  {
+    "file": "archive_2017-10/2015-04-durham-street.csv",
+    "sha256": "216197d1064ca9ec48b385d2280fe11af67a191d9f3f39a2e4b858e76d271b78"
+  },
+  {
+    "file": "archive_2017-10/2015-05-durham-street.csv",
+    "sha256": "68f7554c55c36c281aeef7bd76d2b3757c1bf9bf74e4a02a9dd1cdd1468899f7"
+  },
+  {
+    "file": "archive_2017-10/2015-06-durham-street.csv",
+    "sha256": "84dccc43a7cba8aafe627cc3756458c97c7ea540f59486d2db7ce790d6eba619"
+  },
+  {
+    "file": "archive_2017-10/2015-07-durham-street.csv",
+    "sha256": "218ae16bc4a50f374f70d5306e8161ff2b94cd9622d7de87248e5755f3558e8e"
+  },
+  {
+    "file": "archive_2017-10/2015-08-durham-street.csv",
+    "sha256": "2e7c54926487c51e518584efb576bbb9790b0aa007ecf9fa57c6a60e65d61e32"
+  },
+  {
+    "file": "archive_2017-10/2015-09-durham-street.csv",
+    "sha256": "9437fb7587e4920ee7042724bf7bf026d18c7db374e0de22f52a5e2bbdd6e4d0"
+  },
+  {
+    "file": "archive_2017-10/2015-10-durham-street.csv",
+    "sha256": "41dd7a2a04ea611bd994d55fa9d34de1335a1e3f996c8600f7675f5f3dcce497"
+  },
+  {
+    "file": "archive_2017-10/2015-11-durham-street.csv",
+    "sha256": "1700b643d8f4f855d57f18865aaada53ebb559e7fcdfa2b700c684466a2a8c20"
+  },
+  {
+    "file": "archive_2017-10/2015-12-durham-street.csv",
+    "sha256": "0c4404723599652b96aa95956f80f6e6daf34a19a8ad9b42b75f225eaef15dfb"
+  },
+  {
+    "file": "archive_2017-10/2016-01-durham-street.csv",
+    "sha256": "2e25b4a5f7e9e129bf47fba545d68c9563d76909553c86ffd74891f58508da0c"
+  },
+  {
+    "file": "archive_2017-10/2016-02-durham-street.csv",
+    "sha256": "76715bb64b9b6e8e4f5cbcfa2d3dc92c2003e0e38ebf8a5d2382befb27482ef9"
+  },
+  {
+    "file": "archive_2017-10/2016-03-durham-street.csv",
+    "sha256": "80c51a97582315e13c0376c52ad010f20204119e479353ce13fd5fbc31102f79"
+  },
+  {
+    "file": "archive_2017-10/2016-04-durham-street.csv",
+    "sha256": "ad8c204c6df2b9ff12e987f220ac765e4536ec54c43cae54d178f5084669ccaf"
+  },
+  {
+    "file": "archive_2017-10/2016-05-durham-street.csv",
+    "sha256": "3a1c4d988fea657fa8ef8d4911764be57d4feecedabdd45a7610ecaeaf99ba38"
+  },
+  {
+    "file": "archive_2017-10/2016-06-durham-street.csv",
+    "sha256": "9c7c52bf39486260206502f60e62079b7c225c0a0d273695c44f0b1682f6533f"
+  },
+  {
+    "file": "archive_2017-10/2016-07-durham-street.csv",
+    "sha256": "cfd69e8514c4ea610b8410d4ad40b90c8e3d5b27937a4548fb1b0b1422d23602"
+  },
+  {
+    "file": "archive_2017-10/2016-08-durham-street.csv",
+    "sha256": "6debc3ffc29811c541d7ccecbd406a5c58b93b62c09a77ccc640dba07289fe6e"
+  },
+  {
+    "file": "archive_2017-10/2016-09-durham-street.csv",
+    "sha256": "3577e23ce926b96d94f3911474545632b782e71ca1a9841b9a90a9e243261ef0"
+  },
+  {
+    "file": "archive_2017-10/2016-10-durham-street.csv",
+    "sha256": "e0fa7a21f90e6d6b82bbee06e764952ae1f5a4dca066145f0ce79082014bca45"
+  },
+  {
+    "file": "archive_2017-10/2016-11-durham-street.csv",
+    "sha256": "13772f064002bb4f947e5d4374c538a1897696829298c2d6e15927d8cce96c8a"
+  },
+  {
+    "file": "archive_2017-10/2016-12-durham-street.csv",
+    "sha256": "5d928264e980c0d1d01155f15092789963ba791643b8567a67d6dc67999a23f6"
+  },
+  {
+    "file": "archive_2017-10/2017-01-durham-street.csv",
+    "sha256": "728cc73e6756ff1d896ffd3e02aa7211d5a3d4de4060244260acb19ee0c9bae4"
+  },
+  {
+    "file": "archive_2017-10/2017-02-durham-street.csv",
+    "sha256": "c686f17b6bc9a74c623eeba5ae420804f59e7703041bf5d4762f007f05af5270"
+  },
+  {
+    "file": "archive_2017-10/2017-03-durham-street.csv",
+    "sha256": "c704dde9202904ab258bb1b6c8ff9d4cb236444d25b7599cf971fbf2138037ea"
+  },
+  {
+    "file": "archive_2017-10/2017-04-durham-street.csv",
+    "sha256": "34f87be9db88c65ab030ae5a68472966ddc2b3d8c04dc565d715f3d693b0cc3f"
+  },
+  {
+    "file": "archive_2017-10/2017-05-durham-street.csv",
+    "sha256": "4b6a356b9be60019d3e86426004462ba99bb39c4795ff1888d4a8be19f97c629"
+  },
+  {
+    "file": "archive_2017-10/2017-06-durham-street.csv",
+    "sha256": "49724d7cf531b206ad493a85ce29133f20ed66d08a127694ad4f245c2400441b"
+  },
+  {
+    "file": "archive_2017-10/2017-07-durham-street.csv",
+    "sha256": "b142c8ae47e868a1ae337dc256b11ae018b104c28146213a049641e919fb7bc3"
+  },
+  {
+    "file": "archive_2017-10/2017-08-durham-street.csv",
+    "sha256": "f1b86c171b22360a179f503e5c66d12539cbc18a331e5441828f287a1b506edf"
+  },
+  {
+    "file": "archive_2017-10/2017-09-durham-street.csv",
+    "sha256": "6f5c7cce752da00fd6ad40476288589e9e10ffb6785d586a4802453d134e31e3"
+  },
+  {
+    "file": "archive_2017-10/2017-10-durham-street.csv",
+    "sha256": "1b1d223964dd4f1c99d79a2caef36a2a439b857dc0fb666a99869cb9294b1010"
+  },
+  {
+    "file": "archive_2020-10/2017-11-durham-street.csv",
+    "sha256": "ccf2a6cb9113a32ded878b3ae088b431e89d85220e180991cb9819a5b432bdec"
+  },
+  {
+    "file": "archive_2020-10/2017-12-durham-street.csv",
+    "sha256": "16efff6a5f22df3c929085f783f6e2ccda77d8fab6eccc27bb304c3fbc837584"
+  },
+  {
+    "file": "archive_2020-10/2018-01-durham-street.csv",
+    "sha256": "835b484cfdfb6d83c2f47f8d8ee017123493e9c1eced926525f9ff7177f57e00"
+  },
+  {
+    "file": "archive_2020-10/2018-02-durham-street.csv",
+    "sha256": "96597f79a84abb8dd80a40279619d26d17d5131a37163aab758b6b646bb17ff0"
+  },
+  {
+    "file": "archive_2020-10/2018-03-durham-street.csv",
+    "sha256": "57a44492eabb09fd511d9643463ace601b7a9edc5744ffab6f41e1fbfe41c5ed"
+  },
+  {
+    "file": "archive_2020-10/2018-04-durham-street.csv",
+    "sha256": "07f8686a5ba56d4d5da1df91ee34f9bac7d2206e54efd16e0d66831e5e651d45"
+  },
+  {
+    "file": "archive_2020-10/2018-05-durham-street.csv",
+    "sha256": "5e31d4fbaded42015e303fded74ece8a4f515f89995b0c392e158fae3b8e1982"
+  },
+  {
+    "file": "archive_2020-10/2018-06-durham-street.csv",
+    "sha256": "7a1afffe8726455df7cafa980bae478e2d22e0233ff60f7858d6970072c4a774"
+  },
+  {
+    "file": "archive_2020-10/2018-07-durham-street.csv",
+    "sha256": "d06b61a4f5a9a1b80e4de23a93299ee19b0e733067a68513db2bbc798da706a2"
+  },
+  {
+    "file": "archive_2020-10/2018-08-durham-street.csv",
+    "sha256": "50c071bc4cd0c04eb3627a86f7a5049a676f7c54e03f36be199f680c027025cb"
+  },
+  {
+    "file": "archive_2020-10/2018-09-durham-street.csv",
+    "sha256": "933772b2e65d1fcc0d330e62507eb4efce5e4045d55e2c3088edd5d1aed51c61"
+  },
+  {
+    "file": "archive_2020-10/2018-10-durham-street.csv",
+    "sha256": "8941faa15d036ce68de6afcf612b1b7da3a29e900b2a194b99d188f916549301"
+  },
+  {
+    "file": "archive_2020-10/2018-11-durham-street.csv",
+    "sha256": "f8da02f30443b4d58a763176a2f02dc4f66095ad83aa91f338eef22e998a7462"
+  },
+  {
+    "file": "archive_2020-10/2018-12-durham-street.csv",
+    "sha256": "20e98dbfd05e3e206856fd3b6815776602e2df0969b37e769848e49d4514d0d7"
+  },
+  {
+    "file": "archive_2020-10/2019-01-durham-street.csv",
+    "sha256": "defaec2d4e1cc5ac82d00331db2981b4802f5e8ba7f91d6be2b9ebc42c86c55f"
+  },
+  {
+    "file": "archive_2020-10/2019-02-durham-street.csv",
+    "sha256": "97e93b75d8d1a809740b45641daff41151f71f7f7c66a9c02411163e36d7fe55"
+  },
+  {
+    "file": "archive_2020-10/2019-03-durham-street.csv",
+    "sha256": "8ee14c153eca57b85f4269f10dc26f2e8d81cf5c42c7e6356b972edd0762f26c"
+  },
+  {
+    "file": "archive_2020-10/2019-04-durham-street.csv",
+    "sha256": "ebd8027c319a6545e05e1ae60a0fcf242a7f51849d74d7dae60997e9a63842f0"
+  },
+  {
+    "file": "archive_2020-10/2019-05-durham-street.csv",
+    "sha256": "1a620470bb9c787c5f2525b5893af0e07f996031286e1ab78c11152dfa0e55e1"
+  },
+  {
+    "file": "archive_2020-10/2019-06-durham-street.csv",
+    "sha256": "8edd315b846a902124ea46e1a50f81fb08aa0c21d2f0b0a2865c185b1eaf58fb"
+  },
+  {
+    "file": "archive_2020-10/2019-07-durham-street.csv",
+    "sha256": "dfabb81ef3001c044cb0bea339a528468efb3e9d0c14fa1d08f06116be847cd6"
+  },
+  {
+    "file": "archive_2020-10/2019-08-durham-street.csv",
+    "sha256": "e7cb5dcc4d339004fb9cb3c9230133bc46f8a7a1d8ee453d1f59c49bc0b14c06"
+  },
+  {
+    "file": "archive_2020-10/2019-09-durham-street.csv",
+    "sha256": "08ea7983067ea5bfbeabfb2a8b5da5a994c598fbbb5ed684e7c7b443aea9551f"
+  },
+  {
+    "file": "archive_2020-10/2019-10-durham-street.csv",
+    "sha256": "b528e553ebb04f9cbdeebcbe2a335bae5ab1d0059e5907ae455e29b69ddfc092"
+  },
+  {
+    "file": "archive_2020-10/2019-11-durham-street.csv",
+    "sha256": "2210192f505b8eb4c38bee4f9eadd2b5a4114efb602e2741dbb1282ca06308f5"
+  },
+  {
+    "file": "archive_2020-10/2019-12-durham-street.csv",
+    "sha256": "46ef22874e23a6eef93ab92252b6ae923467160d582ad6e9d8f63da9e7f7eab7"
+  },
+  {
+    "file": "archive_2020-10/2020-01-durham-street.csv",
+    "sha256": "b7cd76ed39cfdde7033bff691422461dacf6f9ce4a3d30c055c8492ffa2e1e5e"
+  },
+  {
+    "file": "archive_2020-10/2020-02-durham-street.csv",
+    "sha256": "502bb68f89c04dbef7c88ff74678aee58eb5a4f13a912b47bdf9abe88af17d57"
+  },
+  {
+    "file": "archive_2020-10/2020-03-durham-street.csv",
+    "sha256": "9a7c92d9c6590b2c9125322a6c3d34ea26e95b2d7bbf7b87cae016a0cfc51bf0"
+  },
+  {
+    "file": "archive_2020-10/2020-04-durham-street.csv",
+    "sha256": "c28017cfffdf5fed33055dbba8959fcf1eae14badeb502b3460bf69ba4a1cea2"
+  },
+  {
+    "file": "archive_2020-10/2020-05-durham-street.csv",
+    "sha256": "d04d5fea4369cd838eeb7b3c51c97dd0b6a0f486ba8a15860bdeaaf8503f056e"
+  },
+  {
+    "file": "archive_2020-10/2020-06-durham-street.csv",
+    "sha256": "750e90edc05bc7ca2f900b2f0ad25288955a577671957291e3aa4bd0ddb395e6"
+  },
+  {
+    "file": "archive_2020-10/2020-07-durham-street.csv",
+    "sha256": "c1351dd10b3e46caf67f72506f3d3ce985fe80d321f30492a520ee925be7044a"
+  },
+  {
+    "file": "archive_2020-10/2020-08-durham-street.csv",
+    "sha256": "13af83e52f02b98c8c226c5c00e7e48b47200b2814b80eefeb438c63ba06f61a"
+  },
+  {
+    "file": "archive_2020-10/2020-09-durham-street.csv",
+    "sha256": "a24f624305c42bde36e8958495e85d835341a70ec40617c693282e14b968b16d"
+  },
+  {
+    "file": "archive_2020-10/2020-10-durham-street.csv",
+    "sha256": "49b59de35fba56f112e887df879b40bd2420a59ef8fefe3bad8633b9b5a59bbb"
+  },
+  {
+    "file": "archive_2023-10/2020-11-durham-street.csv",
+    "sha256": "d81555d2a36d1e9489ba4420604f98347cc535edb75f7ad22d1c71d1a1982fc5"
+  },
+  {
+    "file": "archive_2023-10/2020-12-durham-street.csv",
+    "sha256": "38d0e2e08bafff432191f114122850a437fbb079b9e1ea67a6bfa63ace2ef6b9"
+  },
+  {
+    "file": "archive_2023-10/2021-01-durham-street.csv",
+    "sha256": "871df4e52f0c9169e5c17c367b27f2c8c3a267e1d68f4b2fe19ca0aca1a74ec2"
+  },
+  {
+    "file": "archive_2023-10/2021-02-durham-street.csv",
+    "sha256": "b0732e587aaa1883430cd10ba546c465355da60804753440c42bc077732a26e7"
+  },
+  {
+    "file": "archive_2023-10/2021-03-durham-street.csv",
+    "sha256": "55a80389549fba6281435fd0eb6dfba63986a67705edd13f13782c02ece5a352"
+  },
+  {
+    "file": "archive_2023-10/2021-04-durham-street.csv",
+    "sha256": "b4b52477b6e08a1f1b34d94b4f474a1472a8a9ccc205e874e7eaa6db90334874"
+  },
+  {
+    "file": "archive_2023-10/2021-05-durham-street.csv",
+    "sha256": "92a05de6ad6e046cc7755d694eefd81288f4ca329b3fbad4aeed460682db96e7"
+  },
+  {
+    "file": "archive_2023-10/2021-06-durham-street.csv",
+    "sha256": "8f8615fa94f3b2e41aa39df33bcb78a0b97bc082908c7238433b42416a33bf3d"
+  },
+  {
+    "file": "archive_2023-10/2021-07-durham-street.csv",
+    "sha256": "bc78d3dfc75aa3d10ef4394b782f2aa3a532a65de328194e1036c155ebe3d061"
+  },
+  {
+    "file": "archive_2023-10/2021-08-durham-street.csv",
+    "sha256": "78af4d9e4385c05d0f6590ba231e70d64139eed2ea22485bdef8bcb8a6cb67d0"
+  },
+  {
+    "file": "archive_2023-10/2021-09-durham-street.csv",
+    "sha256": "2a78370ff78120065e67b05e88c74b310db16fdf969f66cbe2ea49951b9405f5"
+  },
+  {
+    "file": "archive_2023-10/2021-10-durham-street.csv",
+    "sha256": "c83a7cd02aaecb58a19aea5aaf9637253dc9818ea5479ee5b0ba9253f796ff36"
+  },
+  {
+    "file": "archive_2023-10/2021-11-durham-street.csv",
+    "sha256": "966a13838617910f11331a3ce693eea01db592979934a7f875b80e004bedf365"
+  },
+  {
+    "file": "archive_2023-10/2021-12-durham-street.csv",
+    "sha256": "707474e0d98ef5510fe98fce233a9dd45071365893dbe22859b7bcd2e1b07c34"
+  },
+  {
+    "file": "archive_2023-10/2022-01-durham-street.csv",
+    "sha256": "e642ccc39847d71adcec1cf19d5ce601aad0bdc8337a1b581481b7866b1d93b9"
+  },
+  {
+    "file": "archive_2023-10/2022-02-durham-street.csv",
+    "sha256": "1a4cef1f5bf6f8620880331b5037d50a63e18536e4fd49fe1128d17a5fffebdf"
+  },
+  {
+    "file": "archive_2023-10/2022-03-durham-street.csv",
+    "sha256": "b23b79b5456773610d1a52ce2cef96956be544b4a2386b628496479dbfea6c47"
+  },
+  {
+    "file": "archive_2023-10/2022-04-durham-street.csv",
+    "sha256": "592093fbe1634cdbf966f8d8037a092ec886ce59967137abb31e2a5e6b23aaed"
+  },
+  {
+    "file": "archive_2023-10/2022-05-durham-street.csv",
+    "sha256": "befd18d7b31de1ac6c32919a8281bd9dbcf3fa2f1420a3ae5932f0ed843d2483"
+  },
+  {
+    "file": "archive_2023-10/2022-06-durham-street.csv",
+    "sha256": "ee8bba43eedfa66479786678f86cad59a53bf27eff59231771de108d87df68ea"
+  },
+  {
+    "file": "archive_2023-10/2022-07-durham-street.csv",
+    "sha256": "3abdc4c84df7f084b5faf78e6c0e25e92921bb06a27a220432d5b415a03a39e2"
+  },
+  {
+    "file": "archive_2023-10/2022-08-durham-street.csv",
+    "sha256": "4cae567298717c0f1033a417bf8a9e3d5ed91d368ffb1b3326eb9f3c36c7efdd"
+  },
+  {
+    "file": "archive_2023-10/2022-09-durham-street.csv",
+    "sha256": "77e23cab91708cb428f1622cd85a57d85b0c48f059490a5cf9a4b74aad53b25d"
+  },
+  {
+    "file": "archive_2023-10/2022-10-durham-street.csv",
+    "sha256": "93413d0686ea691423ef748a8b228b88c80a1c8aa75e33e96dd29fd9cab5c152"
+  },
+  {
+    "file": "archive_2023-10/2022-11-durham-street.csv",
+    "sha256": "77cf6f387cfaca472072e461b6161bbb3d0d49ab6a02f98a2eb398400f5d719f"
+  },
+  {
+    "file": "archive_2023-10/2022-12-durham-street.csv",
+    "sha256": "cd325caaffa47d717bc253ceb6d3a5fbc766dc2f2155d3e94877671cea83a0ce"
+  },
+  {
+    "file": "archive_2023-10/2023-01-durham-street.csv",
+    "sha256": "ecad172f2430640ebce00465a26841d9c6070627fad9979d587155361939e543"
+  },
+  {
+    "file": "archive_2023-10/2023-02-durham-street.csv",
+    "sha256": "29b1827d318c020505323ef8e5f63457bb479b1a424078192d6925cab5110c48"
+  },
+  {
+    "file": "archive_2023-10/2023-03-durham-street.csv",
+    "sha256": "38f3f5a000492295aa0a8287dcb5709a143e3ab193897b9e63c00ed3b651f66a"
+  },
+  {
+    "file": "archive_2023-10/2023-04-durham-street.csv",
+    "sha256": "ca8bff34dd05d6ae5b06a07e01406a6fb0d89594a4516967cb459ef4c11ec4eb"
+  },
+  {
+    "file": "archive_2023-10/2023-05-durham-street.csv",
+    "sha256": "213147d51f01441655a18a75eaf9b89e031564e010008f809f16693934777670"
+  },
+  {
+    "file": "archive_2023-10/2023-06-durham-street.csv",
+    "sha256": "21ffa44c81cb718563caa4af65d48e85a6646fb8f9cf27cbca7b69f6e0c93d75"
+  },
+  {
+    "file": "archive_2023-10/2023-07-durham-street.csv",
+    "sha256": "64d1e1ac8e8504de69f06bc176f05b1213bcf8a2a1781d2f3f2bc352b30e2316"
+  },
+  {
+    "file": "archive_2023-10/2023-08-durham-street.csv",
+    "sha256": "e046429a66fc1a9d2f7d0ffc9305db0a86abe1bbce3821e24934176437d9b04d"
+  },
+  {
+    "file": "archive_2023-10/2023-09-durham-street.csv",
+    "sha256": "40aef8567444e4239d5f9d067a570fad6740a2e43e11c49e168841d6748e8b9b"
+  },
+  {
+    "file": "archive_2026-09/2023-10-durham-street.csv",
+    "sha256": "fdfebf5a41472c8025b3d089fed615f13771b5bdfb80dd8b511d14d78b83630b"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2023-11/2023-11-durham-street.csv",
+    "sha256": "7943391bc00cc268c55349af774faefd75e4c18b5ed445b386c4c3bfa5a43fc9"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2023-12/2023-12-durham-street.csv",
+    "sha256": "d9d6977b6f8d9e737ad973823857a3c569c6a7d5b2c11c7334ea28d9a2be5f31"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-01/2024-01-durham-street.csv",
+    "sha256": "ab87dfbef20f8e20ddbdea8b9b1c3bd21c431ce4845a13c73730c80315de8c63"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-02/2024-02-durham-street.csv",
+    "sha256": "3bd985c5ed28f813682a864b8b622dbc2b203e36060d6d95376e29f59a469e7b"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-03/2024-03-durham-street.csv",
+    "sha256": "4340aa4f2bde1b77a2f061bdcbc0cea7f6800cbe1b498f7d5687a411a5d58e75"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-04/2024-04-durham-street.csv",
+    "sha256": "db1f1a25c8584f82d6ff4b728a44eb54f8df27a2e4de88e84b93dcb3632ea497"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-05/2024-05-durham-street.csv",
+    "sha256": "9e20c27e3044852ea213f35b7b021de6b0618540a076513f2aa4aeeb12e23a84"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-06/2024-06-durham-street.csv",
+    "sha256": "a9c8a8100b65bcf28df76c99f33a88beaa7ac21ac42b4988194a98053dc2ab10"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-07/2024-07-durham-street.csv",
+    "sha256": "a084c13a6a2ee4ff8c9758c0370725bb973bae857c44a80b99e7353c165f1758"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-08/2024-08-durham-street.csv",
+    "sha256": "ad7f30f2cd5759ff8881b782f8910e78d11875656202a5dbc71feb40480bd691"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-09/2024-09-durham-street.csv",
+    "sha256": "11c3cc54df45b238a98dfa3b87b2506a2433e622a4b1c40eff5f6fc79c499d00"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-10/2024-10-durham-street.csv",
+    "sha256": "48ee1198b2da0566a5bfa4fa489c9903f8da1cc2ceed37abc19cd771b9d0ec6d"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-11/2024-11-durham-street.csv",
+    "sha256": "4b7d3600078793a89a1730047b0901b594c43eefb02df26b4f251453f8dce1e9"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2024-12/2024-12-durham-street.csv",
+    "sha256": "11d15c601434ac8384b7877dc4946b39d7bbf088cdf2935e31bc2594a12a86eb"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-01/2025-01-durham-street.csv",
+    "sha256": "ab806585a5684812cc8a0f1406f3a3f373b0fae0fed63926ef6c4f527e220161"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-02/2025-02-durham-street.csv",
+    "sha256": "95506dd8b8b93989150687944c1fa6101b018beb19bcfa37ef3832b0ee642194"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-03/2025-03-durham-street.csv",
+    "sha256": "07e9bf95d9ab04e93b9458283e3d216054329e02c0222a4e5b1e5a11564b617c"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-04/2025-04-durham-street.csv",
+    "sha256": "ecbd437a8d40c2d9b042241fe35bbaa47120362a9f3e132aaf5573f863f2ceec"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-05/2025-05-durham-street.csv",
+    "sha256": "fd0a8bb66b8db3676038b89456acfa5f61671c272e41c98874bf433e1a4ad15c"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-06/2025-06-durham-street.csv",
+    "sha256": "c6989fb4dc3e9e22e22d4596d0fe5d829a66215451239b367a060b0f3ff963a3"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-07/2025-07-durham-street.csv",
+    "sha256": "adab80b09da121245f2cfa5ec0da8cd24149cbda13f350dbeae607a6daf0292a"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-08/2025-08-durham-street.csv",
+    "sha256": "3a8cfcf8cc80643de958ba7693d195352a221d39c0989a466b63ffeac150bc9e"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-09/2025-09-durham-street.csv",
+    "sha256": "cd06362210ea921c23cea20566b877b6ee93ae4a02c5fba9d2ddf9d523f7e5bf"
+  },
+  {
+    "file": "durham-street_2023-11_to_2026-10.zip!2025-10/2025-10-durham-street.csv",
+    "sha256": "a38b77e80d2cd3a6ef37fbdfbe3e3b255b67e9334635e33654447426461c5846"
+  }
+]
