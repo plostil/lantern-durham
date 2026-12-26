@@ -46,3 +46,15 @@ Repeat for each type in the default forecast. Mark a type as having too few inci
 ## Deprivation
 
 Group squares by the deprivation of their neighbourhood. For each group, compare its share of flagged squares, its share of recorded incidents, and expected against recorded incidents. If poorer groups are over-forecast more than others, say so.
+
+## Correction made after scoring
+
+An independent check found rounding noise in the two "nearby" inputs. Averages that should have been equal differed at around the 16th decimal place, and the trees split on those differences. The code now adds whole numbers and divides once, so equal averages are exactly equal. The model, inputs, settings, test months and decision rule did not change.
+
+| | Before | After |
+|---|---|---|
+| Months won, tied, lost | 6, 2, 4 | 5, 1, 6 |
+| Average gap to the 12-month average | +0.11 points | -0.02 points |
+| Decision | Use the 12-month average | Use the 12-month average |
+
+One crime type changed its reading in a way that matters: criminal damage and arson looked like a lead for the model before the correction (9 won, 3 lost) and does not after it (6 won, 6 lost).

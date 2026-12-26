@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from .model import BASELINES, BENCHMARK, FEATURES, LEARNERS, MAIN, features, fit, forecast
+from .model import BASELINES, BENCHMARK, FEATURES, LEARNERS, LOOKBACK, MAIN, features, fit, forecast
 
 TEST_MONTHS = 12
 SHARE = 0.05
@@ -34,7 +34,7 @@ def score(actual, expected, active):
     return {
         "recorded": total, "expected": expected.sum(),
         "caught": (w * actual).sum(),
-        "caught_active": (flagged(expected[active], ka) * actual[active]).sum(),
+        "caught_active": (flagged(expected[active], ka) * actual[active]).sum() if active.any() else 0.0,
         "best_possible": np.sort(actual)[::-1][:k].sum(),
         "flagged_recorded": (w * actual).sum(), "flagged_expected": (w * expected).sum(),
         "deviance": deviance(actual, expected),
@@ -90,13 +90,18 @@ def gap_interval(gaps, draws=10_000):
 def by_type(cube, months, types, test=TEST_MONTHS):
     """Repeat the test for each crime type. `cube` maps type to a month x square array."""
     rows = []
+    start = len(months) - test
     for t in types:
+        if not cube[t][LOOKBACK:start].any():  # nothing to learn from before the first test month
+            rows.append({"type": t, "incidents": int(cube[t][start:].sum()), "benchmark": np.nan, "model": np.nan,
+                         "wins": 0, "ties": 0, "losses": 0, "use": BENCHMARK, "tested": False})
+            continue
         s, _ = backtest(cube[t], months, (BENCHMARK, MAIN), test)
         w, d = wide(s).mean(), decide(s)
         rows.append({"type": t, "incidents": int(s.loc[s["method"] == MAIN, "recorded"].sum()),
-                     "benchmark": w[BENCHMARK], "model": w[MAIN], **{k: d[k] for k in ("wins", "ties", "losses", "use")}})
+                     "benchmark": w[BENCHMARK], "model": w[MAIN], **{k: d[k] for k in ("wins", "ties", "losses", "use")}, "tested": True})
     df = pd.DataFrame(rows).sort_values("incidents", ascending=False)
-    df["enough"] = df["incidents"] >= MIN_INCIDENTS
+    df["enough"] = (df["incidents"] >= MIN_INCIDENTS) & df.pop("tested")
     return df
 
 

@@ -3,7 +3,7 @@ import matplotlib
 import pandas as pd
 
 from .evaluate import MIN_INCIDENTS, slots, wide
-from .model import BENCHMARK, MAIN
+from .model import BENCHMARK, LOOKBACK, MAIN
 from .report import n, name, table
 
 matplotlib.use("Agg")
@@ -19,7 +19,8 @@ def share(v):
 
 
 def points(v):
-    return f"{100 * v:+.1f}"
+    text = f"{100 * v:+.1f}"
+    return "0.0" if float(text) == 0 else text
 
 
 def record(d):
@@ -102,7 +103,9 @@ def results(r):
         "![Average result by method, and monthly gap between the model and the average](backtest.png)",
         "## Method",
         f"Each of the {r['verdict']['months']} test months was forecast by a model trained on earlier months only. "
-        "The rules are in [the protocol](../docs/phase2_protocol.md), committed before any model was scored.",
+        "The rules are in [the protocol](../docs/phase2_protocol.md), committed before any model was scored. One "
+        "numerical correction was made afterwards. It is recorded there with the results before and after, and did not "
+        "change the verdict.",
         "## Average results",
         table(["Method", "Share caught", "Month-to-month spread (SD)", "Lowest", "Highest", "Active squares only",
                "Poisson deviance"],
@@ -126,6 +129,7 @@ def results(r):
                 t["losses"], "Too few incidents" if not t["enough"] else
                 "Too close to call" if (t["use"] == MAIN) != (t["model"] > t["benchmark"]) else
                 "Model ahead" if t["use"] == MAIN else "Use the average"] for _, t in types.iterrows()], text=("Reading",)),
+        "Months with no incidents of a type are left out, so some rows add up to fewer than 12. "
         f"Types with fewer than {MIN_INCIDENTS} test incidents are marked as too few. \"Model ahead\" means it won at "
         "least 7 months and had the higher average; \"too close to call\" means those two disagree. With "
         f"{len(good)} types tested at once, some will look good by chance, so these are leads to test on new months, "
@@ -186,7 +190,8 @@ def one_page(r):
     s, d = r["summary"], r["verdict"]
     a, m = s.loc[BENCHMARK], s.loc[MAIN]
     ahead = r["types"][r["types"]["enough"] & (r["types"]["use"] == MAIN)
-                       & (r["types"]["model"] > r["types"]["benchmark"])]["type"].str.lower().tolist()
+                       & (r["types"]["model"] > r["types"]["benchmark"])]
+    ahead = [f"{t['type'].lower()} ({points(t['model'] - t['benchmark'])} points)" for _, t in ahead.iterrows()]
     top = r["importance"].index[0].lower()
     out = [
         "# Model summary", NOTICE,
@@ -201,7 +206,8 @@ def one_page(r):
             ["Expected against recorded, all squares", f"{100 * (a['expected'] / a['recorded'] - 1):+.1f}%",
              f"{100 * (m['expected'] / m['recorded'] - 1):+.1f}%"]]),
         prototype_text(r),
-        f"**Why it is close.** Crime clusters in the same squares from month to month. The model relies mostly on one "
+        ("**Why it is close.** " if r["interval"][0] <= 0 <= r["interval"][1] else "**What it relies on.** ")
+        + f"Crime clusters in the same squares from month to month. The model relies mostly on one "
         f"input, the {top}, which is " + ("the benchmark itself." if top == "last 12 months" else "simple too."),
     ]
     if ahead:
@@ -211,7 +217,8 @@ def one_page(r):
         out.append(f"**Deprivation.** {fairness_text(r)}")
     out += [
         "**Limits**",
-        "- Only 36 months of data, so the first test month had 12 months to train on.\n"
+        f"- Only {len(r['months'])} months of data, so the first test month had "
+        f"{len(r['months']) - d['months'] - LOOKBACK} months to train on.\n"
         "- Monthly data with approximate locations: no forecast by day, hour or address.\n"
         "- Recorded crime depends on what people report and how it is recorded.\n"
         "- Drugs and weapons offences are left out, because they partly reflect where police search.\n"

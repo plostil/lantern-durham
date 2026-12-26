@@ -81,12 +81,15 @@ def download(dest=RAW):
 
 
 def download_deprivation(dest=DEPRIVATION, url=DEPRIVATION_URL):
-    """Fetch the official deprivation file once, and refuse it if its contents have changed."""
-    if not dest.exists():
+    """Fetch the official deprivation file if needed, and refuse any copy whose contents have changed."""
+    if dest.exists():
+        body = dest.read_bytes()
+    else:
         with urllib.request.urlopen(url, timeout=60) as r:
             body = r.read()
-        if hashlib.sha256(body).hexdigest() != DEPRIVATION_SHA256:
-            raise RuntimeError("The deprivation file differs from the one this project was checked with.")
+    if hashlib.sha256(body).hexdigest() != DEPRIVATION_SHA256:
+        raise RuntimeError("The deprivation file differs from the one this project was checked with.")
+    if not dest.exists():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(body)
     return dest

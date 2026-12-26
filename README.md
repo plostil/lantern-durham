@@ -8,7 +8,7 @@ It forecasts places, never people. This is an independent project, not a Durham 
 
 ## Results so far
 
-**The machine learning model did not clearly beat a simple average, so the project recommends the average.** Gradient-boosted trees beat the 12-month average in 6 of 12 test months. The rule, [fixed before any model was scored](docs/phase2_protocol.md), needed 7.
+**The machine learning model did not clearly beat a simple average, so the project recommends the average.** Gradient-boosted trees beat the 12-month average in 5 of 12 test months. The rule, [fixed before any model was scored](docs/phase2_protocol.md), needed 7.
 
 ![Average result by method, and monthly gap between the model and the average](reports/backtest.png)
 

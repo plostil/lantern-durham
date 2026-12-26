@@ -28,7 +28,11 @@ def load():
     if len(months) < LOOKBACK + 12 + TEST_MONTHS:
         raise ValueError(f"{len(months)} months found; {LOOKBACK + 12 + TEST_MONTHS} are needed.")
     grid = lambda d: d.pivot_table(index="month", columns="cell", values="incidents", aggfunc="sum").to_numpy(float)
-    return months, grid(df), {t: grid(d) for t, d in df.groupby("crime_type")}
+    counts = grid(df)
+    empty = [m for m, row in zip(months, counts) if not row.any()]
+    if empty:
+        raise ValueError(f"No incidents at all in {', '.join(empty)}. The police file is probably incomplete.")
+    return months, counts, {t: grid(d) for t, d in df.groupby("crime_type")}
 
 
 def prototype_model(counts, months, test=TEST_MONTHS):
@@ -77,14 +81,14 @@ def square_groups():
 
 def phase2():
     months, counts, cube = load()
-    print(f"Testing on {TEST_MONTHS} months, training again for each...")
-    scores, forecasts = backtest(counts, months)
-    verdict = decide(scores)
     try:
         download_deprivation()
     except OSError as e:
         print(f"Deprivation check not run: the file could not be downloaded ({e}).")
     group = square_groups()
+    print(f"Testing on {TEST_MONTHS} months, training again for each...")
+    scores, forecasts = backtest(counts, months)
+    verdict = decide(scores)
     results = {
         "months": months, "scores": scores, "summary": summary(scores), "verdict": verdict,
         "interval": gap_interval(verdict["gaps"]),

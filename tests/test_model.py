@@ -8,7 +8,8 @@ import pandas as pd
 import pytest
 
 from lantern import config, model
-from lantern.evaluate import backtest, by_group, decide, deviance, flagged, gap_interval, slots
+from lantern.download import download_deprivation
+from lantern.evaluate import backtest, by_group, by_type, decide, deviance, flagged, gap_interval, slots
 from lantern.loader import month_range
 from lantern.model import BENCHMARK, FEATURES, MAIN, features, forecast
 
@@ -62,6 +63,28 @@ def test_flagged_shares_ties():
     assert flagged([5, 3, 3, 3, 0], 2).tolist() == [1, 1 / 3, 1 / 3, 1 / 3, 0]
     assert flagged([5, 4, 3], 2).tolist() == [1, 1, 0]
     assert flagged(np.zeros(812), slots(812)).sum() == pytest.approx(41)
+
+
+def test_equal_neighbour_averages_are_exactly_equal(counts):
+    X = features(counts, MONTHS, 30)
+    for column in range(6):
+        assert len(np.unique(X[:, column])) == len(np.unique(X[:, column].round(9)))
+
+
+def test_types_with_nothing_to_learn_from_are_marked(counts):
+    late = np.zeros_like(counts)
+    late[24:, 0] = 50
+    cube = {"none": np.zeros_like(counts), "late": late, "usual": counts}
+    df = by_type(cube, MONTHS, list(cube)).set_index("type")
+    assert df["enough"].to_dict() == {"none": False, "late": False, "usual": True}
+    assert np.isnan(df.loc["late", "model"])
+
+
+def test_altered_deprivation_file_is_refused(tmp_path):
+    path = tmp_path / "x.csv"
+    path.write_text("changed")
+    with pytest.raises(RuntimeError, match="differs"):
+        download_deprivation(path)
 
 
 def test_deviance():

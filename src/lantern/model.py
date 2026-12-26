@@ -12,24 +12,28 @@ FEATURES = ["Last month", "Last 3 months", "Last 12 months", "Nearby, 3 months",
             "Same month last year", "Time of year", "City-wide level"]
 
 
-def neighbour_mean(v):
-    """Mean of the up to eight squares around each square."""
-    g = np.pad(v.reshape(NY, NX), 1)
+def neighbour_mean(total, months):
+    """Monthly mean of the up to eight squares around each square, from whole-number totals.
+
+    Adding whole numbers and dividing once keeps equal averages exactly equal. Averaging decimals
+    leaves differences around 1e-16, and the trees will split on them.
+    """
+    g = np.pad(total.reshape(NY, NX), 1)
     ones = np.pad(np.ones((NY, NX)), 1)
     shifts = [(j, i) for j in (-1, 0, 1) for i in (-1, 0, 1) if i or j]
     add = lambda a: sum(np.roll(a, s, (0, 1)) for s in shifts)[1:-1, 1:-1]
-    return (add(g) / add(ones)).ravel()
+    return (add(g) / (add(ones) * months)).ravel()
 
 
 def features(counts, months, t):
     """Inputs for month index t. Same eight as feats() in the prototype; reads counts[:t] only."""
     if t < LOOKBACK:
         raise ValueError(f"Month index {t} has fewer than {LOOKBACK} earlier months.")
-    m3, m12 = counts[t - 3:t].mean(axis=0), counts[t - 12:t].mean(axis=0)
+    s3, s12 = counts[t - 3:t].sum(axis=0), counts[t - 12:t].sum(axis=0)
     season = np.cos((int(months[t][5:]) % 12 - 6) / 6 * np.pi)
     n = counts.shape[1]
-    return np.column_stack([counts[t - 1], m3, m12, neighbour_mean(m3), neighbour_mean(m12),
-                            counts[t - 12], np.full(n, season), np.full(n, m3.sum())])
+    return np.column_stack([counts[t - 1], s3 / 3, s12 / 12, neighbour_mean(s3, 3), neighbour_mean(s12, 12),
+                            counts[t - 12], np.full(n, season), np.full(n, s3.sum() / 3)])
 
 
 def boosted_trees():
