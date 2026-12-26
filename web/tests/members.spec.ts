@@ -111,6 +111,7 @@ test("an entry can start from a square on the map, and never changes the map's f
 
   // What was typed is still there after a look at the map, and the map fills in only the square.
   await page.getByRole("link", { name: "Shared log" }).click();
+  await expect(page.getByRole("heading", { name: "Shared log" })).toBeVisible(); // the map has a crime type box too
   await page.getByLabel("Crime type").selectOption("Robbery");
   await page.getByLabel("Date").fill("2026-03-04");
   await page.getByRole("link", { name: "Map" }).click();
@@ -296,6 +297,45 @@ test("a tab left open follows whoever is signed in, and says when it cannot tell
   await expect(other.getByRole("link", { name: "Sign in" })).toHaveCount(0);
   down = false;
   await expect(other.getByRole("button", { name: "Sign out" })).toBeVisible({ timeout: 16_000 });
+});
+
+test("the form keeps its place and its typing through refreshes and slow saves", async ({ browser }) => {
+  const boss = await admin(browser);
+  const { page } = await officer(browser, boss.page);
+  const kind = page.getByLabel("Crime type"), square = page.getByLabel(/^Square/);
+  await add(page, "Robbery", "L16");
+  await expect(kind).toBeFocused();
+  const refreshed = page.waitForResponse((r) => r.url().endsWith("/api/log"));
+  await page.evaluate(() => dispatchEvent(new Event("focus")));
+  await refreshed;
+  await page.waitForTimeout(300);
+  await expect(kind).toBeFocused();
+
+  // Typing on while a change is being saved is not a clash with yourself.
+  const mine = page.getByRole("listitem").filter({ hasText: "Added by you" });
+  await page.route("**/api/log/*", async (r) => { const reply = await r.fetch(); await page.waitForTimeout(1200); await r.fulfill({ response: reply }); }, { times: 1 });
+  await mine.getByRole("button", { name: /^Change/ }).click();
+  await kind.selectOption("Drugs");
+  await page.getByRole("button", { name: "Save change" }).click();
+  await square.fill("AB28");
+  await expect(page.getByText("Entry changed.")).toBeVisible();
+  await expect(square).toHaveValue("AB28");
+  await page.getByRole("button", { name: "Save change" }).click();
+  await expect(mine).toContainText("AB28");
+
+  // Nor is typing on after a reply was lost.
+  await page.route("**/api/log/*", async (r) => { await r.fetch(); await r.fulfill({ status: 502, body: "" }); }, { times: 1 });
+  await mine.getByRole("button", { name: /^Change/ }).click();
+  await kind.selectOption("Burglary");
+  await page.getByRole("button", { name: "Save change" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "may or may not have been saved" })).toBeVisible();
+  await square.fill("AB29");
+  await page.getByRole("button", { name: "Save change" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "had been saved after all" })).toBeVisible();
+  await expect(square).toHaveValue("AB29");
+  await page.getByRole("button", { name: "Save change" }).click();
+  await expect(mine).toContainText("AB29");
+  await expect(mine).toContainText("Burglary");
 });
 
 test("the change record can be read to its end by keyboard", async ({ browser }) => {

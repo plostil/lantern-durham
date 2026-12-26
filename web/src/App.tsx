@@ -78,16 +78,18 @@ export function App() {
   }, [check]);
 
   async function signOut() {
+    const who = typist.current;
+    typist.current = null; // leaving on purpose, so what was being typed goes too
     try {
       await ask("/logout", "POST");
-      typist.current = null;
       settle(null);
       setNotice("You have signed out.");
       location.hash = "";
       document.getElementById("main")!.focus();
     } catch {
       setNotice("The site could not confirm that you are signed out. Try again.");
-      check();
+      await check();
+      if (now.current?.username === who) typist.current = who; // still here
     }
   }
   function signedIn(u: User) {

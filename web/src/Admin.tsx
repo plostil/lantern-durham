@@ -16,10 +16,14 @@ export function Accounts({ user, onSignedOut }: Props) {
   const issued = useRef(0), applied = useRef(0);
   const refresh = useCallback(async () => {
     const turn = ++issued.current;
-    const x = await ask<{ users: Account[] }>("/admin/users");
-    if (turn < applied.current) return; // a slow reply must not replace a newer one
-    applied.current = turn;
-    setAccounts(x.users);
+    try {
+      const x = await ask<{ users: Account[] }>("/admin/users");
+      if (turn < applied.current) return; // a slow reply must not replace a newer one
+      applied.current = turn;
+      setAccounts(x.users);
+    } catch (x) {
+      if (turn > applied.current) throw x;
+    }
   }, []);
   const failed = useCallback((x: unknown) => {
     if (x instanceof Refused && x.status === 401) onSignedOut();
@@ -28,17 +32,16 @@ export function Accounts({ user, onSignedOut }: Props) {
   useEffect(() => { refresh().catch(failed); }, [refresh, failed]);
   useEffect(() => { if (fresh) shown.current?.focus(); }, [fresh]);
 
-  async function change(work: () => Promise<{ user: Account; password?: string }>, done: (a: Account) => string) {
-    if (working.current) return false;
+  async function change(work: () => Promise<{ user: Account; password?: string }>, done: (a: Account) => string, then?: () => void) {
+    if (working.current) return;
     working.current = true;
     setBusy(true);
     setProblem("");
     setSaid("");
     setFresh(null);
-    let ok = false;
     try {
       const x = await work();
-      ok = true;
+      then?.();
       setSaid(done(x.user));
       if (x.password) setFresh({ username: x.user.username, password: x.password });
     } catch (x) {
@@ -47,14 +50,14 @@ export function Accounts({ user, onSignedOut }: Props) {
     await refresh().catch(failed); // after a failure too, as the change may have been saved
     working.current = false;
     setBusy(false);
-    return ok;
   }
 
   async function create(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget, f = new FormData(form);
     const body = { username: String(f.get("username")).trim().toLowerCase(), role: f.get("role") };
-    if (await change(() => ask("/admin/users", "POST", body), (a) => `Account ${a.username} made.`)) form.reset();
+    const box = form.elements.namedItem("username") as HTMLInputElement, typed = box.value;
+    await change(() => ask("/admin/users", "POST", body), (a) => `Account ${a.username} made.`, () => { if (box.value === typed) form.reset(); });
   }
 
   return (

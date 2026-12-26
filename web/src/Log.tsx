@@ -29,6 +29,7 @@ export function Log({ r, user, form, setForm, onSignedOut }: Props) {
   const issued = useRef(0), applied = useRef(0);
   const focusOn = useRef<string | null>(null);
   const current = useRef(form);
+  const unheard = useRef<(Draft & { id: number }) | null>(null); // a change to an entry whose reply was lost
   current.current = form;
   useEffect(() => setForm((f) => (f.editing || f.draft.crimeType || f.draft.square ? f : fill(blank()))), [setForm]); // the day may have changed
   useEffect(() => { // the button that was pressed may have gone, so say where the reader goes next
@@ -55,7 +56,7 @@ export function Log({ r, user, form, setForm, onSignedOut }: Props) {
       const reply = await ask<{ entries: Entry[]; total: number }>("/log");
       if (turn < applied.current) return; // a slow reply must not replace a newer one
       applied.current = turn;
-      const held = document.activeElement?.closest("[id^=entry-]")?.id;
+      const held = document.activeElement?.closest("li[id^=entry-]")?.id;
       if (held && !reply.entries.some((e) => `entry-${e.id}` === held)) focusOn.current = "entries-title"; // it is about to go
       setEntries(reply.entries);
       setTotal(reply.total);
@@ -93,7 +94,7 @@ export function Log({ r, user, form, setForm, onSignedOut }: Props) {
   }, [entries, asking]);
 
   /** Do one change, show any refusal, then read the log again. `target` is the entry it acts on. */
-  async function change(work: () => Promise<unknown>, done: string, at: Message["at"], target?: Entry) {
+  async function change<T>(work: () => Promise<T>, done: string, at: Message["at"], target?: Entry): Promise<T | Entry | false> {
     if (working.current) return false;
     working.current = true;
     setBusy(true);
@@ -102,16 +103,23 @@ export function Log({ r, user, form, setForm, onSignedOut }: Props) {
     const next = (to: Form) => setForm((f) => (f.key === sent ? to : f)); // they may have moved on while this was being saved
     const inForm = target !== undefined && editing?.id === target.id;
     try {
-      await work();
+      const result = await work();
       say(done, at);
-      return true;
+      return result;
     } catch (x) {
+      if (!(x instanceof Refused) && inForm && at === "form") unheard.current = { ...draft, square: ref(cell), id: target.id };
       if (x instanceof Refused && x.status === 401) { onSignedOut(); return false; }
       const present = x instanceof Refused ? x.entry : undefined;
       if (present) {
         if (at === "form" && present.crimeType === draft.crimeType && present.date === draft.date && present.square === cell) {
           say(done, at); // it already says what was asked for, perhaps because the first reply was lost
-          return true;
+          return present;
+        }
+        const was = unheard.current;
+        if (at === "form" && was?.id === present.id && was.crimeType === present.crimeType && was.date === present.date && was.square === ref(present.square)) {
+          setForm((f) => (f.editing?.id === present.id ? fill(f.draft, present) : f));
+          say("Your earlier change had been saved after all. Press Save change again to save this one.", at, true);
+          return false;
         }
         say(`${present.mine ? "Your" : `${present.addedBy}'s`} entry was changed first. It now says: ${label(present)}. Your ${at === "form" ? "change was not saved" : "removal did not go ahead"}.`, at, true);
         if (inForm) next(fill(asDraft(present), present));
@@ -130,17 +138,19 @@ export function Log({ r, user, form, setForm, onSignedOut }: Props) {
     }
   }
 
-  async function save(e: FormEvent) {
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const box = e.currentTarget;
     const sent = form.key;
     if (cell < 0) return say("There is no square with that reference. They run from A1 to AB29.", "form", true);
     const body = { crimeType: draft.crimeType, date: draft.date, square: cell };
     const ok = editing
-      ? await change(() => ask(`/log/${editing.id}`, "PUT", { ...body, version: editing.version }), "Entry changed.", "form", editing)
-      : await change(() => ask("/log", "POST", { ...body, key: sent }), "Entry added.", "form");
+      ? await change(() => ask<Entry>(`/log/${editing.id}`, "PUT", { ...body, version: editing.version }), "Entry changed.", "form", editing)
+      : await change(() => ask<Entry>("/log", "POST", { ...body, key: sent }), "Entry added.", "form");
     if (!ok) return;
-    if (current.current.key === sent) focusOn.current = "entry-type";
-    setForm((f) => (f.key === sent ? fill(blank()) : f));
+    if (current.current.key === sent && (document.activeElement === document.body || box.contains(document.activeElement))) focusOn.current = "type-box";
+    // Typing that went on during the save stays, now as a change to the entry as saved.
+    setForm((f) => (f.key === sent ? fill(blank()) : editing && f.editing?.id === editing.id ? fill(f.draft, ok as Entry) : f));
   }
 
   async function remove(entry: Entry) {
@@ -155,7 +165,7 @@ export function Log({ r, user, form, setForm, onSignedOut }: Props) {
   function edit(entry: Entry) {
     setMessage(null);
     setForm(() => fill(asDraft(entry), entry));
-    focusOn.current = "entry-type";
+    focusOn.current = "type-box";
   }
 
   const news = (at: Message["at"]) => (
@@ -173,7 +183,7 @@ export function Log({ r, user, form, setForm, onSignedOut }: Props) {
         <form className="stack" onSubmit={save} aria-labelledby="form-title">
           <h3 id="form-title">{editing ? "Change your entry" : "Add an invented entry"}</h3>
           <label>Crime type
-            <select id="entry-type" value={draft.crimeType} required onChange={(e) => type({ crimeType: e.target.value })}>
+            <select id="type-box" value={draft.crimeType} required onChange={(e) => type({ crimeType: e.target.value })}>
               <option value="" disabled>Choose a type</option>
               {r.types.map((t) => t.name).sort().map((t) => <option key={t}>{t}</option>)}
             </select>
