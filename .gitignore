@@ -6,5 +6,7 @@ __pycache__/
 # Police files stay out of git; reports/raw_manifest.json records their checksums
 data/raw/*
 data/processed/*
+data/history/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+!data/history/.gitkeep
