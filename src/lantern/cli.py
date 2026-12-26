@@ -5,9 +5,15 @@ import sys
 
 from . import report
 from .compare import compare, matches, prototype_counts
-from .config import PROCESSED, RAW, REPORTS
+from .config import MONTHS, PROCESSED, RAW, REPORTS
 from .download import download
-from .loader import clean, month_range, monthly_counts, raw_files, read_raw
+from .loader import clean, monthly_counts, raw_files, read_raw
+
+
+def origin(label, source):
+    if source and label.split("!")[0] == source["file"]:
+        return {"source": source["source"], "downloaded": source["downloaded"]}
+    return {"source": "added by hand"}
 
 
 def phase1(skip_prototype=False):
@@ -24,13 +30,13 @@ def phase1(skip_prototype=False):
     PROCESSED.mkdir(parents=True, exist_ok=True)
     REPORTS.mkdir(exist_ok=True)
     incidents.to_parquet(PROCESSED / "incidents.parquet", index=False)
-    months = month_range(min(files), max(files))
-    monthly_counts(incidents, months).to_parquet(PROCESSED / "monthly_counts.parquet", index=False)
+    monthly_counts(incidents, list(files)).to_parquet(PROCESSED / "monthly_counts.parquet", index=False)
 
     note = RAW / "source.json"
     source = json.loads(note.read_text()) if note.exists() else {}
-    (REPORTS / "raw_manifest.json").write_text(json.dumps({**source, "sha256": {
-        label: digest for label, digest, _ in files.values()}}, indent=2) + "\n")
+    (REPORTS / "raw_manifest.json").write_text(json.dumps([
+        {"file": label, "sha256": digest, **origin(label, source)}
+        for label, digest, _ in files.values()], indent=2) + "\n")
 
     result = compared = error = None
     if skip_prototype:
@@ -46,11 +52,14 @@ def phase1(skip_prototype=False):
     out.write_text(report.render(report.quality(raw, incidents, status, files), source,
                                  result, compared, error), encoding="utf-8")
     print(f"{len(incidents):,} clean incidents. Report: {out}")
+    complete = len(files) >= MONTHS and len(files) == len(report.month_range(min(files), max(files)))
+    if not complete:
+        print(f"Warning: the data is incomplete. {len(files)} months found, {MONTHS} in a row needed.")
     if skip_prototype:
-        return 0
+        return 0 if complete else 1
     good = result is not None and matches(result)
-    print("Loader and prototype totals match." if good else f"Totals not confirmed. {error or 'They differ.'}")
-    return 0 if good else 1
+    print(f"Loader and prototype totals match for the {len(compared)} months compared." if good else f"Totals not confirmed. {error or 'They differ.'}")
+    return 0 if good and complete else 1
 
 
 def main():

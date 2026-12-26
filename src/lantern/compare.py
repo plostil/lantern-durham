@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .config import N_CELLS, POLICE_LED, PROTOTYPE, ROOT
+from .config import MONTHS, N_CELLS, POLICE_LED, PROTOTYPE, ROOT
+from .loader import month_range
 
 SCRIPT = ROOT / "tests" / "prototype_totals.cjs"
 
@@ -31,7 +32,10 @@ def prototype_counts(files):
 
 def compare(incidents, theirs):
     """Compare counts by month and by square. `incidents` must still contain any duplicates."""
-    months = list(theirs["all"]["totals"])
+    # The prototype keeps only its newest months, so work out here which those should be.
+    months = month_range(incidents["month"].min(), incidents["month"].max())[-MONTHS:]
+    if list(theirs["all"]["totals"]) != months:
+        raise RuntimeError("The prototype did not return the expected months.")
     views = {
         "All types, drugs and weapons left out": (~incidents["crime_type"].isin(POLICE_LED), theirs["default"]),
         "All types": (pd.Series(True, index=incidents.index), theirs["all"]),

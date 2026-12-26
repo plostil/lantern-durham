@@ -30,7 +30,7 @@ Build everything:
 python -m lantern phase1
 ```
 
-This downloads the latest 36 months if `data/raw/` is empty, builds the clean dataset, loads the same files into the prototype, compares the totals and writes the report. It exits with an error if the totals differ. Add `--skip-prototype` to run without Node.js.
+This downloads the latest 36 months if `data/raw/` is empty, builds the clean dataset, loads the same files into the prototype, compares the totals and writes the report. It exits with an error if the totals differ or fewer than 36 months in a row are present. Add `--skip-prototype` to run without Node.js.
 
 To use a browser that is already installed, set `CHROMIUM` to its path.
 
@@ -47,9 +47,9 @@ pytest
 | `data/processed/incidents.parquet` | One row per incident inside the map |
 | `data/processed/monthly_counts.parquet` | Incidents for every square, month and crime type, including zeros |
 | `reports/data_quality.md` | Data quality report |
-| `reports/raw_manifest.json` | Source, download date and checksum of each raw file |
+| `reports/raw_manifest.json` | Checksum of each raw file, with its source and download date if this project fetched it |
 
-Raw and processed data stay out of git. To use more history, put older police zip or CSV files in `data/raw/` and run the command again.
+Raw and processed data stay out of git. To use more history, put older police zip or CSV files in `data/raw/` and run the command again. The prototype holds 36 months, so older months are loaded but not compared.
 
 ## Choices worth knowing
 

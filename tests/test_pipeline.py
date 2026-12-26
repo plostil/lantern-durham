@@ -5,9 +5,9 @@ import zipfile
 import numpy as np
 import pytest
 
-from lantern import config, report
+from lantern import cli, config, report
 from lantern.compare import compare, matches, prototype_counts
-from lantern.download import latest_months
+from lantern.download import absent_months, latest_months
 from lantern.loader import cell_of, clean, month_range, monthly_counts, raw_files, read_raw
 
 HEAD = ("Crime ID,Month,Reported by,Falls within,Longitude,Latitude,Location,LSOA code,LSOA name,"
@@ -89,18 +89,57 @@ def test_missing_column_and_empty_folder(tmp_path):
         load(tmp_path)
 
 
-def test_counts_are_complete_and_sum(tmp_path):
+def test_missing_month_is_not_counted_as_zero(tmp_path):
     write(tmp_path, "2024-01", [row("a"), row("b")])
     write(tmp_path, "2024-03", [row("c", month="2024-03")])
     files, raw = load(tmp_path)
     out, status = clean(raw)
-    months = month_range(min(files), max(files))
-    counts = monthly_counts(out, months)
-    assert months == ["2024-01", "2024-02", "2024-03"]
-    assert len(counts) == config.N_CELLS * 3 * len(config.CRIME_TYPES)
+    counts = monthly_counts(out, list(files))
+    assert set(counts["month"]) == {"2024-01", "2024-03"}
+    assert len(counts) == config.N_CELLS * 2 * len(config.CRIME_TYPES)
     assert counts["incidents"].sum() == 3
-    text = report.render(report.quality(raw, out, status, files), {})
-    assert "February 2024" in text and "**Not run.**" in text
+    with pytest.raises(ValueError, match="not listed"):
+        monthly_counts(out, ["2024-01"])
+    q = report.quality(raw, out, status, files)
+    text = report.render(q, {})
+    assert q["by_type"].sum(axis=1).to_dict() == {"2024-01": 2, "2024-03": 1}
+    assert "**Missing months.** February 2024" in text
+    assert "2 of 36. **Incomplete**" in text and "**Not run.**" in text
+
+
+def test_shared_ids_exclude_exact_repeats(tmp_path):
+    far = dict(lon="-1.9", lat="54.6")
+    write(tmp_path, "2024-01", [row("a"), row("a"), row("b", outcome="x"), row("b", outcome="y"),
+                                row("c", **far), row("c", **far)])
+    files, raw = load(tmp_path)
+    q = report.quality(raw, *clean(raw), files)
+    assert (q["shared_ids"], q["shared_ids_map"], q["id_repeats"]) == (1, 1, 2)
+    assert q["status"]["identical row with the same crime ID"] == 1
+
+
+def test_rows_from_another_month_stop_the_run(tmp_path):
+    write(tmp_path, "2024-01", [row("a", month="2024-02")])
+    with pytest.raises(ValueError, match="another month"):
+        load(tmp_path)
+
+
+def test_mac_metadata_files_are_ignored(tmp_path):
+    write(tmp_path, "2024-01", [row("a")])
+    (tmp_path / "__MACOSX").mkdir()
+    (tmp_path / "__MACOSX" / "._2024-01-durham-street.csv").write_bytes(b"junk")
+    assert list(raw_files(tmp_path)) == ["2024-01"]
+
+
+def test_short_download_is_noticed(tmp_path):
+    with zipfile.ZipFile(tmp_path / "x.zip", "w") as z:
+        z.writestr("2024-01/2024-01-durham-street.csv", HEAD)
+    assert absent_months(tmp_path / "x.zip", "2024-01", "2024-02") == ["2024-02"]
+
+
+def test_hand_added_files_do_not_borrow_the_download_date():
+    source = {"file": "a.zip", "source": "site", "downloaded": "2026-01-01"}
+    assert cli.origin("a.zip!2024-01/x.csv", source)["downloaded"] == "2026-01-01"
+    assert cli.origin("x.csv", source) == {"source": "added by hand"}
 
 
 def test_latest_months():
@@ -140,3 +179,20 @@ def test_comparison_notices_one_moved_and_one_missing_incident(browser_run):
     table, _ = compare(moved, theirs)
     assert not matches(table) and table["months_different"].eq(0).all()
     assert not matches(compare(mine.iloc[:-1], theirs)[0])
+
+
+def test_comparison_rejects_a_prototype_that_loses_a_month(browser_run):
+    raw, theirs = browser_run
+    totals = dict(list(theirs["all"]["totals"].items())[:-1])
+    broken = {**theirs, "all": {**theirs["all"], "totals": totals}}
+    with pytest.raises(RuntimeError, match="expected months"):
+        compare(clean(raw, remove_duplicates=False)[0], broken)
+
+
+def test_verdict_admits_older_months_were_not_compared(browser_run, tmp_path):
+    raw, theirs = browser_run
+    out, status = clean(raw)
+    files = dict.fromkeys(sorted(raw["file_month"].unique()))
+    result, months = compare(clean(raw, remove_duplicates=False)[0], theirs)
+    text = report.render(report.quality(raw, out, status, files), {}, result, months)
+    assert "in the latest 36 months. 2 older months were not compared." in text

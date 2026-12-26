@@ -1,7 +1,7 @@
 """Write the data quality report from computed results only."""
 import pandas as pd
 
-from .config import CRIME_TYPES, N_CELLS, POLICE_LED, RESUBMITTED
+from .config import CRIME_TYPES, MONTHS, N_CELLS, POLICE_LED, RESUBMITTED
 from .loader import month_range
 
 REASONS = ["bad month", "missing crime type", "missing location", "outside the map",
@@ -32,7 +32,7 @@ def unusual(counts, types):
     for t in types:
         s = counts[t]
         mad = (s - s.median()).abs().median()
-        if s.mean() < 20 or mad == 0:
+        if mad == 0:
             continue
         z = 0.6745 * (s - s.median()) / mad
         out += [(m, t, int(s[m]), s.median(), float(z[m])) for m in s.index[z.abs() > 3.5]]
@@ -45,16 +45,19 @@ def quality(raw, incidents, status, files):
     kept = status.eq("kept")
     has_id = raw["Crime ID"].ne("")
     published = [c for c in raw.columns if c != "file_month"]
-    shared = raw[has_id & raw["Crime ID"].duplicated(keep=False)]
+    repeat = has_id & raw.duplicated(published)
+    distinct = raw[has_id & ~repeat]
+    shared = distinct[distinct["Crime ID"].duplicated(keep=False)]
+    in_map = raw[has_id & kept]
     points = incidents.groupby(["longitude", "latitude"]).size().sort_values(ascending=False)
     by_type = (incidents.groupby(["month", "crime_type"]).size().unstack(fill_value=0)
-               .reindex(span, fill_value=0))
+               .reindex(months, fill_value=0))
     per_cell = incidents[incidents["in_default_forecast"]].groupby("cell").size().sort_values(ascending=False)
     top = round(N_CELLS * .05)
     return {
         "months": months, "span": span,
         "missing_months": [m for m in span if m not in files],
-        "wrong_file": int(raw["Month"].ne(raw["file_month"]).sum()),
+        "id_repeats": int(repeat.sum()),
         "status": status.value_counts().reindex(["kept", *REASONS], fill_value=0),
         "raw_rows": len(raw),
         "unknown_types": sorted(set(raw["Crime type"]) - set(CRIME_TYPES) - {""}),
@@ -64,7 +67,7 @@ def quality(raw, incidents, status, files):
         "no_id_repeats_map": int(raw[~has_id & kept].duplicated(published).sum()),
         "no_id_map": int((~has_id & kept).sum()),
         "shared_ids": shared["Crime ID"].nunique(),
-        "shared_ids_map": shared.loc[kept.reindex(shared.index), "Crime ID"].nunique(),
+        "shared_ids_map": int(in_map["Crime ID"].value_counts().gt(1).sum()),
         "points": len(points), "point_cells": incidents["cell"].nunique(),
         "top10_points": int(points.head(10).sum()),
         "top_cells": int(per_cell.head(top).sum()), "top": top,
@@ -83,7 +86,10 @@ def render(q, source, comparison=None, months_compared=None, comparison_error=No
     if comparison is None:
         verdict = f"**Not run.** {comparison_error or ''}".strip()
     elif ok:
-        verdict = "**They match**, for every crime type, month and square."
+        older = [m for m in q["months"] if m not in months_compared]
+        verdict = "**They match**, for every crime type, month and square" + (
+            f" in the latest {len(months_compared)} months. {len(older)} older months were not compared."
+            if older else ".")
     else:
         verdict = "**They do not match.** See the table below."
 
@@ -95,7 +101,8 @@ def render(q, source, comparison=None, months_compared=None, comparison_error=No
         "## Summary",
         table(["Check", "Result"], [
             ["Period", f"{name(q['span'][0])} to {name(q['span'][-1])}"],
-            ["Months present", f"{len(q['months'])} of {len(q['span'])}"],
+            ["Months present", f"{len(q['months'])} of {max(MONTHS, len(q['span']))}"
+             + ("" if len(q["months"]) >= max(MONTHS, len(q["span"])) else ". **Incomplete**")],
             ["Rows in the Durham Constabulary files", n(total)],
             ["Incidents inside the map", f"{n(kept)} ({pct(kept, total)})"],
             ["Of those, used by the default forecast", n(q["default_total"])],
@@ -108,13 +115,11 @@ def render(q, source, comparison=None, months_compared=None, comparison_error=No
         "Most rows fall outside because the force covers all of County Durham and Darlington, while the map "
         "covers a 7 km by 7.25 km area around Durham City.",
         "## Checks",
-        "**Missing months.** " + (", ".join(map(name, q["missing_months"])) or "None") + ". "
-        + (f"{n(q['wrong_file'])} rows sit in the wrong month's file." if q["wrong_file"]
-           else "Every row sits in the file for its own month."),
+        "**Missing months.** " + (", ".join(map(name, q["missing_months"])) or "None") + ". Missing months are left out of every total and average below, not counted as zero.",
         "**Crime types.** " + (f"Not recognised: {', '.join(q['unknown_types'])}." if q["unknown_types"]
                                 else "All are standard police.uk categories."),
         f"**Duplicates with a crime ID.** {n(s['identical row with the same crime ID'])} identical rows were "
-        f"removed. {n(q['shared_ids'])} crime IDs appear on more than one row with different details, such as "
+        f"removed from the map area ({n(q['id_repeats'])} across the whole force). {n(q['shared_ids'])} crime IDs appear on more than one row with different details, such as "
         f"the outcome or location ({n(q['shared_ids_map'])} of them inside the map). Those rows were kept.",
         f"**Repeats without a crime ID.** {n(q['no_id'])} rows have no ID (type: "
         f"{', '.join(q['no_id_types']).lower() or 'none'}). Of these, {n(q['no_id_repeats'])} look the same as an "
@@ -124,10 +129,11 @@ def render(q, source, comparison=None, months_compared=None, comparison_error=No
         + ", ".join(f"{name(m)} ({n(monthly[m])})" for m in RESUBMITTED if m in monthly.index)
         + f". Incidents inside the map are in brackets; all months range from {n(monthly.min())} "
         f"({name(monthly.idxmin())}) to {n(monthly.max())} ({name(monthly.idxmax())}).",
-        "**Unusual totals.** " + ("; ".join(
-            f"{t} in {name(m)}, {v} against a typical {med:.0f}" for m, t, v, med, _ in q["unusual"])
+        "**Unusual totals.** Months far from a crime type's own median (modified z-score above 3.5), most "
+        "extreme first: " + ("; ".join(
+            f"{t} in {name(m)}, {v} against a median of {med:g}" for m, t, v, med, _ in q["unusual"])
             + ". These were kept, and the data does not say why they differ." if q["unusual"]
-            else "No crime type has a month far from its own typical level."),
+            else "none."),
     ]
     out.append("## Loader against prototype")
     if comparison is None:
@@ -156,7 +162,7 @@ def render(q, source, comparison=None, months_compared=None, comparison_error=No
         "the streets around it.",
         f"- **Drugs and weapons stay out by default.** The clean data keeps {n(led)} of these records, flagged, "
         "so the choice can be tested.",
-        f"- **Short history.** With 12 months of look-back, {max(0, len(q['span']) - 12)} months remain for training "
+        f"- **Short history.** With 12 months of look-back, {max(0, len(q['months']) - 12)} months remain for training "
         "and testing.",
         "## Limits",
         "- British Transport Police publish separately and are not loaded, so crimes they recorded at Durham "
@@ -176,7 +182,7 @@ def render(q, source, comparison=None, months_compared=None, comparison_error=No
     out += [
         "## Source",
         f"Street-level crime, Durham Constabulary, [data.police.uk](https://data.police.uk/data/)"
-        + (f", downloaded {source['downloaded']}" if source.get("downloaded") else "")
+        + (f", zip downloaded {source['downloaded']}" if source.get("downloaded") else "")
         + ". Contains public sector information licensed under the "
         "[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). "
         "File checksums are in `raw_manifest.json`.",

@@ -5,9 +5,11 @@ import re
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 
 from .config import FORCE, MONTHS, RAW
+from .loader import file_month, month_range
 
 SITE = "https://data.police.uk"
 
@@ -18,6 +20,12 @@ def latest_months(dates, n=MONTHS):
     if len(months) < n:
         raise RuntimeError(f"The site offers {len(months)} months; {n} are needed.")
     return months[0], months[-1]
+
+
+def absent_months(path, first, last):
+    with zipfile.ZipFile(path) as z:
+        held = {file_month(n) for n in z.namelist()}
+    return [m for m in month_range(first, last) if m not in held]
 
 
 def download(dest=RAW):
@@ -59,6 +67,9 @@ def download(dest=RAW):
     out = dest / f"{FORCE}-street_{first}_to_{last}.zip"
     part = out.with_suffix(".part")
     part.write_bytes(get(state["url"]).read())
+    absent = absent_months(part, first, last)
+    if absent:
+        print(f"Warning: the police download has no file for {', '.join(absent)}.")
     part.replace(out)
     (dest / "source.json").write_text(json.dumps({
         "file": out.name,

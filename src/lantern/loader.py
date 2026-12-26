@@ -3,6 +3,7 @@ import hashlib
 import io
 import re
 import zipfile
+from pathlib import PurePosixPath
 
 import numpy as np
 import pandas as pd
@@ -11,23 +12,29 @@ from .config import (CRIME_TYPES, FORCE, KX, KY, LAT0, LON0, N_CELLS, NX, NY, PO
                      RAW, SIDE)
 
 COLUMNS = ["Crime ID", "Month", "Longitude", "Latitude", "LSOA code", "Crime type"]
-NAME = re.compile(rf"(\d{{4}}-\d{{2}})-{FORCE}-street\.csv$")
+NAME = re.compile(rf"(\d{{4}}-\d{{2}})-{FORCE}-street\.csv")
 MONTH = r"\d{4}-(?:0[1-9]|1[0-2])"
 
 
+def file_month(path):
+    """Month of a police street file for this force, or None for any other file."""
+    found = NAME.fullmatch(PurePosixPath(path).name)
+    return found[1] if found else None
+
+
 def raw_files(folder=RAW):
-    """Yield (month, path label, bytes) for each force-month, from zips or loose CSV files."""
+    """Map each month to (path label, checksum, bytes), from zips or loose CSV files."""
     seen = {}
     for path in sorted(folder.rglob("*")):
         if path.suffix.lower() == ".zip":
             with zipfile.ZipFile(path) as z:
-                items = [(f"{path.name}!{n}", z.read(n)) for n in z.namelist() if NAME.search(n)]
-        elif NAME.search(path.name):
+                items = [(f"{path.name}!{n}", z.read(n)) for n in z.namelist() if file_month(n)]
+        elif file_month(path.name):
             items = [(str(path.relative_to(folder)), path.read_bytes())]
         else:
             continue
         for label, body in items:
-            month, digest = NAME.search(label)[1], hashlib.sha256(body).hexdigest()
+            month, digest = file_month(label.split("!")[-1]), hashlib.sha256(body).hexdigest()
             if month in seen:
                 if seen[month][1] != digest:
                     raise ValueError(f"{month} appears twice with different contents: "
@@ -46,6 +53,9 @@ def read_raw(files):
         missing = [c for c in COLUMNS if c not in df]
         if missing:
             raise ValueError(f"{label} lacks columns: {', '.join(missing)}")
+        wrong = df["Month"].str.fullmatch(MONTH) & df["Month"].ne(month)
+        if wrong.any():
+            raise ValueError(f"{label} holds {wrong.sum()} rows from another month.")
         df["file_month"] = month
         frames.append(df)
     return pd.concat(frames, ignore_index=True)
@@ -95,11 +105,16 @@ def month_range(first, last):
 
 
 def monthly_counts(incidents, months):
-    """Every square, month and crime type, zeros included, ready for Phase 2."""
+    """Every square, month and crime type, zeros included, ready for Phase 2.
+
+    Pass only months that have a file: a missing month is unknown, not zero crime.
+    """
     types = sorted(set(CRIME_TYPES) | set(incidents["crime_type"]))
     index = pd.MultiIndex.from_product([range(N_CELLS), months, types],
                                        names=["cell", "month", "crime_type"])
     counts = (incidents.groupby(["cell", "month", "crime_type"]).size()
               .reindex(index, fill_value=0).rename("incidents").reset_index())
+    if counts["incidents"].sum() != len(incidents):
+        raise ValueError("Some incidents fall in months that were not listed.")
     counts["in_default_forecast"] = ~counts["crime_type"].isin(POLICE_LED)
     return counts

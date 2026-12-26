@@ -29,17 +29,17 @@ Most rows fall outside because the force covers all of County Durham and Darling
 
 ## Checks
 
-**Missing months.** None. Every row sits in the file for its own month.
+**Missing months.** None. Missing months are left out of every total and average below, not counted as zero.
 
 **Crime types.** All are standard police.uk categories.
 
-**Duplicates with a crime ID.** 0 identical rows were removed. 14 crime IDs appear on more than one row with different details, such as the outcome or location (2 of them inside the map). Those rows were kept.
+**Duplicates with a crime ID.** 0 identical rows were removed from the map area (0 across the whole force). 14 crime IDs appear on more than one row with different details, such as the outcome or location (2 of them inside the map). Those rows were kept.
 
 **Repeats without a crime ID.** 42,639 rows have no ID (type: anti-social behaviour). Of these, 12,525 look the same as an earlier row, 1,094 of them inside the map. They were kept: with only a month and a shared map point published, a true duplicate can't be told apart from a second incident.
 
 **Resubmitted months.** Durham has resubmitted data for March 2024 (613), April 2025 (516), May 2025 (530), February 2026 (592). Incidents inside the map are in brackets; all months range from 449 (December 2024) to 708 (October 2025).
 
-**Unusual totals.** Anti-social behaviour in October 2025, 178 against a typical 89; Violence and sexual offences in June 2026, 129 against a typical 186. These were kept, and the data does not say why they differ.
+**Unusual totals.** Months far from a crime type's own median (modified z-score above 3.5), most extreme first: Bicycle theft in November 2024, 21 against a median of 3; Anti-social behaviour in October 2025, 178 against a median of 89; Bicycle theft in February 2024, 16 against a median of 3; Other crime in December 2025, 31 against a median of 14.5; Vehicle crime in April 2026, 26 against a median of 10; Violence and sexual offences in June 2026, 129 against a median of 186.5. These were kept, and the data does not say why they differ.
 
 ## Loader against prototype
 
@@ -140,4 +140,4 @@ Both read the same raw files. Prototype totals were read from its own page in a 
 
 ## Source
 
-Street-level crime, Durham Constabulary, [data.police.uk](https://data.police.uk/data/), downloaded 2026-12-26. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). File checksums are in `raw_manifest.json`.
+Street-level crime, Durham Constabulary, [data.police.uk](https://data.police.uk/data/), zip downloaded 2026-12-26. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). File checksums are in `raw_manifest.json`.
