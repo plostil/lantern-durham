@@ -6,7 +6,7 @@ Real recorded crime from data.police.uk, not sample data. Independent project, n
 
 **The model and the 12-month average tie again, so use the average.** Over 108 months, November 2016 to October 2025, the model had 52 won, 6 tied, 50 lost. It needed 55 wins and an interval entirely above zero. The average gap was -0.08 percentage points, with a 95% interval of -0.24 to +0.10.
 
-No machine learning model here had been scored on these months before. The [rules](../docs/history_protocol.md) were committed before the files were downloaded, and nothing was tuned.
+No machine learning model here had been scored on these months before. The [rules](../docs/history_protocol.md) were committed before the older files were downloaded, and nothing was tuned. The last 24 test months were already on hand from Phase 1 and were used for training in Phase 2, but not scored.
 
 ![Yearly results for the model and the 12-month average, and the gap for each crime type tested](history.png)
 
@@ -20,7 +20,17 @@ No machine learning model here had been scored on these months before. The [rule
 
 The model beat the 12-month average for other theft and burglary.
 
-### Is that because of machine learning?
+### Where does the gain come from?
+
+| Crime type | Model's gap to the 12-month average | Same, without nearby squares | 98.3% interval |
+| --- | ---: | ---: | --- |
+| Other theft | +0.8 | -0.2 | -0.7 to +0.4 |
+| Burglary | +3.4 | 0.0 | -0.9 to +0.9 |
+| Other crime | +1.7 | -0.1 | -0.7 to +0.5 |
+
+Two of the model's eight inputs describe neighbouring squares. The second column removes them. The gain disappears, so it depends on what happens nearby, which the 12-month average ignores.
+
+### Is machine learning needed for it?
 
 | Crime type | Average of all earlier months | Model | Model's gap | 98.3% interval |
 | --- | ---: | ---: | ---: | --- |
@@ -28,7 +38,11 @@ The model beat the 12-month average for other theft and burglary.
 | Burglary | 49.0% | 48.1% | -0.9 | -2.5 to +2.2 |
 | Other crime | 70.6% | 68.8% | -1.7 | -3.5 to +0.3 |
 
-**Probably not.** A plain average of all earlier months did at least as well, within the margin of error, for other theft and burglary. These crimes are rare enough that 12 months is a short record, so the gain seems to come from more history. This comparison was added after seeing the leads pass, so it is a check, not part of the rules.
+**Not shown.** A plain average of all earlier months scored slightly higher for other theft and burglary, within the margin of error. It gets there differently, by using a longer record of each square.
+
+For all crime types together the longer average is the weaker one: the model led it by +1.2 points (+0.3 to +2.2). So no single simple method is best everywhere.
+
+Both of these checks were added after the leads were scored, so they explain the result but are not part of the rules.
 
 ## All methods
 

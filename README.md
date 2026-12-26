@@ -10,7 +10,7 @@ It forecasts places, never people. This is an independent project, not a Durham 
 
 **The machine learning model did not clearly beat a simple average, so the project recommends the average.** Gradient-boosted trees beat the 12-month average in 5 of 12 test months. The rule, [fixed before any model was scored](docs/phase2_protocol.md), needed 7.
 
-A second test on [108 older months](reports/history_results.md), also with [rules fixed in advance](docs/history_protocol.md), gave the same answer: a tie. The trees did beat the 12-month average for burglary and other theft, but a plain average of all earlier months did as well. The gain came from more history, not from machine learning.
+A second test on [108 older months](reports/history_results.md), also with [rules fixed in advance](docs/history_protocol.md), gave the same answer: a tie. The trees did beat the 12-month average for burglary (+3.4 points) and, narrowly, for other theft (+0.8). That gain disappears without the inputs that describe neighbouring squares. A plain average of all earlier months scored slightly higher still, within the margin of error, so the test does not show that machine learning is needed.
 
 ![Yearly results for the model and the 12-month average, and the gap for each crime type tested](reports/history.png)
 

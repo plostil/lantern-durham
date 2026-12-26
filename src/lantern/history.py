@@ -8,13 +8,30 @@ from . import history_report
 from .archive import download_history
 from .config import HISTORY, HISTORY_FIRST, HISTORY_LAST, N_CELLS, POLICE_LED, REPORTS
 from .evaluate import backtest, block_interval, decide, summary, wide
-from .loader import clean, month_range, raw_files, read_raw
-from .model import BENCHMARK, MAIN
+from .loader import clean, file_month, month_range, raw_files, read_raw
+from .model import BENCHMARK, CHECKS, MAIN
 
 TEST = 108
 LEADS = {"Other theft": 98.3, "Burglary": 98.3, "Other crime": 98.3}
 LONG = "All earlier months"
+NO_NEARBY = next(iter(CHECKS))
+PHASE1_FIRST = "2023-11"
 POINTS_CHANGED = ("2022-07", "2023-06")
+
+
+def check_files(files, manifest):
+    """Stop if a file differs from the one behind the published results."""
+    if not manifest.exists():
+        return
+    known = {file_month(d["file"].split("!")[-1]): d["sha256"] for d in json.loads(manifest.read_text())}
+    changed = [m for m, (_, digest, _) in files.items() if known.get(m, digest) != digest]
+    # The police add outcomes to recent files, so the archive copies of these months differ harmlessly.
+    recent = [m for m in changed if m >= PHASE1_FIRST]
+    if len(recent) < len(changed):
+        raise RuntimeError(f"Files changed or damaged: {', '.join(m for m in changed if m not in recent)}. "
+                           "Delete them from data/history/ and run this again.")
+    if recent:
+        print(f"Note: {len(recent)} recent files differ from those behind the published results.")
 
 
 def load():
@@ -27,6 +44,7 @@ def load():
         files |= {m: f for m, f in raw_files().items() if m in months}  # the Phase 1 files where they overlap
     except FileNotFoundError:
         pass
+    check_files(files, REPORTS / "history_manifest.json")
     raw = read_raw(files)
     incidents, status = clean(raw)
     return months, incidents[~incidents["crime_type"].isin(POLICE_LED)], status, files
@@ -50,6 +68,11 @@ def judge(scores, level=95):
     return {**d, "low": lo, "high": hi, "level": level, "result": result}
 
 
+def against(w, a, b, level, key):
+    gap = (w[a] - w[b]).dropna()
+    return {f"{key}_gap": gap.mean(), f"{key}_interval": block_interval(gap, level)}
+
+
 def history():
     months, incidents, status, files = load()
     print(f"{len(incidents):,} incidents over {len(months)} months. Testing on {TEST} months...")
@@ -59,7 +82,7 @@ def history():
     w = wide(scores)
     r = {
         "months": months, "incidents": len(incidents), "status": status.value_counts().to_dict(),
-        "scores": scores, "summary": summary(scores), "verdict": judge(scores),
+        "scores": scores, "summary": summary(scores), "verdict": {**judge(scores), **against(w, MAIN, LONG, 95, "long")},
         "without_change": judge(scores[~scores["month"].isin(skip)]),
         "years": pd.DataFrame({"average": w[BENCHMARK], "model": w[MAIN], "gap": w[MAIN] - w[BENCHMARK],
                                "won": (w[MAIN] - w[BENCHMARK]).round(12) > 0,
@@ -68,11 +91,10 @@ def history():
         "leads": {},
     }
     for t, level in LEADS.items():
-        s, _ = backtest(grid(incidents[incidents["crime_type"].eq(t)], months), months, (BENCHMARK, LONG, MAIN), TEST, -1)
+        s, _ = backtest(grid(incidents[incidents["crime_type"].eq(t)], months), months, (BENCHMARK, LONG, MAIN, NO_NEARBY), TEST, -1)
         w = wide(s)
-        long_gap = (w[MAIN] - w[LONG]).dropna()
         r["leads"][t] = {**judge(s, level), **w.mean().to_dict(),
-                         "long_gap": long_gap.mean(), "long_interval": block_interval(long_gap, level),
+                         **against(w, MAIN, LONG, level, "long"), **against(w, NO_NEARBY, BENCHMARK, level, "plain"),
                          "incidents": int(s.loc[s["method"].eq(MAIN), "recorded"].sum())}
     REPORTS.mkdir(exist_ok=True)
     scores.round(6).to_csv(REPORTS / "history_backtest.csv", index=False)

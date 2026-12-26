@@ -1,16 +1,18 @@
 import io
+import json
 import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from lantern.archive import RemoteFile
 from lantern.evaluate import backtest, block_interval
-from lantern.history import judge
+from lantern.history import check_files, judge
 from lantern.loader import month_range
-from lantern.model import BENCHMARK, MAIN
+from lantern.model import BENCHMARK, CHECKS, MAIN, forecast
 
 
 def scores(gaps):
@@ -44,7 +46,8 @@ def test_parallel_and_single_runs_agree():
     pd.testing.assert_frame_equal(one, two)
 
 
-def test_remote_zip_is_read_in_pieces():
+def test_remote_zip_is_read_in_pieces(monkeypatch):
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
     body = io.BytesIO()
     with zipfile.ZipFile(body, "w") as z:
         z.writestr("big.bin", bytes(300_000))
@@ -75,3 +78,23 @@ def test_remote_zip_is_read_in_pieces():
     finally:
         server.shutdown()
     assert sum(sent) < 50_000
+
+
+def test_changed_old_file_stops_the_run(tmp_path, capsys):
+    manifest = tmp_path / "m.json"
+    check_files({"2019-05": ("", "x", b"")}, manifest)  # nothing published yet
+    manifest.write_text(json.dumps([{"file": "archive/2019-05-durham-street.csv", "sha256": "good"},
+                                    {"file": "a.zip!2024-01/2024-01-durham-street.csv", "sha256": "good"}]))
+    check_files({"2019-05": ("", "good", b""), "2024-01": ("", "other", b"")}, manifest)
+    assert "1 recent files differ" in capsys.readouterr().out
+    with pytest.raises(RuntimeError, match="2019-05"):
+        check_files({"2019-05": ("", "cut short", b"")}, manifest)
+
+
+def test_check_model_differs_from_the_main_model():
+    m = month_range("2020-01", "2022-02")
+    counts = np.random.default_rng(1).poisson(1, (26, 812)).astype(float)
+    name = next(iter(CHECKS))
+    a = forecast(name, counts, m, 25)
+    assert len(np.unique(a)) > 1 and a.shape == (812,)
+    assert not np.array_equal(a, forecast(MAIN, counts, m, 25))

@@ -55,6 +55,9 @@ def download_history(dest=HISTORY, first=HISTORY_FIRST, last=HISTORY_LAST, archi
                 if month in wanted:
                     folder = dest / f"archive_{name}"
                     folder.mkdir(parents=True, exist_ok=True)
-                    (folder / f"{month}-{FORCE}-street.csv").write_bytes(z.read(item))
+                    out = folder / f"{month}-{FORCE}-street.csv"
+                    part = out.with_suffix(".part")
+                    part.write_bytes(z.read(item))
+                    part.replace(out)  # an interrupted download never leaves a half-written CSV
                     wanted.remove(month)
     return sorted(wanted)

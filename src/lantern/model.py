@@ -42,6 +42,12 @@ def boosted_trees():
         min_samples_leaf=40, max_leaf_nodes=None, early_stopping=False, random_state=0)
 
 
+def trees_without_nearby():
+    """The main model with its two neighbouring-square inputs removed, to see what they add."""
+    keep = [i for i, f in enumerate(FEATURES) if not f.startswith("Nearby")]
+    return make_pipeline(FunctionTransformer(lambda x: x[:, keep]), boosted_trees())
+
+
 def poisson_regression():
     logs = FunctionTransformer(lambda x: np.column_stack([np.log1p(x[:, :6]), x[:, 6], np.log1p(x[:, 7])]))
     return make_pipeline(logs, StandardScaler(), PoissonRegressor(alpha=1e-3, max_iter=1000))
@@ -55,6 +61,7 @@ BASELINES = {
     "All earlier months": lambda c, t: c[:t].mean(axis=0),
 }
 LEARNERS = {MAIN: boosted_trees, "Poisson regression": poisson_regression}
+CHECKS = {"Trees without nearby squares": trees_without_nearby}
 
 
 def fit(make, counts, months, t):
@@ -69,4 +76,4 @@ def forecast(name, counts, months, t):
     """Expected incidents per square in month index t. `months` must include month t; `counts` need not."""
     if name in BASELINES:
         return np.asarray(BASELINES[name](counts, t), float)
-    return fit(LEARNERS[name], counts, months, t).predict(features(counts, months, t))
+    return fit({**LEARNERS, **CHECKS}[name], counts, months, t).predict(features(counts, months, t))

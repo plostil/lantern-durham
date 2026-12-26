@@ -22,21 +22,20 @@ def chart(r, path):
     a.legend(frameon=False, loc="lower right")
     a.margins(y=.25)
     a.grid(axis="y", color=GRID, lw=.8)
-    rows = [("All types", r["verdict"], None), *((k, v, v) for k, v in r["leads"].items())]
+    rows = [("All types", r["verdict"]), *r["leads"].items()]
     b.axvline(0, color=MUTED, lw=1)
-    for i, (label, v, lead) in enumerate(reversed(rows)):
-        up = .12 if lead else 0
+    for i, (_, v) in enumerate(reversed(rows)):
+        up = .12
         b.plot([v["low"] * 100, v["high"] * 100], [i + up] * 2, color=ORANGE, lw=2)
         b.plot(v["mean_gap"] * 100, i + up, "o", color=ORANGE, ms=8, label="Against the 12-month average" if i == 0 else None)
-        if lead:
-            lo, hi = v["long_interval"]
-            b.plot([lo * 100, hi * 100], [i - .12] * 2, color=MUTED, lw=2)
-            b.plot(v["long_gap"] * 100, i - .12, "s", color=MUTED, ms=7,
-                   label="Against all earlier months" if i == 0 else None)
-    b.set_yticks(range(len(rows)), [k for k, *_ in reversed(rows)])
-    b.set_ylim(-.6, len(rows) - .5)
-    b.set_xlabel("Model's lead in percentage points. Line: interval.")
-    b.set_title("A longer average does as well", loc="left", fontsize=12, fontweight="bold")
+        lo, hi = v["long_interval"]
+        b.plot([lo * 100, hi * 100], [i - .12] * 2, color=MUTED, lw=2)
+        b.plot(v["long_gap"] * 100, i - .12, "s", color=MUTED, ms=7,
+               label="Against all earlier months" if i == 0 else None)
+    b.set_yticks(range(len(rows)), [k for k, _ in reversed(rows)])
+    b.set_ylim(-.6, len(rows) - .1)
+    b.set_xlabel("Model's lead in percentage points.\nLine: 95% interval for all types, 98.3% for the rest.")
+    b.set_title("The lead depends on the average used", loc="left", fontsize=12, fontweight="bold")
     b.legend(frameon=False, loc="upper right", fontsize=9)
     b.grid(axis="x", color=GRID, lw=.8)
     for ax in (a, b):
@@ -66,7 +65,8 @@ def results(r):
         f"{v['needed']} wins and an interval entirely above zero. The average gap was {100 * v['mean_gap']:+.2f} percentage "
         f"points, with a 95% interval of {100 * v['low']:+.2f} to {100 * v['high']:+.2f}.",
         "No machine learning model here had been scored on these months before. The [rules](../docs/history_protocol.md) were committed "
-        "before the files were downloaded, and nothing was tuned.",
+        "before the older files were downloaded, and nothing was tuned. The last 24 test months were already on hand from "
+        "Phase 1 and were used for training in Phase 2, but not scored.",
         "![Yearly results for the model and the 12-month average, and the gap for each crime type tested](history.png)",
         "## Leads from Phase 2",
         table(["Crime type", "Test incidents", "12-month average", "Model", "Won, tied, lost", "Gap", "98.3% interval",
@@ -76,15 +76,26 @@ def results(r):
                for k, d in r["leads"].items()], text=("Won, tied, lost", "98.3% interval", "Result under the rule")),
         (f"The model beat the 12-month average for {' and '.join(k.lower() for k in confirmed)}." if confirmed else
          "The model did not beat the 12-month average for any of them."),
-        "### Is that because of machine learning?",
+        "### Where does the gain come from?",
+        table(["Crime type", "Model's gap to the 12-month average", "Same, without nearby squares", "98.3% interval"],
+              [[k, points(d["mean_gap"]), points(d["plain_gap"]), interval(*d["plain_interval"])]
+               for k, d in r["leads"].items()], text=("98.3% interval",)),
+        "Two of the model's eight inputs describe neighbouring squares. The second column removes them. "
+        + ("The gain disappears, so it depends on what happens nearby, which the 12-month average ignores."
+           if all(d["plain_interval"][0] <= 0 for d in r["leads"].values()) else "Some of the gain remains."),
+        "### Is machine learning needed for it?",
         table(["Crime type", "Average of all earlier months", "Model", "Model's gap", "98.3% interval"],
               [[k, share(d[LONG]), share(d[MAIN]), points(d["long_gap"]), interval(*d["long_interval"])]
                for k, d in r["leads"].items()], text=("98.3% interval",)),
-        ("**Probably not.** A plain average of all earlier months did at least as well, within the margin of error, for "
-         f"{' and '.join(k.lower() for k in matched)}. These crimes are rare enough that 12 months is a short record, so "
-         "the gain seems to come from more history." if confirmed and matched == confirmed else
-         "The model was compared with a longer average as well, shown above.")
-        + " This comparison was added after seeing the leads pass, so it is a check, not part of the rules.",
+        ("**Not shown.** A plain average of all earlier months scored slightly higher for "
+         f"{' and '.join(k.lower() for k in matched)}, within the margin of error. It gets there differently, by using a "
+         "longer record of each square." if confirmed and matched == confirmed
+         and all(r["leads"][k]["long_gap"] < 0 for k in matched) else
+         "The table compares the model with a longer average."),
+        f"For all crime types together the longer average is the weaker one: the model led it by "
+        f"{points(v['long_gap'])} points ({interval(*v['long_interval'])}). So no single simple method is best everywhere.",
+        "Both of these checks were added after the leads were scored, so they explain the result but are not part of the "
+        "rules.",
         "## All methods",
         table(["Method", "Share caught", "Month-to-month spread (SD)", "Lowest", "Highest", "Active squares only",
                "Expected against recorded"],
