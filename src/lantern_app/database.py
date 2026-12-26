@@ -76,6 +76,28 @@ def load(data, dsn=None):
         raise LoadError(f"The figures were refused: {type(e).__name__}: {e}") from e
 
 
+def admin(username):
+    """`lantern admin NAME`: make the first admin account, or let an admin back in."""
+    from .members import set_admin
+
+    try:
+        with psycopg.connect(url()) as conn:
+            conn.execute("select pg_advisory_xact_lock(%s)", (LOCK,))
+            migrate(conn)
+            password = set_admin(conn, username)
+    except (LoadError, ValueError) as e:
+        print(e)
+        return 1
+    except psycopg.errors.CheckViolation:
+        print("Use 3 to 30 lower-case letters, numbers, hyphens or underscores for the username.")
+        return 1
+    except psycopg.Error as e:
+        print(f"No account was made. {e}")
+        return 1
+    print(f"Admin account: {username}\nTemporary password: {password}\nIt is shown only once. You will choose your own when you sign in.")
+    return 0
+
+
 def main(path=None):
     path = path or WEB_DATA / "release.json"
     try:

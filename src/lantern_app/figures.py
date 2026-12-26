@@ -43,13 +43,22 @@ def write_squares(conn, data):
     stored = conn.execute("select count(*) from squares").fetchone()[0]
     if stored not in (0, len(data["squares"])):
         raise ValueError(f"the database holds {stored} squares and the file {len(data['squares'])}. A new grid needs a new database")
+    squares = [(c, s["ref"], s["near"], outline(data["grid"], c)) for c, s in enumerate(data["squares"])]
+    conn.execute("lock table log_entries in share row exclusive mode")  # new entries wait until the figures are in
+    if conn.execute("select exists (select 1 from log_entries)").fetchone()[0]:
+        # Log entries point at squares, so a square that moved would carry its entries to another place without a record.
+        moved = conn.execute("""select count(*) from squares s join unnest(%s::int[], %s::text[], %s::text[]) n (id, ref, outline) using (id)
+                                where s.ref <> n.ref or not st_orderingequals(s.outline, n.outline::geometry)""",
+                             ([s[0] for s in squares], [s[1] for s in squares], [s[3] for s in squares])).fetchone()[0]
+        if moved:
+            raise ValueError(f"{moved} squares have moved or been renamed, and the shared log uses them. A new grid needs a new database")
     with conn.cursor() as cur:
         cur.executemany(
             """insert into squares (id, ref, near, outline) values (%s, %s, %s, %s)
                on conflict (id) do update set ref = excluded.ref, near = excluded.near, outline = excluded.outline
                where (squares.ref, squares.near) is distinct from (excluded.ref, excluded.near)
                   or not st_orderingequals(squares.outline, excluded.outline)""",
-            [(c, s["ref"], s["near"], outline(data["grid"], c)) for c, s in enumerate(data["squares"])])
+            squares)
 
 
 def write(conn, data):

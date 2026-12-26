@@ -72,6 +72,8 @@ def main():
     sub.add_parser("streets", help="fetch the app's street map")
     sub.add_parser("release", help="write the figures the app shows")
     sub.add_parser("load", help="put the figures in the database")
+    boss = sub.add_parser("admin", help="make an admin account, or let an admin back in")
+    boss.add_argument("username")
     sub.add_parser("serve", help="run the website with its database")
     a = p.parse_args()
     if a.command == "phase2":
@@ -86,6 +88,9 @@ def main():
     if a.command == "load":
         from lantern_app.database import main as load
         sys.exit(load())
+    if a.command == "admin":
+        from lantern_app.database import admin
+        sys.exit(admin(a.username))
     if a.command == "serve":
         from lantern_app.server import serve
         sys.exit(serve())

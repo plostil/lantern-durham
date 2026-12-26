@@ -13,7 +13,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   forbidOnly: !!process.env.CI,
   projects: [
-    { name: "saved", use: { baseURL: "http://localhost:4173" } },
+    { name: "saved", testIgnore: "members.spec.ts", use: { baseURL: "http://localhost:4173" } },
     ...(live ? [{ name: "live", use: { baseURL: "http://localhost:8000" } }] : []),
   ],
   use: { launchOptions: { executablePath: process.env.CHROMIUM, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } },

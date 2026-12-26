@@ -1,21 +1,113 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ALL, byMonth, cellAt, loadRelease, rank, steps, total, type Release } from "./data";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ALL, byMonth, cellAt, live, loadRelease, rank, steps, total, type Release } from "./data";
+import { Accounts, Changes } from "./Admin";
 import { CrimeMap } from "./CrimeMap";
+import { blank, fill, Log } from "./Log";
 import { MapGuard } from "./MapGuard";
 import { Panel } from "./Panel";
 import { Results } from "./Results";
+import { ask, roleName, showing, type User } from "./session";
+import { Password, SignIn } from "./SignIn";
 import { SquareTable } from "./SquareTable";
 import { ended, lower, month, place, plural } from "./words";
 
 export type View = "forecast" | "recorded";
 
+const PAGES = ["sign-in", "log", "password", "accounts", "changes"] as const;
+type PageName = (typeof PAGES)[number] | "map";
+const fromAddress = (): PageName => PAGES.find((p) => `#${p}` === location.hash) ?? "map";
+
 export function App() {
   const [release, setRelease] = useState<Release | null>(null);
   const [failed, setFailed] = useState(false);
+  const [user, setUser] = useState<User | null | undefined>(live ? undefined : null); // undefined until the server says
+  const [page, setPage] = useState(fromAddress);
+  const [notice, setNotice] = useState("");
+  const [unsure, setUnsure] = useState(false); // the server could not say who is signed in
+  const now = useRef<User | null | undefined>(user);
+  const turn = useRef(0);
+  const [form, setForm] = useState(() => fill(blank())); // the log entry being typed
+  const typist = useRef<string | null>(null); // and who is typing it
   useEffect(() => { loadRelease().then(setRelease, () => setFailed(true)); }, []);
+  useEffect(() => {
+    const follow = () => setPage(fromAddress());
+    addEventListener("hashchange", follow);
+    return () => removeEventListener("hashchange", follow);
+  }, []);
+
+  const settle = useCallback((u: User | null) => {
+    turn.current++; // an answer still on its way is now out of date
+    if (u && typist.current !== u.username) { // what one person was typing is not for the next
+      typist.current = u.username;
+      setForm(fill(blank()));
+    }
+    now.current = u;
+    showing(u?.username ?? null);
+    setUser(u);
+    setUnsure(false);
+  }, []);
+
+  /** Ask who is signed in. Another tab, an admin or time may have changed it. */
+  const check = useCallback(async () => {
+    const mine = ++turn.current;
+    let next: User | null;
+    try {
+      next = (await ask<{ user: User | null }>("/me")).user;
+    } catch {
+      if (mine === turn.current && now.current === undefined) setUnsure(true);
+      return;
+    }
+    if (mine !== turn.current) return;
+    const old = now.current;
+    if (old !== undefined && JSON.stringify(old) === JSON.stringify(next)) return;
+    settle(next);
+    if (old && !next) {
+      setNotice("You have been signed out. Sign in again to continue.");
+      if (fromAddress() !== "map") location.hash = "sign-in";
+    } else if (next && old !== undefined && old?.username !== next.username) setNotice(`This browser is now signed in as ${next.username}.`);
+  }, [settle]);
+
+  useEffect(() => {
+    if (!live) return;
+    check();
+    const look = () => { if (document.visibilityState === "visible") check(); };
+    const timer = setInterval(() => { if (now.current !== null) look(); }, 15_000); // visitors are not asked about again
+    addEventListener("focus", look);
+    document.addEventListener("visibilitychange", look);
+    return () => { clearInterval(timer); removeEventListener("focus", look); document.removeEventListener("visibilitychange", look); };
+  }, [check]);
+
+  async function signOut() {
+    try {
+      await ask("/logout", "POST");
+      typist.current = null;
+      settle(null);
+      setNotice("You have signed out.");
+      location.hash = "";
+      document.getElementById("main")!.focus();
+    } catch {
+      setNotice("The site could not confirm that you are signed out. Try again.");
+      check();
+    }
+  }
+  function signedIn(u: User) {
+    settle(u);
+    setNotice("");
+    if (page === "sign-in") location.hash = u.mustChange ? "password" : "log";
+  }
+
+  // What this person may open. The server checks again on every request.
+  const open: PageName = !live || page === "map" ? "map"
+    : !user ? "sign-in"
+    : user.mustChange ? "password"
+    : page === "sign-in" ? "log"
+    : (page === "accounts" || page === "changes") && user.role !== "admin" ? "log" : page;
+  const links: [PageName, string][] = !live ? [] : user === undefined ? [["map", "Map"]] : !user ? [["map", "Map"], ["sign-in", "Sign in"]]
+    : [["map", "Map"], ["log", "Shared log"], ...(user.role === "admin" ? [["accounts", "Accounts"], ["changes", "Change record"]] as [PageName, string][] : []), ["password", "Password"]];
+
   return (
     <>
-      <a className="skip" href="#main">Skip to the map and figures</a>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")!.focus(); }}>Skip to the main content</a>
       <header className="band">
         <div className="in">
           <div>
@@ -25,18 +117,37 @@ export function App() {
           <p>Independent project. Not a Durham Constabulary service. Emergency 999, non-emergency 101.</p>
         </div>
       </header>
+      {links.length > 0 && (
+        <nav className="band" aria-label="Pages">
+          <div className="in">
+            {links.map(([p, name]) => <a key={p} href={p === "map" ? "#" : `#${p}`} aria-current={open === p ? "page" : undefined}>{name}</a>)}
+            {user && <span className="who">{user.username}, {roleName(user.role)} <button onClick={signOut}>Sign out</button></span>}
+          </div>
+        </nav>
+      )}
       <main id="main" tabIndex={-1}>
-        {release ? <Explorer r={release} /> : (
-          <p className="band" role={failed ? "alert" : "status"}>
-            {failed ? "The figures could not be loaded. Check your connection and reload the page." : "Loading the figures..."}
-          </p>
-        )}
+        <div role="status">{notice && <p className="band notice">{notice}</p>}</div>
+        <div role="status">{unsure && <p className="band notice">The site could not check whether you are signed in. It will keep trying.</p>}</div>
+        {user === undefined && !unsure && open === "sign-in" && <p className="band">Checking whether you are signed in...</p>}
+        {user !== undefined && open === "sign-in" && <SignIn onUser={signedIn} />}
+        {user && open === "password" && <Password key={user.username} user={user} onUser={signedIn} />}
+        {user && open === "accounts" && <Accounts key={user.username} user={user} onSignedOut={check} />}
+        {user && open === "changes" && <Changes key={user.username} onSignedOut={check} />}
+        {user && open === "log" && release && <Log key={user.username} r={release} user={user} form={form} setForm={setForm} onSignedOut={check} />}
+        {(open === "map" || (open === "log" && !release)) && (release
+          ? <Explorer r={release} onLog={user && !user.mustChange ? (c) => {
+            setForm((f) => (!f.editing && f.draft.square === release.squares[c].ref ? f : fill({ ...(f.editing ? blank() : f.draft), square: release.squares[c].ref })));
+            location.hash = "log";
+          } : undefined} />
+          : <p className="band" role={failed ? "alert" : "status"}>
+              {failed ? "The figures could not be loaded. Check your connection and reload the page." : "Loading the figures..."}
+            </p>)}
       </main>
     </>
   );
 }
 
-function Explorer({ r }: { r: Release }) {
+function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) {
   const [wanted, setWanted] = useState<View>("forecast");
   const [type, setType] = useState(ALL);
   const [period, setPeriod] = useState("year");
@@ -129,7 +240,7 @@ function Explorer({ r }: { r: Release }) {
               {view === "forecast" && <ShadingNote f={forecast} month={month(lastMonth)} />}
               <p className="m">Shading counts incidents, not risk per person. Busy places record more partly because more people are there.</p>
             </div>
-            <Panel ref={heading} r={r} cell={cell} type={type} forecast={forecast} history={history} />
+            <Panel ref={heading} r={r} cell={cell} type={type} forecast={forecast} history={history} onLog={onLog} />
           </div>
           <p className="sr" role="status">{`Selected: ${place(r, cell)}`}</p>
         </div>

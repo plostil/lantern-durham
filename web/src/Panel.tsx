@@ -2,9 +2,9 @@ import { useMemo, useState, type Ref } from "react";
 import { ALL, byMonth, type Forecast, type Release } from "./data";
 import { LEVELS, lower, month, number, percent, plural, shortMonth, TIPS } from "./words";
 
-type Props = { ref: Ref<HTMLHeadingElement>; r: Release; cell: number; type: string; forecast?: Forecast; history: Uint16Array[] };
+type Props = { ref: Ref<HTMLHeadingElement>; r: Release; cell: number; type: string; forecast?: Forecast; history: Uint16Array[]; onLog?: (cell: number) => void };
 
-export function Panel({ ref, r, cell, type, forecast, history }: Props) {
+export function Panel({ ref, r, cell, type, forecast, history, onLog }: Props) {
   const series = history.map((m) => m[cell]);
   const year = series.slice(-12);
   const yearTotal = year.reduce((a, b) => a + b, 0);
@@ -58,6 +58,7 @@ export function Panel({ ref, r, cell, type, forecast, history }: Props) {
       <Bars months={r.months} series={series} />
       {top.length > 0 && <p><b>Most recorded in 12 months, leaving out drugs and weapons:</b> {top.map(([t, n]) => `${lower(t)} (${n})`).join(", ")}.</p>}
       {tip && yearTotal > 0 && !square.site && <p><b>Prevention:</b> {tip}</p>}
+      {onLog && <button onClick={() => onLog(cell)}>Add a test entry here</button>}
     </aside>
   );
 }

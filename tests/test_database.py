@@ -1,7 +1,5 @@
-"""These need PostgreSQL with PostGIS. Set LANTERN_TEST_DATABASE_URL to a login that may create databases."""
-import copy
+"""The figures in the database. These need LANTERN_TEST_DATABASE_URL; see conftest.py."""
 import json
-import os
 import re
 import socket
 import threading
@@ -19,31 +17,8 @@ from lantern_app import figures
 from lantern_app.database import MIGRATIONS, LoadError, load, main, migrate
 from lantern_app.server import create_app, serve
 
-ADMIN = os.environ.get("LANTERN_TEST_DATABASE_URL")
-if not ADMIN:
-    if os.environ.get("CI"):
-        raise RuntimeError("LANTERN_TEST_DATABASE_URL must be set in CI, or the database tests would be skipped.")
-    pytest.skip("Set LANTERN_TEST_DATABASE_URL to run the database tests", allow_module_level=True)
-
 DATA = json.loads((config.WEB_DATA / "release.json").read_text(encoding="utf-8"))
 TABLES = ["squares", "model_versions", "crime_types", "monthly_counts", "forecasts", "square_sites", "places", "test_results"]
-
-
-@pytest.fixture
-def data():
-    return copy.deepcopy(DATA)
-
-
-@pytest.fixture
-def dsn():
-    """A new, empty database for each test, removed afterwards."""
-    name = f"lantern_test_{uuid.uuid4().hex[:12]}"
-    with psycopg.connect(ADMIN, autocommit=True) as admin:
-        admin.execute(sql.SQL("create database {}").format(sql.Identifier(name)))
-        try:
-            yield make_conninfo(ADMIN, dbname=name)
-        finally:
-            admin.execute(sql.SQL("drop database {} with (force)").format(sql.Identifier(name)))
 
 
 def rows(dsn):
@@ -165,17 +140,16 @@ def test_the_website_can_read_but_not_change(dsn):
     app = create_app(dsn)
     with TestClient(app) as client:
         assert client.get("/api/release").status_code == 200
-        pool = next(c.cell_contents for r in app.routes if getattr(r, "path", "") == "/api/squares"
-                    for c in r.endpoint.__closure__ if hasattr(c.cell_contents, "connection"))
+        pool = app.state.pool
         for table in TABLES:
             for change in ("delete from {}", "truncate {}"):
                 with pytest.raises(psycopg.Error), pool.connection() as conn:
                     conn.execute(sql.SQL(change).format(sql.Identifier(table)))
         for method in ("post", "put", "patch", "delete"):
-            assert getattr(client, method)("/api/release").status_code == 405
+            assert getattr(client, method)("/api/release", headers={"Origin": "http://testserver"}).status_code == 405
     with psycopg.connect(dsn) as conn:
         assert conn.execute("""select count(*) from information_schema.role_table_grants
-                               where grantee = 'lantern_app' and privilege_type <> 'SELECT'""").fetchone()[0] == 0
+                               where grantee = 'lantern_app' and privilege_type <> 'SELECT' and table_name = any(%s)""", (TABLES,)).fetchone()[0] == 0
 
 
 def test_an_ordinary_owner_login_is_enough(dsn):

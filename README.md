@@ -4,7 +4,7 @@ A machine learning project that forecasts which 250 m squares of Durham City, En
 
 It forecasts places, never people. This is an independent project, not a Durham Constabulary service.
 
-**Status:** Phases 1 and 2 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, has its first two stages: a street map with the forecast, and a database and server behind it. Logins and the shared log come next. See [PLAN.md](PLAN.md).
+**Status:** Phases 1 and 2 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, has three of its four stages: a street map with the forecast, a database and server behind it, and logins with a shared log of invented entries. Putting it online comes next. See [PLAN.md](PLAN.md).
 
 ## Results so far
 
@@ -42,7 +42,7 @@ It loads nothing from other sites, so it works offline once installed.
 
 ## Run it with the database
 
-The map above reads a saved file. This runs the same site from a PostgreSQL database, which logins and the shared log will need.
+The map above reads a saved file. This runs the same site from a PostgreSQL database, which logins and the shared log need.
 
 You need [Docker](https://docs.docker.com/get-docker/), or your own PostgreSQL 15 or later with PostGIS. Set up Python first, as described in [Run the pipeline](#run-the-pipeline). Then, from the project folder:
 
@@ -67,7 +67,30 @@ Open <http://localhost:8000>. To stop, press Ctrl+C and run `docker compose down
 | `/api/squares` | Square outlines as GeoJSON |
 | `/api/health` | Whether the server is up. It does not check the database |
 
-The database holds counts per square, month and type, not individual police records. The website connects with a role that can only read, and the tables refuse a forecast for drugs or weapons.
+The database holds counts per square, month and type, not individual police records. The website's database role can read the figures but not change them, and the tables refuse a forecast for drugs or weapons.
+
+### Logins and the shared log
+
+Anyone can see the map without an account. The shared log shows two people working from the same list, using **invented entries only**. With the database running, make the first admin:
+
+```bash
+python -m lantern admin demo-admin
+```
+
+It prints a temporary password once. Sign in at <http://localhost:8000/#sign-in>, choose your own password, then make officer accounts under Accounts. Run the same command again to let an admin back in after a lost password. On your own computer, use Chrome, Edge or Firefox. Safari may refuse the sign-in cookie until the site has an HTTPS address.
+
+| Who | Can do |
+|---|---|
+| Public | See the map, forecast, table and test results |
+| Officer (demo) | Also see the shared log, add entries, and change or remove their own |
+| Admin | Also remove any entry, manage accounts and read the change record |
+
+- An entry is a crime type, a date and a square. There is no box for notes, so names and personal details have nowhere to go. Usernames should be made up too.
+- Entries are kept apart from the police figures and never affect a count, forecast or test result. A test checks this.
+- The database records who added, changed or removed each entry, with the old and new values. The website's role cannot edit or delete that record. Whoever owns the database still could, by first switching off its protection.
+- If two people change the same entry, the second is shown the first change and nothing is overwritten.
+- Passwords are stored as Argon2id hashes. Signing in lasts up to 12 hours, and five failed tries mean a 15-minute wait. Failed tries are counted in the server's memory, so run one server process.
+- The server checks the role on every request, whatever the page shows.
 
 ## Run the pipeline
 
@@ -129,7 +152,7 @@ npm run build
 npm test
 ```
 
-With `DATABASE_URL` set, the site tests run twice: against the saved file and against the server. GitHub runs the tests at each push, except the one that compares the site's figures with the pipeline's output, which needs the police files.
+With `DATABASE_URL` set, the site tests run twice, against the saved file and against the server, and the login tests run too. Those leave test accounts and entries behind, so use a spare database. GitHub runs the tests at each push, except the one that compares the site's figures with the pipeline's output, which needs the police files.
 
 ## What it builds
 

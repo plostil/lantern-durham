@@ -1,12 +1,14 @@
-"""The website's server: the built site and a read-only API over the published figures."""
+"""The website's server: the built site, the published figures, and the members' area in members.py."""
 import json
 import logging
 import os
 import threading
 from contextlib import asynccontextmanager
+from urllib.parse import urlsplit
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,7 +17,9 @@ from psycopg_pool import ConnectionPool, PoolTimeout
 from lantern.config import ROOT
 
 from . import figures
+from .accounts import Busy, Throttle
 from .database import LoadError, url
+from .members import router
 
 SITE = ROOT / "web" / "dist"
 log = logging.getLogger("lantern")
@@ -29,7 +33,7 @@ HEADERS = {
 
 
 def as_reader(conn):
-    """Every web connection drops to the role that can only read."""
+    """Every web connection drops to the website's role, and reads only unless a request asks to write."""
     conn.execute("set role lantern_app")
     conn.execute("set default_transaction_read_only = on")
     conn.execute("set statement_timeout = '5s'")
@@ -60,6 +64,20 @@ class Store:
                 conn.isolation_level = None
 
 
+def refusal(request):
+    """Why a request that changes something is not accepted, or None."""
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return None
+    # Browsers name the page a change came from. Only this site's own pages may make one.
+    origin, host = request.headers.get("origin", ""), request.headers.get("host", "")
+    if not host or urlsplit(origin).netloc.lower() != host.lower() or request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+        return 403, "This request did not come from this site."
+    size = request.headers.get("content-length", "0")
+    if "transfer-encoding" in request.headers or not size.isdecimal() or int(size) > 4000:
+        return 413, "That is too much to send."
+    return None
+
+
 def create_app(dsn, site=SITE):
     pool = ConnectionPool(dsn, min_size=0, max_size=4, max_idle=60, timeout=5, reconnect_timeout=2, configure=as_reader, open=False,
                           check=ConnectionPool.check_connection, kwargs={"connect_timeout": 5})
@@ -73,10 +91,12 @@ def create_app(dsn, site=SITE):
 
     app = FastAPI(title="Lantern Durham", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
     app.add_middleware(GZipMiddleware, minimum_size=1000)
+    app.state.pool, app.state.throttle = pool, Throttle()
 
     @app.middleware("http")
     async def headers(request, call_next):
-        response = await call_next(request)
+        refused = refusal(request)
+        response = JSONResponse({"detail": refused[1]}, refused[0]) if refused else await call_next(request)
         for name, value in HEADERS.items():
             response.headers.setdefault(name, value)
         if request.url.path.startswith("/assets/") and response.status_code == 200:
@@ -135,6 +155,18 @@ def create_app(dsn, site=SITE):
                          'type', 'Feature', 'id', id, 'properties', json_build_object('ref', ref, 'near', near),
                          'geometry', st_asgeojson(outline, 7)::json) order by id), '[]'))::text from squares""").fetchone()[0]
         return Response(text, media_type="application/geo+json")
+
+    @app.exception_handler(RequestValidationError)
+    async def not_understood(_, error):
+        # The usual reply repeats what was sent, which could be a password.
+        fields = ", ".join(sorted({str(e["loc"][-1]) for e in error.errors() if len(e["loc"]) > 1 and e["type"] != "extra_forbidden"}))
+        return JSONResponse({"detail": f"Check these and try again: {fields}." if fields else "That request was not understood."}, 422)
+
+    @app.exception_handler(Busy)
+    async def busy(_, __):
+        return JSONResponse({"detail": "The site is busy. Try again in a moment."}, 503)
+
+    app.include_router(router(pool, app.state.throttle))
 
     @app.api_route("/api/{path:path}", methods=READ, include_in_schema=False)
     def missing(path: str):
