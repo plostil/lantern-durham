@@ -4,7 +4,7 @@ A machine learning project that forecasts which 250 m squares of Durham City, En
 
 It forecasts places, never people. This is an independent project, not a Durham Constabulary service.
 
-**Status:** Phases 1 and 2 of 5 are finished, with an extra test on nine years of older data. See [PLAN.md](PLAN.md).
+**Status:** Phases 1 and 2 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, has its first stage: a street map with the forecast. The database, logins and shared log come next. See [PLAN.md](PLAN.md).
 
 ## Results so far
 
@@ -21,7 +21,26 @@ A second test on [108 older months](reports/history_results.md), also with [rule
 - [Retest on older data](reports/history_results.md): 108 more months
 - [Data quality report](reports/data_quality.md): missing data, duplicates, and agreement with the original prototype
 
-## Run it
+## See the map
+
+You need Node.js 22 or later. The figures and streets are already in the repository, so no download or Python is needed.
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+Open the address it prints. The site shows:
+
+- the forecast on a street map, by crime type, with the 12-month average marked as recommended and the model beside it
+- recorded counts by crime type and month
+- details for each square, and a table with the same figures for keyboard and screen reader users
+- the test results, including where the forecast is less fair
+
+It loads nothing from other sites, so it works offline once installed.
+
+## Run the pipeline
 
 You need Python 3.11 or later, and Node.js for the prototype check.
 
@@ -49,12 +68,29 @@ python -m lantern history
 
 `history` fetches Durham's files back to November 2014 from the police archives and repeats the test on 108 older months. It downloads about 35 MB.
 
+Update the site's figures after `phase2` and `history`:
+
+```bash
+python -m lantern release
+```
+
+`python -m lantern streets` fetches the street map again. Its OpenStreetMap data comes from a fixed Overture Maps release, set in `src/lantern/streets.py`.
+
 To use a browser that is already installed, set `CHROMIUM` to its path.
 
 Run the tests:
 
 ```bash
 pytest
+```
+
+Test the site, including accessibility checks and a check that it asks nothing of other sites:
+
+```bash
+cd web
+npx playwright install chromium
+npm run build
+npm test
 ```
 
 ## What it builds
@@ -68,17 +104,23 @@ pytest
 | `reports/model_summary.md`, `reports/model_results.md` | Model reports |
 | `reports/backtest.csv` | Scores for every method and test month |
 | `reports/history_results.md`, `reports/history_backtest.csv` | Retest report and scores |
+| `web/public/data/release.json` | Figures the site shows: totals per square, month and type, both forecasts and the test results |
+| `web/public/data/streets.json` | Streets, paths, water and green space from OpenStreetMap |
 | `reports/raw_manifest.json` | Checksum of each raw file, with its source and download date if this project fetched it |
 
-Raw and processed data stay out of git. The retest keeps its files in `data/history/`, so the first two commands still describe the latest 36 months.
+Raw police files and individual records stay out of git. The site's totals per square and month are included. The retest keeps its files in `data/history/`, so the first two commands still describe the latest 36 months.
 
 ## Choices worth knowing
 
 - Drugs and weapons records are kept but flagged, and left out of the default forecast. They partly reflect where police search.
 - Crime IDs, street names and outcomes are not carried into the clean data.
 - Repeated anti-social behaviour rows are kept. They have no crime ID, so a duplicate can't be told apart from a second incident.
+- Each crime type gets a forecast only if it had at least 100 incidents in the 12 test months. Robbery, bicycle theft and theft from the person did not.
+- Where most of a square's incidents sit on a map point for a prison, hospital or police station, the site says so. They may not have happened on the street.
 - `prototype/index.html` opens with invented sample data, not real crime figures.
 
 ## Data licence
 
 Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Sources: [data.police.uk](https://data.police.uk/data/) and the [English Indices of Deprivation 2025](https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025).
+
+Streets and places: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), supplied by the [Overture Maps Foundation](https://overturemaps.org/).

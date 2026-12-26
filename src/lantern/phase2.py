@@ -106,6 +106,16 @@ def phase2():
     out.to_parquet(PROCESSED / "forecast.parquet", index=False)
 
     REPORTS.mkdir(exist_ok=True)
+    s = results["summary"]
+    (REPORTS / "phase2_summary.json").write_text(json.dumps({
+        "from": months[-TEST_MONTHS], "to": months[-1],
+        "verdict": {k: verdict[k] for k in ("wins", "ties", "losses", "months", "needed", "use")},
+        "share": {m: round(float(v), 6) for m, v in s["mean"].items()},
+        "groups": None if group is None else [
+            {"group": g["group"][2:], "method": g["method"], **{k: round(float(g[k]), 6) for k in (
+                "flagged", "recorded", "per_month", "busiest_month", "busiest_year", "right")}}
+            for g in results["groups"].to_dict("records")],
+    }, indent=2) + "\n")
     scores.round(6).to_csv(REPORTS / "backtest.csv", index=False)
     model_report.chart(results, REPORTS / "backtest.png")
     (REPORTS / "model_results.md").write_text(model_report.results(results), encoding="utf-8")

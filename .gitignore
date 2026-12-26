@@ -10,3 +10,6 @@ data/history/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/history/.gitkeep
+web/dist/
+web/test-results/
+web/playwright-report/

@@ -1,0 +1,72 @@
+// All loading happens here, so the saved files can later be swapped for a live server.
+
+export type Forecast = { average: number[]; model: number[]; averageRank: number[]; modelRank: number[]; level: number[] };
+export type CrimeType = { name: string; policeLed: boolean; forecast: boolean; testIncidents: number | null };
+type Verdict = { wins: number; ties: number; losses: number; months: number; needed: number };
+type Lead = Verdict & { result: string; mean_gap: number; average: number; model: number; longAverage: number };
+type Group = { group: string; method: string; flagged: number; recorded: number; per_month: number; busiest_month: number; busiest_year: number; right: number };
+
+export type Release = {
+  version: { forecastMonth: string; firstMonth: string; lastMonth: string; recommended: "average" | "model" };
+  grid: { columns: number; rows: number; west: number; north: number; width: number; height: number };
+  squares: { ref: string; near: string; site?: [name: string, share: number] }[];
+  months: string[];
+  types: CrimeType[];
+  counts: Record<string, [cell: number, month: number, incidents: number][]>;
+  forecasts: Record<string, Forecast>;
+  places: { name: string; at: [number, number] }[];
+  tests: {
+    recent: { from: string; to: string; verdict: Verdict; share: Record<string, number>; groups: Group[] | null };
+    older: { from: string; to: string; verdict: Verdict; share: Record<string, number>; leads: Record<string, Lead> };
+  };
+};
+
+export const ALL = "all";
+export const AVERAGE = "12-month average";
+export const MODEL = "Gradient-boosted trees";
+
+async function json<T>(name: string): Promise<T> {
+  const r = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`);
+  if (!r.ok) throw new Error(`${name}: ${r.status}`);
+  return r.json();
+}
+export const loadRelease = () => json<Release>("release");
+export const loadStreets = () => json<GeoJSON.FeatureCollection>("streets");
+
+/** Incidents by square for one type: rows are months, columns are squares. "all" leaves out drugs and weapons. */
+export function byMonth(r: Release, type: string): Uint16Array[] {
+  const out = r.months.map(() => new Uint16Array(r.squares.length));
+  const names = type === ALL ? r.types.filter((t) => !t.policeLed).map((t) => t.name) : [type];
+  for (const n of names) for (const [cell, month, k] of r.counts[n] ?? []) out[month][cell] += k;
+  return out;
+}
+
+export function total(months: Uint16Array[]): number[] {
+  const out = new Array<number>(months[0].length).fill(0);
+  for (const m of months) m.forEach((v, c) => (out[c] += v));
+  return out;
+}
+
+/** Rank 1 is highest. Equal values share a rank. */
+export function rank(values: number[]): number[] {
+  const first = new Map<number, number>();
+  [...values].sort((a, b) => b - a).forEach((v, i) => first.has(v) || first.set(v, i + 1));
+  return values.map((v) => first.get(v)!);
+}
+
+/** Lower edges of up to four shading steps for recorded counts. */
+export function steps(values: number[]): number[] {
+  const s = values.filter((v) => v > 0).sort((a, b) => a - b);
+  if (!s.length) return [];
+  return [...new Set([1, ...[0.5, 0.8, 0.95].map((q) => s[Math.floor(q * (s.length - 1))] + 1)])].filter((v) => v <= s.at(-1)!);
+}
+
+export function cellAt(r: Release, [lon, lat]: [number, number]): number | null {
+  const x = Math.floor((lon - r.grid.west) / r.grid.width), y = Math.floor((r.grid.north - lat) / r.grid.height);
+  return x < 0 || y < 0 || x >= r.grid.columns || y >= r.grid.rows ? null : y * r.grid.columns + x;
+}
+
+export function centre(r: Release, cell: number): [number, number] {
+  const { columns, west, north, width, height } = r.grid;
+  return [west + ((cell % columns) + 0.5) * width, north - (Math.floor(cell / columns) + 0.5) * height];
+}

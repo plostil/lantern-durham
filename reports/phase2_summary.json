@@ -1,0 +1,82 @@
+{
+  "from": "2025-11",
+  "to": "2026-10",
+  "verdict": {
+    "wins": 5,
+    "ties": 1,
+    "losses": 6,
+    "months": 12,
+    "needed": 7,
+    "use": "12-month average"
+  },
+  "share": {
+    "All earlier months": 0.699466,
+    "12-month average": 0.696813,
+    "Gradient-boosted trees": 0.696647,
+    "Poisson regression": 0.696243,
+    "Last month": 0.668267,
+    "Same month last year": 0.654578
+  },
+  "groups": [
+    {
+      "group": "Most deprived 30%",
+      "method": "12-month average",
+      "flagged": 0.182825,
+      "recorded": 0.087304,
+      "per_month": 7.495833,
+      "busiest_month": 5.494274,
+      "busiest_year": 7.0,
+      "right": 0.600621
+    },
+    {
+      "group": "Middle 40%",
+      "method": "12-month average",
+      "flagged": 0.375847,
+      "recorded": 0.470899,
+      "per_month": 15.409722,
+      "busiest_month": 16.776302,
+      "busiest_year": 18.0,
+      "right": 0.743487
+    },
+    {
+      "group": "Least deprived 30%",
+      "method": "12-month average",
+      "flagged": 0.441328,
+      "recorded": 0.441797,
+      "per_month": 18.094444,
+      "busiest_month": 18.729424,
+      "busiest_year": 16.0,
+      "right": 0.749788
+    },
+    {
+      "group": "Most deprived 30%",
+      "method": "Gradient-boosted trees",
+      "flagged": 0.174797,
+      "recorded": 0.087304,
+      "per_month": 7.166667,
+      "busiest_month": 5.494274,
+      "busiest_year": 7.0,
+      "right": 0.592299
+    },
+    {
+      "group": "Middle 40%",
+      "method": "Gradient-boosted trees",
+      "flagged": 0.38313,
+      "recorded": 0.470899,
+      "per_month": 15.708333,
+      "busiest_month": 16.776302,
+      "busiest_year": 18.0,
+      "right": 0.735785
+    },
+    {
+      "group": "Least deprived 30%",
+      "method": "Gradient-boosted trees",
+      "flagged": 0.442073,
+      "recorded": 0.441797,
+      "per_month": 18.125,
+      "busiest_month": 18.729424,
+      "busiest_year": 16.0,
+      "right": 0.745217
+    }
+  ]
+}

@@ -100,6 +100,14 @@ def history():
     scores.round(6).to_csv(REPORTS / "history_backtest.csv", index=False)
     (REPORTS / "history_manifest.json").write_text(json.dumps(
         [{"file": label, "sha256": digest} for label, digest, _ in files.values()], indent=2) + "\n")
+    pick = lambda v: {k: (round(float(v[k]), 6) if k in ("mean_gap", "low", "high") else v[k])
+                      for k in ("wins", "ties", "losses", "months", "needed", "result", "mean_gap", "low", "high")}
+    (REPORTS / "history_summary.json").write_text(json.dumps({
+        "from": months[-TEST], "to": months[-1], "verdict": pick(r["verdict"]),
+        "share": {m: round(float(v), 6) for m, v in r["summary"]["mean"].items()},
+        "leads": {t: {**pick(v), "average": round(float(v[BENCHMARK]), 6), "model": round(float(v[MAIN]), 6),
+                      "longAverage": round(float(v[LONG]), 6)} for t, v in r["leads"].items()},
+    }, indent=2) + "\n")
     history_report.chart(r, REPORTS / "history.png")
     (REPORTS / "history_results.md").write_text(history_report.results(r), encoding="utf-8")
     v = r["verdict"]

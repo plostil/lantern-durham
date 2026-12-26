@@ -69,10 +69,18 @@ def main():
     one.add_argument("--skip-prototype", action="store_true", help="do not run the browser comparison")
     sub.add_parser("phase2", help="test the model against the baselines and report")
     sub.add_parser("history", help="retest the model on 108 older months and report")
+    sub.add_parser("streets", help="fetch the app's street map")
+    sub.add_parser("release", help="write the figures the app shows")
     a = p.parse_args()
     if a.command == "phase2":
         from .phase2 import phase2
         sys.exit(phase2())
+    if a.command == "streets":
+        from .streets import streets
+        sys.exit(streets())
+    if a.command == "release":
+        from .release import release
+        sys.exit(release())
     if a.command == "history":
         from .history import history
         sys.exit(history())

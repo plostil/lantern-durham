@@ -51,3 +51,21 @@ HISTORY = ROOT / "data" / "history"
 HISTORY_FIRST, HISTORY_LAST = "2014-11", "2025-10"
 # Each archive holds about 36 months. Later archives come first, because they carry corrections.
 ARCHIVES = ("2026-09", "2023-10", "2020-10", "2017-10")
+
+# Files the app reads. Totals per square and month only, so they are safe to keep in git.
+WEB_DATA = ROOT / "web" / "public" / "data"
+
+# Places used to describe squares. Positions are from OpenStreetMap.
+PLACES = {
+    "Market Place": (-1.5756, 54.7770), "the Cathedral": (-1.5762, 54.7733), "Elvet": (-1.5696, 54.7741),
+    "Claypath": (-1.5693, 54.7787), "Crossgate": (-1.5817, 54.7760), "the rail station": (-1.5818, 54.7794),
+    "the University Hospital": (-1.5929, 54.7887), "the Arnison Centre": (-1.5807, 54.8070),
+    "Newton Hall": (-1.5708, 54.7998), "Framwellgate Moor": (-1.5909, 54.7939), "Pity Me": (-1.5889, 54.8048), "Lanchester Road": (-1.6116, 54.7998),
+    "Brasside": (-1.5563, 54.8062), "Aykley Heads": (-1.5877, 54.7894), "Neville's Cross": (-1.5942, 54.7720),
+    "Crossgate Moor": (-1.5978, 54.7775), "the University science site": (-1.5738, 54.7670),
+    "Houghall": (-1.5683, 54.7577), "Shincliffe": (-1.5503, 54.7606), "High Shincliffe": (-1.5386, 54.7543),
+    "Old Durham": (-1.5535, 54.7712), "Gilesgate": (-1.5516, 54.7808), "Gilesgate Moor": (-1.5420, 54.7812),
+    "Sherburn Road": (-1.5452, 54.7750), "Dragonville": (-1.5361, 54.7779), "Belmont": (-1.5273, 54.7865),
+    "Carrville": (-1.5259, 54.7898), "Sherburn House": (-1.5237, 54.7681), "Langley Moor": (-1.6099, 54.7581),
+    "Meadowfield": (-1.6237, 54.7494), "Broompark": (-1.6221, 54.7707), "Browney": (-1.6171, 54.7463),
+}

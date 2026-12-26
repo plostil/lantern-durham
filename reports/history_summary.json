@@ -1,0 +1,67 @@
+{
+  "from": "2016-11",
+  "to": "2025-10",
+  "verdict": {
+    "wins": 52,
+    "ties": 6,
+    "losses": 50,
+    "months": 108,
+    "needed": 55,
+    "result": "tie",
+    "mean_gap": -0.000847,
+    "low": -0.002422,
+    "high": 0.001025
+  },
+  "share": {
+    "12-month average": 0.663615,
+    "Gradient-boosted trees": 0.662768,
+    "Poisson regression": 0.661485,
+    "All earlier months": 0.650947,
+    "Last month": 0.627411,
+    "Same month last year": 0.609393
+  },
+  "leads": {
+    "Other theft": {
+      "wins": 62,
+      "ties": 11,
+      "losses": 35,
+      "months": 108,
+      "needed": 55,
+      "result": "model",
+      "mean_gap": 0.008426,
+      "low": 0.001277,
+      "high": 0.01414,
+      "average": 0.631775,
+      "model": 0.640201,
+      "longAverage": 0.646747
+    },
+    "Burglary": {
+      "wins": 66,
+      "ties": 5,
+      "losses": 37,
+      "months": 108,
+      "needed": 55,
+      "result": "model",
+      "mean_gap": 0.034048,
+      "low": 0.018666,
+      "high": 0.058114,
+      "average": 0.4473,
+      "model": 0.481347,
+      "longAverage": 0.49029
+    },
+    "Other crime": {
+      "wins": 51,
+      "ties": 23,
+      "losses": 34,
+      "months": 108,
+      "needed": 55,
+      "result": "tie",
+      "mean_gap": 0.016566,
+      "low": 0.007416,
+      "high": 0.027719,
+      "average": 0.671745,
+      "model": 0.688311,
+      "longAverage": 0.705555
+    }
+  }
+}
