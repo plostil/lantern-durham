@@ -1,4 +1,5 @@
 import type { Release } from "./data";
+import { Page } from "./Page";
 import { month, plural } from "./words";
 
 // The eight inputs, named in model.py, in words a visitor can follow.
@@ -20,9 +21,8 @@ export function Learning({ r }: { r: Release }) {
   const most = Math.max(...own.map((i) => i.drop));
   const points = (v: number) => (v * 100).toFixed(1).replace(/^-0\.0$/, "0.0");
   return (
-    <section className="band tint" aria-labelledby="learning-title">
-      <div className="in">
-        <h2 id="learning-title">How the machine learning works</h2>
+    <Page id="learning-title" title="How the machine learning works">
+        <p>In testing, the model did not clearly beat a simple 12-month average, so this site recommends the average. <a href="#results">See the results</a>.</p>
         <p>These figures are for all types together, leaving out drugs and weapons. Each incident type with a forecast has its own model, trained the same way.</p>
         <div className="learn">
           <ol>
@@ -48,7 +48,6 @@ export function Learning({ r }: { r: Release }) {
             <p className="m">The other inputs hold much of the same information, so a low figure does not mean an input is useless. The model also uses the time of year and the city-wide level. Those are the same for every square, so this check can't measure them.</p>
           </div>
         </div>
-      </div>
-    </section>
+    </Page>
   );
 }

@@ -1,4 +1,5 @@
 import { AVERAGE, live, MODEL, type Release } from "./data";
+import { Page } from "./Page";
 import { lower, month, percent } from "./words";
 
 const LONG = "All earlier months";
@@ -15,9 +16,7 @@ export function Results({ r }: { r: Release }) {
     { name: `Burglary, ${burglary.months} months to ${month(older.to)}`, a: burglary.average, m: burglary.model, l: burglary.longAverage, v: burglary },
   ];
   return (
-    <section className="band" aria-labelledby="results-title">
-      <div className="in">
-        <h2 id="results-title">The simple average does as well as the machine learning model</h2>
+    <Page id="results-title" title="The simple average does as well as the machine learning model">
         <p>
           Each month was forecast using only earlier data, then checked against what was recorded. The model won {recent.verdict.wins} of the
           latest {recent.verdict.months} months and needed {recent.verdict.needed}. On {older.verdict.months} older months it won {older.verdict.wins} and
@@ -57,8 +56,7 @@ export function Results({ r }: { r: Release }) {
           <dt>Model</dt><dd>{v.method}{v.code && `, code version ${v.code.slice(0, 7)}`}</dd>
           <dt>Read from</dt><dd>{live ? "The project database" : "A file saved with this page"}</dd>
         </dl>
-      </div>
-    </section>
+    </Page>
   );
 }
 

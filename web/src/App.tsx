@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { ALL, byMonth, cellAt, live, loadRelease, rank, steps, total, type Forecast, type Method, type Release } from "./data";
 import { Accounts, Changes } from "./Admin";
-import { CrimeMap } from "./CrimeMap";
+import { CrimeMap, type Camera } from "./CrimeMap";
 import { blank, fill, Log } from "./Log";
 import { MapGuard } from "./MapGuard";
 import { Panel } from "./Panel";
@@ -9,16 +9,27 @@ import { LEAST, levels } from "./levels";
 import { Learning } from "./Learning";
 import { Results } from "./Results";
 import { ask, roleName, showing, type User } from "./session";
+import { Page } from "./Page";
 import { Password, SignIn } from "./SignIn";
 import { Privacy } from "./Privacy";
-import { SquareTable } from "./SquareTable";
+import { SquareTable, type TableState } from "./SquareTable";
 import { ended, lower, month, place, plural } from "./words";
 
 export type View = "forecast" | "recorded";
 
+/** Open to everyone, with or without the server. */
+type Tab = "map" | "table" | "learning" | "results" | "about";
+const TABS: [Tab, string][] = [["map", "Map"], ["table", "Table"], ["learning", "Machine learning"], ["results", "Results"], ["about", "About"]];
+const isTab = (p: string): p is Tab => TABS.some(([t]) => t === p);
 const PAGES = ["sign-in", "log", "password", "accounts", "changes", "privacy"] as const;
-type PageName = (typeof PAGES)[number] | "map";
-const fromAddress = (): PageName => PAGES.find((p) => `#${p}` === location.hash) ?? "map";
+type PageName = (typeof PAGES)[number] | Tab;
+const fromAddress = (): PageName => {
+  const p = location.hash.slice(1);
+  return isTab(p) ? p : PAGES.find((q) => q === p) ?? "map";
+};
+
+/** What the reader has chosen on the map and table. Kept here so that it survives a visit to another page. */
+type Look = { wanted: View; method: Method; type: string; period: string; cell: number | null; move: boolean; focus: boolean; table: TableState | null };
 
 export function App() {
   const [release, setRelease] = useState<Release | null>(null);
@@ -29,11 +40,17 @@ export function App() {
   const [unsure, setUnsure] = useState(false); // the server could not say who is signed in
   const now = useRef<User | null | undefined>(user);
   const turn = useRef(0);
+  const [look, setLook] = useState<Look>({ wanted: "forecast", method: "average", type: ALL, period: "year", cell: null, move: false, focus: false, table: null });
+  const camera = useRef<Camera | null>(null); // where the map was left
   const [form, setForm] = useState(() => fill(blank())); // the log entry being typed
   const typist = useRef<string | null>(null); // and who is typing it
   useEffect(() => { loadRelease().then(setRelease, () => setFailed(true)); }, []);
   useEffect(() => {
-    const follow = () => setPage(fromAddress());
+    const follow = () => {
+      const to = fromAddress();
+      setPage(to);
+      if (to !== "map") setLook((l) => (l.move || l.focus ? { ...l, move: false, focus: false } : l)); // left before the map was ready
+    };
     addEventListener("hashchange", follow);
     return () => removeEventListener("hashchange", follow);
   }, []);
@@ -66,7 +83,7 @@ export function App() {
     settle(next);
     if (old && !next) {
       setNotice("You have been signed out. Sign in again to continue.");
-      if (fromAddress() !== "map") location.hash = "sign-in";
+      if (!isTab(fromAddress())) location.hash = "sign-in";
     } else if (next && old !== undefined && old?.username !== next.username) setNotice(`This browser is now signed in as ${next.username}.`);
   }, [settle]);
 
@@ -102,15 +119,17 @@ export function App() {
   }
 
   // What this person may open. The server checks again on every request.
-  const open: PageName = !live || page === "map" ? "map"
+  const open: PageName = isTab(page) ? page
+    : !live ? "map"
     : page === "privacy" ? "privacy"
     : !user ? "sign-in"
     : user.mustChange ? "password"
     : page === "sign-in" ? "log"
     : (page === "accounts" || page === "changes") && user.role !== "admin" ? "log" : page;
-  const links: [PageName, string][] = !live ? [] : user === undefined ? [["map", "Map"], ["privacy", "Privacy"]]
-    : !user ? [["map", "Map"], ["sign-in", "Sign in"], ["privacy", "Privacy"]]
-    : [["map", "Map"], ["log", "Shared log"], ...(user.role === "admin" ? [["accounts", "Accounts"], ["changes", "Change record"]] as [PageName, string][] : []), ["password", "Password"], ["privacy", "Privacy"]];
+  const members: [PageName, string][] = !live || user === undefined ? []
+    : !user ? [["sign-in", "Sign in"]]
+    : [["log", "Shared log"], ...(user.role === "admin" ? [["accounts", "Accounts"], ["changes", "Change record"]] as [PageName, string][] : []), ["password", "Password"]];
+  const links: [PageName, string][] = [...TABS, ...members, ...(live ? [["privacy", "Privacy"]] as [PageName, string][] : [])];
 
   return (
     <>
@@ -124,14 +143,12 @@ export function App() {
           <p>Independent project. Not a Durham Constabulary service. Emergency 999, non-emergency 101.</p>
         </div>
       </header>
-      {links.length > 0 && (
-        <nav className="band" aria-label="Pages">
-          <div className="in">
-            {links.map(([p, name]) => <a key={p} href={p === "map" ? "#" : `#${p}`} aria-current={open === p ? "page" : undefined}>{name}</a>)}
-            {user && <span className="who">{user.username}, {roleName(user.role)} <button onClick={signOut}>Sign out</button></span>}
-          </div>
-        </nav>
-      )}
+      <nav className="band" aria-label="Pages">
+        <div className="in">
+          {links.map(([p, name]) => <a key={p} href={p === "map" ? "#" : `#${p}`} aria-current={open === p ? "page" : undefined}>{name}</a>)}
+          {user && <span className="who">{user.username}, {roleName(user.role)} <button onClick={signOut}>Sign out</button></span>}
+        </div>
+      </nav>
       <main id="main" tabIndex={-1}>
         <div role="status">{notice && <p className="band notice">{notice}</p>}</div>
         <div role="status">{unsure && <p className="band notice">The site could not check whether you are signed in. It will keep trying.</p>}</div>
@@ -142,28 +159,41 @@ export function App() {
         {user && open === "accounts" && <Accounts key={user.username} user={user} onSignedOut={check} />}
         {user && open === "changes" && <Changes key={user.username} onSignedOut={check} />}
         {user && open === "log" && release && <Log key={user.username} r={release} user={user} form={form} setForm={setForm} onSignedOut={check} />}
-        {(open === "map" || (open === "log" && !release)) && (release
-          ? <Explorer r={release} onLog={user && !user.mustChange ? (c) => {
-            setForm((f) => (!f.editing && f.draft.square === release.squares[c].ref ? f : fill({ ...(f.editing ? blank() : f.draft), square: release.squares[c].ref })));
-            location.hash = "log";
-          } : undefined} />
-          : <p className="band" role={failed ? "alert" : "status"}>
-              {failed ? "The figures could not be loaded. Check your connection and reload the page." : "Loading the figures..."}
-            </p>)}
+        {release && (open === "map" || open === "table") && <Explorer r={release} tab={open} look={look} setLook={setLook} camera={camera} onLog={user && !user.mustChange ? (c) => {
+          setForm((f) => (!f.editing && f.draft.square === release.squares[c].ref ? f : fill({ ...(f.editing ? blank() : f.draft), square: release.squares[c].ref })));
+          location.hash = "log";
+        } : undefined} />}
+        {release && open === "learning" && <Learning r={release} />}
+        {release && open === "results" && <Results r={release} />}
+        {open === "about" && <Safeguards />}
+        {!release && open !== "about" && (isTab(open) || open === "log") && (
+          <p className="band" role={failed ? "alert" : "status"}>
+            {failed ? "The figures could not be loaded. Check your connection and reload the page." : "Loading the figures..."}
+          </p>
+        )}
       </main>
+      <Credit />
     </>
   );
 }
 
-function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) {
-  const [wanted, setWanted] = useState<View>("forecast");
-  const [method, setMethod] = useState<Method>("average");
-  const [type, setType] = useState(ALL);
-  const [period, setPeriod] = useState("year");
-  const [cell, setCell] = useState(() => r.forecasts[ALL].averageRank.indexOf(1));
+type ExplorerProps = { r: Release; tab: "map" | "table"; look: Look; setLook: (f: (l: Look) => Look) => void; camera: RefObject<Camera | null>; onLog?: (cell: number) => void };
+
+function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
+  const { wanted, method, type, period, move, focus } = look;
+  const cell = look.cell ?? r.forecasts[ALL].averageRank.indexOf(1);
+  const change = (part: Partial<Look>) => setLook((l) => ({ ...l, ...part }));
   const [goal, setGoal] = useState("");
-  const [move, setMove] = useState(0); // goes up when the map should move to the chosen square
   const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    document.title = tab === "table" ? "Table - Lantern Durham" : "Lantern Durham";
+    return () => { document.title = "Lantern Durham"; };
+  }, [tab]);
+  useEffect(() => {
+    if (!focus || tab !== "map") return;
+    heading.current?.focus();
+    change({ focus: false });
+  }, [focus, tab]);
 
   const info = r.types.find((t) => t.name === type);
   const forecast = r.forecasts[type];
@@ -184,12 +214,21 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
   const typeName = type === ALL ? "all types except drugs and weapons" : lower(type);
   const when = period === "year" ? `the 12 months to ${month(lastMonth)}` : month(period);
 
-  /** Choose a square from the table or place list: move the map and take the reader to the details. */
+  /** Choose a square from the table or place list: show it on the map and take the reader to the details. */
   function open(c: number) {
-    setCell(c);
-    setMove((n) => n + 1);
-    heading.current?.focus();
+    change({ cell: c, move: true, focus: true });
+    if (tab === "table") location.hash = "map";
   }
+
+  // Beside the figures wherever they are shown.
+  const notes = (
+    <>
+      {view === "forecast" && (byModel
+        ? <ModelNote f={forecast} level={modelLevel} lead={r.tests.older.leads[type]?.result} />
+        : <ShadingNote f={forecast} month={month(lastMonth)} />)}
+      <p className="m">These are counts of incidents, not risk per person. Busy places record more partly because more people are there.</p>
+    </>
+  );
 
   return (
     <>
@@ -201,36 +240,36 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
           <p>
             {view === "forecast"
               ? <>Uses police data to {month(lastMonth)}.{ended(forecastMonth) && " That month has now passed, and later police data has not been loaded here."}</>
-              : <>{plural(recorded.reduce((a, b) => a + b, 0), "incident")} on the map, for {typeName}.</>}
+              : <>{plural(recorded.reduce((a, b) => a + b, 0), "incident")} in the squares, for {typeName}.</>}
           </p>
           <div className="bar">
-            <div role="group" aria-label="What the map shows" className="seg">
-              <button aria-pressed={view === "forecast"} disabled={!forecast} onClick={() => setWanted("forecast")}>Forecast</button>
-              <button aria-pressed={view === "recorded"} onClick={() => setWanted("recorded")}>Recorded</button>
+            <div role="group" aria-label="Which figures to show" className="seg">
+              <button aria-pressed={view === "forecast"} disabled={!forecast} onClick={() => change({ wanted: "forecast" })}>Forecast</button>
+              <button aria-pressed={view === "recorded"} onClick={() => change({ wanted: "recorded" })}>Recorded</button>
             </div>
             {view === "forecast" && (
               <label>Forecast by
-                <select value={method} onChange={(e) => setMethod(e.target.value as Method)}>
+                <select value={method} onChange={(e) => change({ method: e.target.value as Method })}>
                   <option value="average">12-month average (recommended)</option>
                   <option value="model">Machine learning model</option>
                 </select>
               </label>
             )}
             <label>Incident type
-              <select value={type} onChange={(e) => setType(e.target.value)}>
+              <select value={type} onChange={(e) => change({ type: e.target.value })}>
                 <option value={ALL}>All types except drugs and weapons</option>
                 {r.types.map((t) => <option key={t.name}>{t.name}</option>)}
               </select>
             </label>
             {view === "recorded" && (
               <label>Month
-                <select value={period} onChange={(e) => setPeriod(e.target.value)}>
+                <select value={period} onChange={(e) => change({ period: e.target.value })}>
                   <option value="year">Last 12 months</option>
                   {[...r.months].reverse().map((m) => <option key={m} value={m}>{month(m)}</option>)}
                 </select>
               </label>
             )}
-            <form className="go" onSubmit={(e) => {
+            {tab === "map" && <form className="go" onSubmit={(e) => {
               e.preventDefault();
               const c = goal && cellAt(r, r.places[+goal].at);
               if (typeof c === "number") open(c);
@@ -243,7 +282,7 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
               </select>
             </label>
             <button>Go</button>
-            </form>
+            </form>}
           </div>
           {info && !info.forecast && (
             <p className="note" role="status">
@@ -252,32 +291,27 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
                 : `Too few incidents to forecast ${lower(type)}: ${info.testIncidents} in the 12 test months, and at least 100 are needed. Recorded counts are shown instead.`}
             </p>
           )}
-          <div className="tool">
+          {tab === "map" && <div className="tool">
             <div>
-              <MapGuard><CrimeMap r={r} shade={shade} view={view} cell={cell} move={move} onPick={setCell} /></MapGuard>
+              <MapGuard><CrimeMap r={r} camera={camera} shade={shade} view={view} cell={cell} move={move} onMoved={() => change({ move: false })} onPick={(c) => change({ cell: c })} /></MapGuard>
               <Key view={view} byModel={byModel} edges={edges} max={Math.max(...recorded)} />
-              {view === "forecast" && (byModel
-                ? <ModelNote f={forecast} level={modelLevel} lead={r.tests.older.leads[type]?.result} />
-                : <ShadingNote f={forecast} month={month(lastMonth)} />)}
-              <p className="m">Shading counts incidents, not risk per person. Busy places record more partly because more people are there.</p>
+              {notes}
             </div>
             <Panel ref={heading} r={r} cell={cell} type={type} forecast={forecast} modelLevel={modelLevel} history={history} onLog={onLog} />
-          </div>
+          </div>}
           <p className="sr" role="status">{`Selected: ${place(r, cell)}`}</p>
+          {tab === "table" && <>
+            <p>The same figures as the map. Choose a square to open it there.</p>
+            {view === "forecast" && <p className="m">{byModel
+              ? "Highest 5% and next 10% are the squares the model ranks at the top."
+              : "Extra care marks the highest 5% of squares, and be aware the next 10%."}</p>}
+            {notes}
+            <SquareTable key={view + method} saved={look.table} save={(table) => change({ table })} r={r} view={view} forecast={forecast} modelLevel={byModel ? modelLevel : undefined} recorded={recorded} recordedRank={recordedRank} history={history}
+              cell={cell} onPick={open} caption={view === "forecast"
+                ? `Forecast incidents in ${month(forecastMonth)}, ${typeName}${byModel ? ", ordered by the machine learning model" : ""}` : `Recorded incidents in ${when}, ${typeName}`} />
+          </>}
         </div>
       </section>
-      <section className="band tint" aria-labelledby="table-title">
-        <div className="in">
-          <h2 id="table-title">Every square in a table</h2>
-          <p>The same figures as the map. Choose a square to open its details.</p>
-          <SquareTable key={view + method} r={r} view={view} forecast={forecast} modelLevel={byModel ? modelLevel : undefined} recorded={recorded} recordedRank={recordedRank} history={history}
-            cell={cell} onPick={open} caption={view === "forecast"
-              ? `Forecast incidents in ${month(forecastMonth)}, ${typeName}${byModel ? ", ordered by the machine learning model" : ""}` : `Recorded incidents in ${when}, ${typeName}`} />
-        </div>
-      </section>
-      <Learning r={r} />
-      <Results r={r} />
-      <Safeguards />
     </>
   );
 }
@@ -336,10 +370,17 @@ function Safeguards() {
     ["Needed before live use", "A data protection impact assessment, an equality impact assessment, independent testing and local consultation."],
   ];
   return (
-    <section className="band" aria-labelledby="safe-title">
+    <Page title="Built to forecast places, never people">
+      <p>Lantern Durham is an independent machine learning project. It forecasts which 250 m squares of Durham City will have the most police-recorded incidents, and shows openly how well that works.</p>
+      <div className="safe">{items.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}</div>
+    </Page>
+  );
+}
+
+function Credit() {
+  return (
+    <footer className="band">
       <div className="in">
-        <h2 id="safe-title">Built to forecast places, never people</h2>
-        <div className="safe">{items.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}</div>
         <p className="m credit">
           Contains public sector information licensed under
           the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>:
@@ -348,6 +389,6 @@ function Safeguards() {
           {" "}<a href="licences.txt">Software and font licences</a>.
         </p>
       </div>
-    </section>
+    </footer>
   );
 }

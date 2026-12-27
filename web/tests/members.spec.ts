@@ -97,7 +97,7 @@ test("an entry can be changed and removed, and a clash is explained", async ({ b
 test("an entry can start from a square on the map, and never changes the map's figures", async ({ browser }) => {
   const boss = await admin(browser);
   const { page } = await officer(browser, boss.page);
-  await page.getByRole("link", { name: "Map" }).click();
+  await page.getByRole("link", { name: "Map", exact: true }).click();
   const total = page.locator(".pair");
   await expect(total).toBeVisible();
   const before = await total.innerText();
@@ -105,7 +105,7 @@ test("an entry can start from a square on the map, and never changes the map's f
   await page.getByRole("button", { name: "Add a test entry here" }).click();
   await expect(page.getByLabel(/^Square/)).toHaveValue("L16");
   await add(page, "Burglary", "L16");
-  await page.getByRole("link", { name: "Map" }).click();
+  await page.getByRole("link", { name: "Map", exact: true }).click();
   expect(await total.innerText()).toBe(before);
   expect(await (await page.request.get("/api/release")).text()).toBe(figures);
 
@@ -114,7 +114,7 @@ test("an entry can start from a square on the map, and never changes the map's f
   await expect(page.getByRole("heading", { name: "Shared log" })).toBeVisible(); // the map has a crime type box too
   await page.getByLabel("Incident type").selectOption("Robbery");
   await page.getByLabel("Date").fill("2026-03-04");
-  await page.getByRole("link", { name: "Map" }).click();
+  await page.getByRole("link", { name: "Map", exact: true }).click();
   await page.getByRole("button", { name: "Add a test entry here" }).click();
   await expect(page.getByLabel("Incident type")).toHaveValue("Robbery");
   await expect(page.getByLabel("Date")).toHaveValue("2026-03-04");
@@ -236,7 +236,7 @@ test("a slow save never doubles an entry or wipes what is typed next", async ({ 
 
   // Look at the map before the reply comes. The saved entry is not offered again.
   await begin();
-  await page.getByRole("link", { name: "Map" }).click();
+  await page.getByRole("link", { name: "Map", exact: true }).click();
   await page.getByRole("link", { name: "Shared log" }).click();
   await expect(kind).toHaveValue("Drugs");
   release();
@@ -256,7 +256,7 @@ test("a slow save never doubles an entry or wipes what is typed next", async ({ 
 test("a half-typed entry comes back for the same person and nobody else", async ({ browser }) => {
   const boss = await admin(browser);
   const { page, username } = await officer(browser, boss.page);
-  await page.getByRole("link", { name: "Map" }).click();
+  await page.getByRole("link", { name: "Map", exact: true }).click();
   await page.getByRole("button", { name: "Add a test entry here" }).click();
   const square = page.getByLabel(/^Square/);
   await expect(square).toHaveValue("L16");

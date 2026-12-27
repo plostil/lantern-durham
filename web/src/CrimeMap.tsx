@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Map as MapLibre, NavigationControl, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import type { View } from "./App";
@@ -72,16 +72,16 @@ function style(r: Release, shade: number[], view: View, cell: number, t: typeof 
   };
 }
 
-type Props = { r: Release; shade: number[]; view: View; cell: number; move: number; onPick: (cell: number) => void };
+export type Camera = { center: [number, number]; zoom: number };
+type Props = { r: Release; camera: RefObject<Camera | null>; shade: number[]; view: View; cell: number; move: boolean; onMoved: () => void; onPick: (cell: number) => void };
 
-export function CrimeMap({ r, shade, view, cell, move, onPick }: Props) {
+export function CrimeMap({ r, camera, shade, view, cell, move, onMoved, onPick }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [streets, setStreets] = useState<GeoJSON.FeatureCollection | "failed" | null>(null);
   const [dark, setDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
   const theme = dark ? DARK : LIGHT;
-  const camera = useRef<{ center: [number, number]; zoom: number }>(null); // kept when the theme rebuilds the map
 
   useEffect(() => { loadStreets().then(setStreets, () => setStreets("failed")); }, []);
   useEffect(() => {
@@ -110,7 +110,7 @@ export function CrimeMap({ r, shade, view, cell, move, onPick }: Props) {
     m.touchZoomRotate.disableRotation();
     m.keyboard.disableRotation();
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
-    m.getCanvas().setAttribute("aria-label", "Map of Durham City. The table below holds the same figures.");
+    m.getCanvas().setAttribute("aria-label", "Map of Durham City. The Table page holds the same figures.");
     m.on("load", () => { map.current = m; setState("ready"); });
     m.on("click", (e) => {
       const c = cellAt(r, [e.lngLat.lng, e.lngLat.lat]);
@@ -140,13 +140,16 @@ export function CrimeMap({ r, shade, view, cell, move, onPick }: Props) {
   }, [state, r, cell]);
   useEffect(() => {
     const m = map.current;
-    if (state === "ready" && m && move) m.easeTo({ center: centre(r, cell), zoom: Math.max(m.getZoom(), 14) });
-  }, [move]);
+    if (move && state === "failed") onMoved(); // nothing to move
+    if (state !== "ready" || !m || !move) return;
+    m.easeTo({ center: centre(r, cell), zoom: Math.max(m.getZoom(), 14) });
+    onMoved();
+  }, [state, move]);
 
   return (
     <div className="map" data-state={state} data-streets={streets === "failed" ? "failed" : streets ? "loaded" : "loading"}>
       <div ref={box} />
-      {state === "failed" && <p role="alert">The map can't be drawn in this browser. The table below has the same figures.</p>}
+      {state === "failed" && <p role="alert">The map can't be drawn in this browser. The Table page has the same figures.</p>}
       {streets === "failed" && state !== "failed" && <p className="small" role="status">Street map not loaded</p>}
       <small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
     </div>
