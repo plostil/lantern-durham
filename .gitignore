@@ -11,6 +11,7 @@ data/history/*
 !data/processed/.gitkeep
 !data/history/.gitkeep
 web/dist/
+web/dist-offline/
 # Copies of the live database hold password hashes
 *.dump
 *.part

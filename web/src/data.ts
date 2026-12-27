@@ -42,7 +42,11 @@ export const AVERAGE = "12-month average";
 export const MODEL = "Trees trained on the whole county";
 export const FIRST = "Gradient-boosted trees";
 
+/** In the offline copy, everything the site would fetch is inside the page (see offline.mjs). */
+export const inside = (name: string) => document.getElementById(`offline-${name}`)?.textContent ?? null;
 async function json<T>(name: string): Promise<T> {
+  const held = inside(name);
+  if (held) return JSON.parse(held);
   const r = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`);
   if (!r.ok) throw new Error(`${name}: ${r.status}`);
   return r.json();

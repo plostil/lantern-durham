@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { ALL, byMonth, live, loadRelease, rank, steps, total, type Forecast, type Method, type Release, type Verdict } from "./data";
+import { ALL, byMonth, inside, live, loadRelease, rank, steps, total, type Forecast, type Method, type Release, type Verdict } from "./data";
 import { Accounts, Changes } from "./Admin";
 import { CrimeMap, type Camera } from "./CrimeMap";
 import { blank, fill, Log } from "./Log";
@@ -407,10 +407,12 @@ function About() {
       <p className="warning"><b>Use it for prevention:</b> lighting, design and support. It is never grounds to stop or search anyone.</p>
       <div className="safe">{items.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}</div>
       <h3>Before anyone could rely on it</h3>
-      <p>It would need a data protection impact assessment, an equality impact assessment, independent testing and local consultation. None of these has been done.</p>
+      <p>It would need a data protection impact assessment, an equality impact assessment, independent testing and local consultation. Both assessments have been drafted for specialists to review, but not approved. The testing and consultation have not been done.</p>
     </Page>
   );
 }
+
+const licences = inside("licences");
 
 function Credit() {
   return (
@@ -421,8 +423,12 @@ function Credit() {
           the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>:
           crime records from <a href="https://data.police.uk/">data.police.uk</a> and the English Indices of Deprivation 2025. Streets and places: ©{" "}
           <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>, supplied by the Overture Maps Foundation.
-          {" "}<a href="licences.txt">Software and font licences</a>.
+          {!licences && <>{" "}<a href="licences.txt">Software and font licences</a>.</>}
         </p>
+        {licences && <>
+          <p className="m">This is an offline copy. It needs no internet, does not update, and has no logins or shared log.</p>
+          <details><summary>Software and font licences</summary><pre>{JSON.parse(licences)}</pre></details>
+        </>}
       </div>
     </footer>
   );

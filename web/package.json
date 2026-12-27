@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "offline": "npm run build && node offline.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "playwright test"
   },

@@ -4,7 +4,7 @@ A machine learning project that forecasts which 250 m squares of Durham City, En
 
 It forecasts places, never people. This is an independent project, not a Durham Constabulary service.
 
-**Status:** Phases 1 to 3 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, is online at <https://lantern-durham.onrender.com>: a street map with the forecast, a database and server behind it, and logins with a shared log of invented entries. Two people signed in on different devices have seen the same test entry. The site has also been tried with VoiceOver, the iPhone's screen reader. See [PLAN.md](PLAN.md).
+**Status:** Phases 1 to 3 and 5 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, is online at <https://lantern-durham.onrender.com>: a street map with the forecast, a database and server behind it, and logins with a shared log of invented entries. Two people signed in on different devices have seen the same test entry. The site has also been tried with VoiceOver, the iPhone's screen reader. Phase 4, walking routes, is optional and has not been started. See [PLAN.md](PLAN.md).
 
 ## Results so far
 
@@ -44,6 +44,15 @@ Open the address it prints. The site shows:
 - the test results against simpler methods, with false alarms and misses by neighbourhood
 
 It loads nothing from other sites, so it works offline once installed.
+
+### Take it anywhere in one file
+
+```bash
+cd web
+npm run offline
+```
+
+This writes `web/dist-offline/lantern-durham-offline.html`, about 6 MB. Open it in a browser on any computer, with no server and no internet. It has the map, forecasts, results and explanations, but no logins or shared log. A test opens it with the network switched off.
 
 ## Run it with the database
 
@@ -195,6 +204,10 @@ Raw police files and individual records stay out of git. The site's totals per s
 - Each crime type gets a forecast only if it had at least 100 incidents in the 12 test months. Robbery, bicycle theft and theft from the person did not.
 - Where most of a square's incidents sit on a map point for a prison, hospital or police station, the site says so. They may not have happened on the street.
 - `prototype/index.html` opens with invented sample data, not real crime figures.
+
+## Before anyone relies on it
+
+[docs/present](docs/present) holds drafts of a [data protection impact assessment](docs/present/dpia-draft.md) and an [equality impact assessment](docs/present/equality-draft.md). They are starting points for specialists. Nobody has approved them. `python docs/present/build.py` makes the Word copies.
 
 ## Data licence
 

@@ -88,11 +88,11 @@ Start only if Phase 2 gives useful results.
 
 ## Phase 5: ready to present
 
-- [ ] Demo on real open data, with a saved copy that works offline
-- [ ] Five-minute walkthrough: problem, map, forecast, test results, safeguards
-- [ ] Short answers on bias, privacy, cost, and why not just use a hotspot map
-- [ ] Draft data protection and equality impact assessments for the force's specialists to review
-- [ ] A small, specific request, such as a feedback meeting with the analysis team
+- [x] Demo on real open data, with a saved copy that works offline
+- [x] Five-minute walkthrough: problem, map, forecast, test results, safeguards
+- [x] Short answers on bias, privacy, cost, and why not just use a hotspot map
+- [x] Draft data protection and equality impact assessments for the force's specialists to review
+- [x] A small, specific request, such as a feedback meeting with the analysis team
 
 Expect to be asked about HART, Durham Constabulary's earlier custody risk tool, which was criticised over bias and its use of postcodes. The difference to explain: HART assessed individuals; this app looks only at places.
 

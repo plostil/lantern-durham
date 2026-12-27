@@ -620,6 +620,8 @@ test.describe("on a PC", () => {
 
   test("printing the map page keeps all the details", async ({ page }) => {
     await open(page);
+    // Paper gets whatever the map's canvas still holds. An empty one is a tiny picture.
+    await expect.poll(() => page.locator(".map canvas").evaluate((c: HTMLCanvasElement) => new Promise<number>((done) => setTimeout(() => done(c.toDataURL().length), 100)))).toBeGreaterThan(100_000);
     await page.emulateMedia({ media: "print" });
     const cut = await page.evaluate(() => ["#root", ".side", ".fit > div"].filter((s) => { const e = document.querySelector(s)!; return e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY !== "visible"; }));
     expect(cut).toEqual([]);

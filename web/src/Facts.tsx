@@ -21,7 +21,8 @@ export function Facts({ r }: { r: Release }) {
   ];
   return (
     <details open={open} onToggle={(e) => { unfolded = e.currentTarget.open; }} className="facts">
-      <summary>How to read these figures</summary>
+      {/* The browser reports a toggle a moment late, so note it at the click as well. */}
+      <summary onClick={(e) => { unfolded = !(e.currentTarget.parentElement as HTMLDetailsElement).open; }}>How to read these figures</summary>
       <dl className="answers">{items.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
     </details>
   );

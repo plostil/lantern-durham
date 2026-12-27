@@ -107,6 +107,7 @@ export function CrimeMap({ free, r, camera, shade, view, cell, move, onMoved, on
         container: box.current!, style: style(r, shade, view, cell, theme),
         ...(camera.current ?? { bounds: [west, south, east, north], fitBoundsOptions: { padding: 6 } }),
         maxBounds: edges(r, free), maxZoom: 17,
+        canvasContextAttributes: { preserveDrawingBuffer: true }, // or the map prints blank
         cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
       });
     } catch {

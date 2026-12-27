@@ -122,3 +122,5 @@ main:has(.fit) .in>.fit{flex:1 1 0;margin-top:12px;align-items:stretch;min-heigh
 .fit .search label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fit .search{margin-bottom:8px}.fit .key{margin-top:8px}
 .fit .side{overflow-y:auto;align-content:start;padding:0 6px 0 0}.fit .side footer.band{padding:12px 0}
 }
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+@media print{.key i,.bars i,.bar-row i,.bar-row u,.strip i,.strip u,.share i,.share u,.margin>div,.margin i,.margin u,.margin b{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
