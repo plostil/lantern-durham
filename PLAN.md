@@ -73,7 +73,7 @@ Two limits to design around: the open data gives the month but not the day or ti
 - [x] Shared incident log using invented entries only
 - [x] Logins with separate public, officer and admin views
 - [x] Record of who added, changed or removed each entry
-- [ ] Works on phones, with a keyboard and with a screen reader
+- [x] Works on phones, with a keyboard and with a screen reader
 
 **Done when:** two people can log in on different devices and see the same test incident.
 
