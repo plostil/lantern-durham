@@ -8,12 +8,13 @@ import { Panel } from "./Panel";
 import { Results } from "./Results";
 import { ask, roleName, showing, type User } from "./session";
 import { Password, SignIn } from "./SignIn";
+import { Privacy } from "./Privacy";
 import { SquareTable } from "./SquareTable";
 import { ended, lower, month, place, plural } from "./words";
 
 export type View = "forecast" | "recorded";
 
-const PAGES = ["sign-in", "log", "password", "accounts", "changes"] as const;
+const PAGES = ["sign-in", "log", "password", "accounts", "changes", "privacy"] as const;
 type PageName = (typeof PAGES)[number] | "map";
 const fromAddress = (): PageName => PAGES.find((p) => `#${p}` === location.hash) ?? "map";
 
@@ -100,12 +101,14 @@ export function App() {
 
   // What this person may open. The server checks again on every request.
   const open: PageName = !live || page === "map" ? "map"
+    : page === "privacy" ? "privacy"
     : !user ? "sign-in"
     : user.mustChange ? "password"
     : page === "sign-in" ? "log"
     : (page === "accounts" || page === "changes") && user.role !== "admin" ? "log" : page;
-  const links: [PageName, string][] = !live ? [] : user === undefined ? [["map", "Map"]] : !user ? [["map", "Map"], ["sign-in", "Sign in"]]
-    : [["map", "Map"], ["log", "Shared log"], ...(user.role === "admin" ? [["accounts", "Accounts"], ["changes", "Change record"]] as [PageName, string][] : []), ["password", "Password"]];
+  const links: [PageName, string][] = !live ? [] : user === undefined ? [["map", "Map"], ["privacy", "Privacy"]]
+    : !user ? [["map", "Map"], ["sign-in", "Sign in"], ["privacy", "Privacy"]]
+    : [["map", "Map"], ["log", "Shared log"], ...(user.role === "admin" ? [["accounts", "Accounts"], ["changes", "Change record"]] as [PageName, string][] : []), ["password", "Password"], ["privacy", "Privacy"]];
 
   return (
     <>
@@ -132,6 +135,7 @@ export function App() {
         <div role="status">{unsure && <p className="band notice">The site could not check whether you are signed in. It will keep trying.</p>}</div>
         {user === undefined && !unsure && open === "sign-in" && <p className="band">Checking whether you are signed in...</p>}
         {user !== undefined && open === "sign-in" && <SignIn onUser={signedIn} />}
+        {open === "privacy" && <Privacy />}
         {user && open === "password" && <Password key={user.username} user={user} onUser={signedIn} />}
         {user && open === "accounts" && <Accounts key={user.username} user={user} onSignedOut={check} />}
         {user && open === "changes" && <Changes key={user.username} onSignedOut={check} />}

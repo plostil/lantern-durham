@@ -66,7 +66,7 @@ class User(BaseModel):
     must_change: bool
 
 
-def router(pool, throttle):
+def router(pool, throttle, address):
     api = APIRouter(prefix="/api")
 
     # Who is asking
@@ -120,9 +120,6 @@ def router(pool, throttle):
 
     def show(user):
         return {"user": user and {"username": user.username, "role": user.role, "mustChange": user.must_change}}
-
-    def address(request):
-        return request.client.host if request.client else ""
 
     def begin(conn, user_id, stored, response):
         """Start a session, but only if the account is still as it was when the password was checked."""
@@ -351,9 +348,17 @@ def in_range(number):
     return number
 
 
-def set_admin(conn, username):
+def first_admin(conn, username, password):
+    """Create the first admin with a given temporary password. Does nothing once there is any admin."""
+    if conn.execute("select 1 from users where role = 'admin'").fetchone():
+        return False
+    set_admin(conn, username, password)
+    return True
+
+
+def set_admin(conn, username, password=None):
     """Create an admin, or let one back in with a new temporary password. For the command line only."""
-    password = accounts.temporary_password()
+    password = password or accounts.temporary_password()
     conn.execute("select set_config('lantern.actor', 'command line', true)")
     row = conn.execute("select id, role from users where username = %s for update", (username,)).fetchone()
     if row and row[1] != "admin":

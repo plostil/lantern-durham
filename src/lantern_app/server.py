@@ -1,4 +1,5 @@
 """The website's server: the built site, the published figures, and the members' area in members.py."""
+import ipaddress
 import json
 import logging
 import os
@@ -28,6 +29,7 @@ HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Content-Security-Policy": "frame-ancestors 'none'",
+    "Strict-Transport-Security": "max-age=31536000",  # browsers ignore this on http://localhost
     "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
 }
 
@@ -70,7 +72,11 @@ def refusal(request):
         return None
     # Browsers name the page a change came from. Only this site's own pages may make one.
     origin, host = request.headers.get("origin", ""), request.headers.get("host", "")
-    if not host or urlsplit(origin).netloc.lower() != host.lower() or request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+    try:
+        source = urlsplit(origin).netloc.lower()
+    except ValueError:
+        source = None
+    if not host or source != host.lower() or request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
         return 403, "This request did not come from this site."
     size = request.headers.get("content-length", "0")
     if "transfer-encoding" in request.headers or not size.isdecimal() or int(size) > 4000:
@@ -78,7 +84,24 @@ def refusal(request):
     return None
 
 
-def create_app(dsn, site=SITE):
+def address_from(header=None):
+    """How to tell visitors apart when slowing down guesses. Behind a host's proxy every connection comes from the proxy,
+    so name the header that the host itself sets. Never name one that a visitor can fill in."""
+    def address(request):
+        value = request.headers.get(header, "") if header else ""
+        try:
+            ip = ipaddress.ip_address(value.strip())
+        except ValueError:
+            return request.client.host if request.client else ""
+        if ip.version == 6:
+            if ip.ipv4_mapped:
+                return str(ip.ipv4_mapped)
+            return str(ipaddress.ip_network((ip, 64), strict=False))  # one home or phone usually has a whole /64
+        return str(ip)
+    return address
+
+
+def create_app(dsn, site=SITE, ip_header=None):
     pool = ConnectionPool(dsn, min_size=0, max_size=4, max_idle=60, timeout=5, reconnect_timeout=2, configure=as_reader, open=False,
                           check=ConnectionPool.check_connection, kwargs={"connect_timeout": 5})
     store = Store(pool)
@@ -166,7 +189,7 @@ def create_app(dsn, site=SITE):
     async def busy(_, __):
         return JSONResponse({"detail": "The site is busy. Try again in a moment."}, 503)
 
-    app.include_router(router(pool, app.state.throttle))
+    app.include_router(router(pool, app.state.throttle, address_from(ip_header)))
 
     @app.api_route("/api/{path:path}", methods=READ, include_in_schema=False)
     def missing(path: str):
@@ -196,5 +219,7 @@ def serve():
         print(e)
         return 1
     logging.basicConfig(level=logging.INFO)
-    uvicorn.run(create_app(dsn), host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", 8000)))
+    # No access log: it would keep visitors' addresses for no purpose.
+    uvicorn.run(create_app(dsn, ip_header=os.environ.get("LANTERN_IP_HEADER")), host=os.environ.get("HOST", "127.0.0.1"),
+                port=int(os.environ.get("PORT", 8000)), access_log=False, proxy_headers=False, server_header=False)
     return 0

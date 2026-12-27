@@ -11,5 +11,8 @@ data/history/*
 !data/processed/.gitkeep
 !data/history/.gitkeep
 web/dist/
+# Copies of the live database hold password hashes
+*.dump
+*.part
 web/test-results/
 web/playwright-report/

@@ -351,6 +351,16 @@ test("the change record can be read to its end by keyboard", async ({ browser })
   await expect(page.locator("#record-2")).toBeFocused();
 });
 
+test("anyone can read the privacy page, on a phone and without faults", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 } }), page = await context.newPage();
+  await page.goto("/");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await expect(page.getByRole("heading", { name: "Privacy", exact: true })).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await context.cookies()).toEqual([]); // as the page says
+});
+
 test("a slow log says it may be out of date", async ({ browser }) => {
   const boss = await admin(browser);
   const { page } = await officer(browser, boss.page);

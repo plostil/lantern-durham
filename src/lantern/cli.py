@@ -72,6 +72,9 @@ def main():
     sub.add_parser("streets", help="fetch the app's street map")
     sub.add_parser("release", help="write the figures the app shows")
     sub.add_parser("load", help="put the figures in the database")
+    sub.add_parser("backup", help="copy the live database to a dated file here")
+    back = sub.add_parser("restore", help="put a copy into a new, empty database")
+    back.add_argument("file")
     boss = sub.add_parser("admin", help="make an admin account, or let an admin back in")
     boss.add_argument("username")
     sub.add_parser("serve", help="run the website with its database")
@@ -88,8 +91,22 @@ def main():
     if a.command == "load":
         from lantern_app.database import main as load
         sys.exit(load())
+    if a.command in ("backup", "restore"):
+        from lantern_app import backup, database
+        database.ask_url()
+        try:
+            if a.command == "backup":
+                print(f"Saved and checked {backup.backup()}. It holds password hashes, so keep it private.")
+            else:
+                people, entries, changes = backup.restore(a.file)
+                print(f"Restored {people} accounts, {entries} log entries and {changes} recorded changes. "
+                      "Repeat any password reset or disabling made since the copy.")
+        except database.LoadError as e:
+            sys.exit(str(e))
+        return
     if a.command == "admin":
-        from lantern_app.database import admin
+        from lantern_app.database import admin, ask_url
+        ask_url()
         sys.exit(admin(a.username))
     if a.command == "serve":
         from lantern_app.server import serve

@@ -1,4 +1,5 @@
 """Set up the database and load the published figures into it."""
+import getpass
 import hashlib
 import json
 import os
@@ -9,6 +10,7 @@ from psycopg.conninfo import conninfo_to_dict
 from lantern.config import ROOT, WEB_DATA
 
 from . import figures
+from .accounts import LONGEST, SHORTEST
 
 MIGRATIONS = ROOT / "db"
 LOCK = 20261101  # any fixed number: stops two loads running at once
@@ -23,12 +25,21 @@ def url():
     if not value:
         raise LoadError("Set DATABASE_URL to the database's address. The README shows how.")
     try:
-        good = "@" not in conninfo_to_dict(value).get("host", "")
+        host = conninfo_to_dict(value).get("host", "")
+        good = "@" not in host
     except psycopg.Error:
-        good = False
+        good, host = False, ""
     if not good:  # the usual message would repeat part of the password
         raise LoadError("DATABASE_URL is not a valid address. Characters such as % and @ in a password must be written as %25 and %40.")
+    if "-pooler." in host:  # a shared connection would forget that it had dropped to the website's role
+        raise LoadError("DATABASE_URL is a pooled address. Use the direct one, which has no -pooler in it.")
     return value
+
+
+def ask_url():
+    """Ask for the address if none is set. It is not shown, saved in the terminal's history, or left set afterwards."""
+    if not os.environ.get("DATABASE_URL"):
+        os.environ["DATABASE_URL"] = getpass.getpass("Database address (it will not be shown as you paste it): ").strip()
 
 
 def migrate(conn, folder=MIGRATIONS):
@@ -83,7 +94,8 @@ def admin(username):
     try:
         with psycopg.connect(url()) as conn:
             conn.execute("select pg_advisory_xact_lock(%s)", (LOCK,))
-            migrate(conn)
+            if not conn.execute("select to_regclass('public.users')").fetchone()[0]:
+                migrate(conn)  # only when new, so that a password reset never changes the tables of a live site
             password = set_admin(conn, username)
     except (LoadError, ValueError) as e:
         print(e)
@@ -96,6 +108,26 @@ def admin(username):
         return 1
     print(f"Admin account: {username}\nTemporary password: {password}\nIt is shown only once. You will choose your own when you sign in.")
     return 0
+
+
+def first_admin():
+    """Make the first admin from the host's settings, for hosts with no command line. The password never reaches the log."""
+    from .members import first_admin
+
+    password = os.environ.get("LANTERN_FIRST_ADMIN_PASSWORD")
+    if not password:
+        return
+    username = os.environ.get("LANTERN_FIRST_ADMIN", "demo-admin")
+    if not SHORTEST <= len(password) <= LONGEST:
+        raise LoadError(f"LANTERN_FIRST_ADMIN_PASSWORD must have {SHORTEST} to {LONGEST} characters.")
+    try:
+        with psycopg.connect(url()) as conn:
+            conn.execute("select pg_advisory_xact_lock(%s)", (LOCK,))
+            made = first_admin(conn, username, password)
+    except (psycopg.Error, ValueError) as e:
+        raise LoadError(f"The first admin account was not made: {type(e).__name__}") from e
+    if made:
+        print(f"Made the first admin account, {username}. Its password is in the host's settings and must be changed at first sign-in.")
 
 
 def main(path=None):

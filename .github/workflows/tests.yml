@@ -39,3 +39,49 @@ jobs:
         working-directory: web
       - run: npm test
         working-directory: web
+  # Builds the live site's container and starts it as a host would.
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      database:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: lantern
+          POSTGRES_PASSWORD: lantern
+          POSTGRES_DB: lantern
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U lantern" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t lantern .
+      - name: Start it with the memory of a free host
+        run: |
+          docker run -d --name site --network host --memory 512m -e PORT=10000 \
+            -e DATABASE_URL=postgresql://lantern:lantern@localhost:5432/lantern \
+            -e LANTERN_FIRST_ADMIN_PASSWORD=only-for-this-test-run lantern
+          for i in $(seq 60); do curl -sf localhost:10000/api/health && break; sleep 1; done
+          docker logs site
+      - name: The site, its figures and the first sign-in work
+        run: |
+          curl -sf localhost:10000/ | grep -q 'lantern-api'
+          curl -sf localhost:10000/api/release | python3 -c "import json,sys; sys.exit(json.load(sys.stdin) != json.load(open('web/public/data/release.json')))"
+          curl -sf localhost:10000/api/login -H 'Origin: http://localhost:10000' -H 'Content-Type: application/json' \
+            -d '{"username":"demo-admin","password":"only-for-this-test-run"}' | grep -q '"role":"admin"'
+          test "$(docker exec site id -un)" = nobody
+          ! docker logs site 2>&1 | grep -q only-for-this-test-run
+      - name: A second start changes nothing
+        run: |
+          docker restart site
+          for i in $(seq 60); do curl -sf localhost:10000/api/health && break; sleep 1; done
+          docker logs --since 1m site 2>&1 | grep -q unchanged
+      - name: A backup made through Docker can be restored
+        run: |
+          pip install -q -r requirements-app.txt
+          export PYTHONPATH=src DATABASE_URL=postgresql://lantern:lantern@172.17.0.1:5432/lantern
+          docker run --rm postgres:17 psql "$DATABASE_URL" -c 'create database spare'
+          file=$(python -c 'from lantern_app import backup; print(backup.backup())')
+          DATABASE_URL=${DATABASE_URL%lantern}spare python -c "from lantern_app import backup; assert backup.restore('$file') == (1, 0, 1)"
+      - if: failure()
+        run: docker logs site

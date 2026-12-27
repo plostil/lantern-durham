@@ -1,18 +1,20 @@
 """Signing in, the shared log and the change record. These need LANTERN_TEST_DATABASE_URL; see conftest.py."""
 import datetime
 import re
+import shutil
 import threading
 import time
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 from lantern import config
-from lantern_app import accounts, figures
+from lantern_app import accounts, backup, database, figures
 from lantern_app.database import LoadError, load, migrate
 from lantern_app.members import COOKIE, set_admin
-from lantern_app.server import create_app
+from lantern_app.server import address_from, create_app
 
 SITE = "https://testserver"
 OWN = "seven quiet river stones"
@@ -295,7 +297,7 @@ def test_sessions_are_new_each_time_expire_and_end_on_sign_out(app, people, dsn)
 
 def test_other_sites_cannot_make_changes(people):
     sam = people["sam"]
-    for headers in ({"Origin": "https://elsewhere.example"}, {"Origin": "null"}, {"Origin": ""}, {"Origin": SITE, "Sec-Fetch-Site": "cross-site"},
+    for headers in ({"Origin": "https://elsewhere.example"}, {"Origin": "http://["}, {"Origin": "null"}, {"Origin": ""}, {"Origin": SITE, "Sec-Fetch-Site": "cross-site"},
                     {"Origin": "https://testserver.elsewhere.example"}):
         for method, path in (("POST", "/api/log"), ("POST", "/api/logout"), ("POST", "/api/login"), ("DELETE", "/api/log/1?version=1")):
             assert sam.request(method, path, headers=headers).status_code == 403
@@ -424,3 +426,90 @@ def test_squares_cannot_move_under_the_log(people, data, dsn):
     people["sam"].post("/api/log", json=ENTRY)
     with pytest.raises(LoadError, match="moved"):
         load(data, dsn)
+
+
+def test_visitors_behind_a_proxy_are_told_apart_only_by_the_header_the_host_sets():
+    class Request:
+        client = type("Client", (), {"host": "10.0.0.1"})
+
+        def __init__(self, **headers):
+            self.headers = headers
+    read = address_from("true-client-ip")
+    assert read(Request(**{"true-client-ip": "203.0.113.9", "x-forwarded-for": "1.2.3.4"})) == "203.0.113.9"
+    assert read(Request(**{"true-client-ip": "2001:db8::1"})) == read(Request(**{"true-client-ip": "2001:db8::2"})) != "10.0.0.1"
+    assert read(Request(**{"true-client-ip": "::ffff:203.0.113.9"})) == "203.0.113.9"
+    assert read(Request(**{"true-client-ip": "made up"})) == read(Request()) == "10.0.0.1"
+    assert address_from()(Request(**{"true-client-ip": "203.0.113.9"})) == "10.0.0.1"
+
+
+def test_the_header_reaches_the_count(dsn, data):
+    load(data, dsn)
+    app = create_app(dsn, ip_header="True-Client-IP")
+    with TestClient(app):
+        guess = lambda ip: Person(app).post("/api/login", json={"username": "sam", "password": "x"}, headers={"True-Client-IP": ip}).status_code
+        assert [guess("203.0.113.9") for _ in range(6)] == [401] * 5 + [429]
+        assert guess("203.0.113.10") == 401
+
+
+def test_the_host_makes_the_first_admin_once(dsn, data, monkeypatch, capsys):
+    load(data, dsn)
+    given = "Zm9vYmFyYmF6cXV4+/MTIz="
+    monkeypatch.setenv("DATABASE_URL", dsn)
+    monkeypatch.setenv("LANTERN_FIRST_ADMIN_PASSWORD", given)
+    database.first_admin()
+    app = create_app(dsn)
+    with TestClient(app):
+        boss = Person(app)
+        assert boss.sign_in("demo-admin", given).json()["user"] == {"username": "demo-admin", "role": "admin", "mustChange": True}
+        assert boss.post("/api/password", json={"current": given, "new": OWN}).status_code == 200
+        monkeypatch.setenv("LANTERN_FIRST_ADMIN", "another")
+        database.first_admin()  # as at every later start
+        assert boss.get("/api/log").status_code == 200 and Person(app).sign_in("demo-admin", given).status_code == 401
+        assert Person(app).sign_in("another", given).status_code == 401
+    assert given not in capsys.readouterr().out
+    monkeypatch.setenv("LANTERN_FIRST_ADMIN_PASSWORD", "short")
+    with pytest.raises(LoadError, match="15"):
+        database.first_admin()
+
+
+def test_a_pooled_address_is_refused(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://a:secret@ep-made-up-pooler.eu-central-1.aws.neon.tech/x?sslmode=require")
+    with pytest.raises(LoadError, match="direct") as e:
+        database.url()
+    assert "secret" not in str(e.value)
+
+
+@pytest.mark.skipif(not shutil.which("pg_dump"), reason="needs PostgreSQL's own tools")
+def test_a_backup_brings_everything_back_with_its_protection(people, dsn, tmp_path, monkeypatch):
+    people["sam"].post("/api/log", json=ENTRY)
+    monkeypatch.setenv("DATABASE_URL", dsn)
+    file = backup.backup(tmp_path, local=True)
+    with pytest.raises(LoadError, match="already in use"):
+        backup.restore(file, local=True)
+    name = conninfo_to_dict(dsn)["dbname"] + "_back"
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        conn.execute(f"create database {name}")
+        try:
+            new = make_conninfo(dsn, dbname=name)
+            monkeypatch.setenv("DATABASE_URL", new)
+            assert backup.restore(file, local=True) == (3, 1, 7)
+            app = create_app(new)
+            with TestClient(app):
+                sam = Person(app)
+                assert sam.sign_in("sam").status_code == 200 and sam.get("/api/log").json()["entries"][0]["addedBy"] == "sam"
+            with psycopg.connect(new) as back, pytest.raises(psycopg.errors.InsufficientPrivilege):
+                back.execute("set role lantern_app")
+                back.execute("delete from change_record")
+        finally:
+            conn.execute(f"drop database {name} with (force)")
+    # A copy that fails leaves the good one alone and nothing half made.
+    monkeypatch.setenv("DATABASE_URL", make_conninfo(dsn, dbname="no_such_database"))
+    with pytest.raises(LoadError):
+        backup.backup(tmp_path, local=True)
+    assert list(tmp_path.iterdir()) == [file] and file.stat().st_size > 1000
+
+
+def test_letting_an_admin_in_leaves_a_live_sites_tables_alone(app, dsn, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", dsn)
+    monkeypatch.setattr(database, "migrate", lambda *_: pytest.fail("it changed the tables"))
+    assert database.admin("boss") == 0

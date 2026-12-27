@@ -1,0 +1,16 @@
+# Settings for Render, the host. docs/hosting.md explains each step.
+services:
+  - type: web
+    name: lantern-durham
+    runtime: docker
+    plan: free
+    region: frankfurt  # cannot be changed later
+    healthCheckPath: /api/health  # does not wake the database
+    autoDeployTrigger: "off"  # nothing goes live until someone presses Deploy
+    envVars:
+      - key: DATABASE_URL  # asked for when the site is set up, and never kept in this repository
+        sync: false
+      - key: LANTERN_FIRST_ADMIN_PASSWORD  # made by Render; used once, then replaced at first sign-in
+        generateValue: true
+      - key: LANTERN_IP_HEADER  # set by Render's own proxy
+        value: True-Client-IP

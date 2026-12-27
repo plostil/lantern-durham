@@ -92,6 +92,10 @@ It prints a temporary password once. Sign in at <http://localhost:8000/#sign-in>
 - Passwords are stored as Argon2id hashes. Signing in lasts up to 12 hours, and five failed tries mean a 15-minute wait. Failed tries are counted in the server's memory, so run one server process.
 - The server checks the role on every request, whatever the page shows.
 
+### Put it online
+
+[docs/hosting.md](docs/hosting.md) explains how to run the site on Render and Neon, including backups and taking it down. `python -m lantern_app` does everything a host needs at start: it sets up the database, loads the figures, makes the first admin and serves the site.
+
 ## Run the pipeline
 
 You need Python 3.11 or later, and Node.js for the prototype check.

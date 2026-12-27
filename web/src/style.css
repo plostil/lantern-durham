@@ -61,3 +61,4 @@ input:not([type=checkbox]){font:inherit;font-size:16px;min-height:44px;width:100
 @media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}.who{margin-left:0}}
 @media(max-width:640px){.record thead{display:none}.record tbody tr{grid-template-columns:minmax(0,1fr)}.record td{text-align:right}}
 .stack .main{justify-self:start}.warning button{margin-top:12px}.page .wrap{margin-top:18px}
+.page h3{margin-top:22px}.split h3{margin-top:0}

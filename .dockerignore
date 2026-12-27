@@ -1,0 +1,13 @@
+# Only what the live site needs, so police files and private settings can never be copied in
+*
+!requirements-app.txt
+!src
+!db
+!web
+web/node_modules
+web/dist
+web/test-results
+web/playwright-report
+**/__pycache__
+**/*.egg-info
+**/.env*
