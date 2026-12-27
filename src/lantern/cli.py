@@ -69,6 +69,7 @@ def main():
     one.add_argument("--skip-prototype", action="store_true", help="do not run the browser comparison")
     sub.add_parser("phase2", help="test the model against the baselines and report")
     sub.add_parser("history", help="retest the model on 108 older months and report")
+    sub.add_parser("ranges", help="work out how far real months fall from the average")
     sub.add_parser("streets", help="fetch the app's street map")
     sub.add_parser("release", help="write the figures the app shows")
     sub.add_parser("load", help="put the figures in the database")
@@ -82,6 +83,9 @@ def main():
     if a.command == "phase2":
         from .phase2 import phase2
         sys.exit(phase2())
+    if a.command == "ranges":
+        from .ranges import ranges
+        sys.exit(ranges())
     if a.command == "streets":
         from .streets import streets
         sys.exit(streets())

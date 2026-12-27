@@ -34,10 +34,12 @@ npm run dev
 Open the address it prints. The site shows:
 
 - the forecast on a street map, by incident type. A switch shows either the 12-month average, which is recommended, or the machine learning model
-- how the model learns and which inputs it relies on
+- a likely range for each busier square, checked on months that played no part in setting it
+- a search for streets, areas and squares
+- how the model learns, one square's forecast as trees are added, and which inputs it relies on
 - recorded counts by crime type and month
 - details for each square, and a table with the same figures for keyboard and screen reader users
-- the test results, including where the forecast is less fair
+- the test results against simpler methods, with false alarms and misses by neighbourhood
 
 It loads nothing from other sites, so it works offline once installed.
 
@@ -117,6 +119,7 @@ Build everything:
 python -m lantern phase1
 python -m lantern phase2
 python -m lantern history
+python -m lantern ranges
 ```
 
 `phase1` downloads the latest 36 months if `data/raw/` is empty, builds the clean dataset, loads the same files into the prototype, compares the totals and writes the report. It exits with an error if the totals differ or fewer than 36 months in a row are present. Add `--skip-prototype` to run without Node.js.
@@ -125,7 +128,9 @@ python -m lantern history
 
 `history` fetches Durham's files back to November 2014 from the police archives and repeats the test on 108 older months. It downloads about 35 MB.
 
-Update the site's figures after `phase2` and `history`:
+`ranges` uses those months to work out how far real counts fall from the average. [docs/ranges.md](docs/ranges.md) has the method.
+
+Update the site's figures after `phase2`, `history` and `ranges`:
 
 ```bash
 python -m lantern release
@@ -170,6 +175,7 @@ With `DATABASE_URL` set, the site tests run twice, against the saved file and ag
 | `reports/model_summary.md`, `reports/model_results.md` | Model reports |
 | `reports/backtest.csv` | Scores for every method and test month |
 | `reports/history_results.md`, `reports/history_backtest.csv` | Retest report and scores |
+| `reports/ranges.json` | How far real months fell from the average, and the check on later months |
 | `web/public/data/release.json` | Figures the site shows: totals per square, month and type, both forecasts and the test results |
 | `web/public/data/streets.json` | Streets, paths, water and green space from OpenStreetMap |
 | `reports/raw_manifest.json` | Checksum of each raw file, with its source and download date if this project fetched it |

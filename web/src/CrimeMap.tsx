@@ -67,6 +67,7 @@ function style(r: Release, shade: number[], view: View, cell: number, t: typeof 
         layout: { ...label, "symbol-placement": "line", "text-field": ["get", "n"], "text-size": 12 }, paint: halo },
       { id: "places", type: "symbol", source: "places", layout: { ...label, "text-field": ["get", "name"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 12, 15, 16], "symbol-sort-key": ["get", "i"],
         "text-anchor": ["get", "side"] }, paint: halo },
+      { id: "picked-edge", type: "line", source: "picked", paint: { "line-color": t.halo, "line-width": 9 } },
       { id: "picked", type: "line", source: "picked", paint: { "line-color": t.pick, "line-width": 4 } },
     ],
   };
@@ -110,7 +111,7 @@ export function CrimeMap({ r, camera, shade, view, cell, move, onMoved, onPick }
     m.touchZoomRotate.disableRotation();
     m.keyboard.disableRotation();
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
-    m.getCanvas().setAttribute("aria-label", "Map of Durham City. The Table page holds the same figures.");
+    m.getCanvas().setAttribute("aria-label", "Map of Durham City. The table view holds the same figures.");
     m.on("load", () => { map.current = m; setState("ready"); });
     m.on("click", (e) => {
       const c = cellAt(r, [e.lngLat.lng, e.lngLat.lat]);
@@ -142,14 +143,17 @@ export function CrimeMap({ r, camera, shade, view, cell, move, onMoved, onPick }
     const m = map.current;
     if (move && state === "failed") onMoved(); // nothing to move
     if (state !== "ready" || !m || !move) return;
-    m.easeTo({ center: centre(r, cell), zoom: Math.max(m.getZoom(), 14) });
+    // On a phone the card floats over the foot of the map, so aim for the middle of what is left.
+    const frame = m.getContainer().getBoundingClientRect(), card = document.querySelector(".peek")?.getBoundingClientRect();
+    const hidden = card?.height ? Math.max(0, frame.bottom - card.top) : 0;
+    m.easeTo({ offset: [0, -Math.min(hidden, frame.height * 0.6) / 2], center: centre(r, cell), zoom: Math.max(m.getZoom(), 14) });
     onMoved();
   }, [state, move]);
 
   return (
     <div className="map" data-state={state} data-streets={streets === "failed" ? "failed" : streets ? "loaded" : "loading"}>
       <div ref={box} />
-      {state === "failed" && <p role="alert">The map can't be drawn in this browser. The Table page has the same figures.</p>}
+      {state === "failed" && <p role="alert">The map can't be drawn in this browser. Use the Table button above for the same figures.</p>}
       {streets === "failed" && state !== "failed" && <p className="small" role="status">Street map not loaded</p>}
       <small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></small>
     </div>

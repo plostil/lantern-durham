@@ -1,0 +1,225 @@
+{
+  "share": 0.8,
+  "from": "2016-11",
+  "to": "2025-10",
+  "check": {
+    "from": "2025-11",
+    "to": "2026-10",
+    "held": 1066,
+    "forecasts": 1280,
+    "types": {
+      "all": {
+        "held": 1066,
+        "forecasts": 1280
+      },
+      "Anti-social behaviour": {
+        "held": 233,
+        "forecasts": 275
+      },
+      "Burglary": {
+        "held": 1,
+        "forecasts": 1
+      },
+      "Criminal damage and arson": {
+        "held": 54,
+        "forecasts": 66
+      },
+      "Other crime": {
+        "held": 26,
+        "forecasts": 34
+      },
+      "Other theft": {
+        "held": 24,
+        "forecasts": 34
+      },
+      "Public order": {
+        "held": 96,
+        "forecasts": 120
+      },
+      "Shoplifting": {
+        "held": 123,
+        "forecasts": 148
+      },
+      "Violence and sexual offences": {
+        "held": 383,
+        "forecasts": 459
+      }
+    }
+  },
+  "types": {
+    "all": [
+      {
+        "from": 1,
+        "low": -1.2247448713915892,
+        "high": 1.8073922282301278,
+        "examples": 4980
+      },
+      {
+        "from": 2,
+        "low": -1.473765861866408,
+        "high": 1.6700336061775647,
+        "examples": 3596
+      },
+      {
+        "from": 4,
+        "low": -1.6643757148392064,
+        "high": 1.9500337378997747,
+        "examples": 1821
+      },
+      {
+        "from": 8,
+        "low": -1.7338534637104017,
+        "high": 1.866278245657452,
+        "examples": 865
+      },
+      {
+        "from": 16,
+        "low": -2.1659480049462454,
+        "high": 2.626875608569306,
+        "examples": 425
+      }
+    ],
+    "Anti-social behaviour": [
+      {
+        "from": 1,
+        "low": -1.2247448713915892,
+        "high": 1.4433756729740645,
+        "examples": 1858
+      },
+      {
+        "from": 2,
+        "low": -1.5275252316519468,
+        "high": 1.4906840161555164,
+        "examples": 684
+      },
+      {
+        "from": 4,
+        "low": -2.0493659965151214,
+        "high": 1.784040112002373,
+        "examples": 137
+      },
+      {
+        "from": 8,
+        "low": -1.8318921869915101,
+        "high": 2.512197716951806,
+        "examples": 115
+      }
+    ],
+    "Burglary": [
+      {
+        "from": 1,
+        "low": -1.2247448713915892,
+        "high": 0.8807048459279794,
+        "examples": 167
+      }
+    ],
+    "Criminal damage and arson": [
+      {
+        "from": 1,
+        "low": -1.1547005383792515,
+        "high": 1.0327955589886444,
+        "examples": 676
+      },
+      {
+        "from": 2,
+        "low": -1.4915880433163926,
+        "high": 1.4466795093882392,
+        "examples": 214
+      }
+    ],
+    "Other crime": [
+      {
+        "from": 1,
+        "low": -1.217843511398033,
+        "high": 1.961478445646025,
+        "examples": 103
+      }
+    ],
+    "Other theft": [
+      {
+        "from": 1,
+        "low": -1.1902380714238083,
+        "high": 1.5043116286119587,
+        "examples": 506
+      },
+      {
+        "from": 2,
+        "low": -1.5082575694955842,
+        "high": 1.3424546618734665,
+        "examples": 208
+      }
+    ],
+    "Public order": [
+      {
+        "from": 1,
+        "low": -1.1547005383792515,
+        "high": 1.5048231635721148,
+        "examples": 436
+      },
+      {
+        "from": 2,
+        "low": -1.4317108287336766,
+        "high": 2.013399209781776,
+        "examples": 125
+      },
+      {
+        "from": 4,
+        "low": -1.8043864596520482,
+        "high": 2.424122824653922,
+        "examples": 127
+      }
+    ],
+    "Shoplifting": [
+      {
+        "from": 1,
+        "low": -1.2247448713915892,
+        "high": 1.8890316381309533,
+        "examples": 258
+      },
+      {
+        "from": 2,
+        "low": -1.4433756729740643,
+        "high": 2.1213203435596424,
+        "examples": 299
+      },
+      {
+        "from": 4,
+        "low": -1.773040243002675,
+        "high": 2.1263831678096228,
+        "examples": 240
+      },
+      {
+        "from": 8,
+        "low": -1.8332787400242974,
+        "high": 2.4870127962829667,
+        "examples": 217
+      }
+    ],
+    "Violence and sexual offences": [
+      {
+        "from": 1,
+        "low": -1.1902380714238083,
+        "high": 1.668192609527532,
+        "examples": 2464
+      },
+      {
+        "from": 2,
+        "low": -1.5275252316519468,
+        "high": 1.7320508075688774,
+        "examples": 1052
+      },
+      {
+        "from": 4,
+        "low": -1.697336849583011,
+        "high": 2.2412215356940774,
+        "examples": 372
+      },
+      {
+        "from": 8,
+        "low": -1.913914508962758,
+        "high": 2.309133694426042,
+        "examples": 252
+      }
+    ]
+  }
+}

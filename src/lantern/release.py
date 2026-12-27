@@ -10,7 +10,7 @@ import sklearn
 from .config import (KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
 from .evaluate import by_type, importance, slots
 from .loader import cell_of, raw_files, read_raw
-from .model import BENCHMARK, LOOKBACK, MAIN, boosted_trees, forecast
+from .model import BENCHMARK, LEARNERS, LOOKBACK, MAIN, boosted_trees, features, fit, forecast
 from .phase2 import load
 
 TOP, NEXT = slots(N_CELLS), round(N_CELLS * .15)
@@ -67,11 +67,33 @@ def forecast_entry(counts, months, upcoming):
     }
 
 
-def learning(counts, months):
+STEPS = [1, 2, 5, 10, 20, 40, 70]
+
+
+def growing(counts, months, upcoming):
+    """The forecast for every square after the first few trees, then more, up to the finished model."""
+    model = fit(LEARNERS[MAIN], counts, [*months, upcoming], len(months))
+    after = list(model.staged_predict(features(counts, [*months, upcoming], len(months))))
+    if len(after) != STEPS[-1]:
+        raise ValueError(f"The model has {len(after)} trees, so STEPS needs changing.")
+    return {"steps": STEPS, "forecast": [[round(float(v), 2) for v in after[s - 1]] for s in STEPS]}
+
+
+def monthly(name):
+    """Share of incidents caught in each test month, and the most that 41 squares could have caught."""
+    s = pd.read_csv(REPORTS / name)
+    w = s.pivot(index="month", columns="method", values="caught_share")
+    best = s[s["method"].eq(BENCHMARK)].set_index("month")["best_possible_share"]
+    return {"monthly": [{"month": m, "average": round(float(w.at[m, BENCHMARK]), 6), "model": round(float(w.at[m, MAIN]), 6)} for m in w.index],
+            "best": round(float(best.mean()), 6)}
+
+
+def learning(counts, months, upcoming):
     """What the model learned from, and how much its catch falls when each input is shuffled between squares."""
     used = importance(counts, months)
     return {"trees": boosted_trees().max_iter, "months": len(months) - LOOKBACK, "examples": (len(months) - LOOKBACK) * counts.shape[1],
-            "inputs": [{"name": name, "drop": round(float(v), 6)} for name, v in used.items()]}
+            "inputs": [{"name": name, "drop": round(float(v), 6)} for name, v in used.items()],
+            "growing": growing(counts, months, upcoming)}
 
 
 def model_commit():
@@ -102,7 +124,7 @@ def build():
                    key=lambda t: -int(full.loc[full["crime_type"].eq(t), "incidents"].sum()))
     month_index = {m: i for i, m in enumerate(months)}
     some = full[full["incidents"] > 0]
-    phase2, history = (json.loads((REPORTS / f).read_text()) for f in ("phase2_summary.json", "history_summary.json"))
+    phase2, history, ranges = (json.loads((REPORTS / f).read_text()) for f in ("phase2_summary.json", "history_summary.json", "ranges.json"))
     saved = pd.read_parquet(PROCESSED / "forecast.parquet")
     entry = forecast_entry(counts, months, upcoming)
     if not np.allclose(saved["average_12_month"], entry["average"], atol=1e-4) \
@@ -131,7 +153,8 @@ def build():
         # A place just outside the squares can still name the nearest ones, but there is nothing to go to.
         "places": [{"name": p.removeprefix("the ")[0].upper() + p.removeprefix("the ")[1:], "at": at}
                    for p, at in PLACES.items() if cell_of(*at) >= 0],
-        "tests": {"recent": phase2, "older": history, "learning": learning(counts, months)},
+        "tests": {"recent": {**phase2, **monthly("backtest.csv")}, "older": {**history, **monthly("history_backtest.csv"), "ranges": ranges},
+                  "learning": learning(counts, months, upcoming)},
     }
 
 

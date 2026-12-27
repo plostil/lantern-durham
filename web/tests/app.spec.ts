@@ -26,7 +26,17 @@ async function open(page: Page) {
   await expect(page.locator(".map")).toHaveAttribute("data-state", "ready");
   await expect(page.locator(".map")).toHaveAttribute("data-streets", "loaded");
 }
-const go = (page: Page, tab: string) => page.getByRole("navigation").getByRole("link", { name: tab, exact: true }).click();
+const go = async (page: Page, tab: string) => {
+  const swap = page.getByRole("link", { name: "Show as a table" }); // the table is a view of the map page
+  if (tab === "Table" && !(await swap.isVisible())) await go(page, "Map");
+  await (tab === "Table" ? swap : page.getByRole("navigation").getByRole("link", { name: tab, exact: true })).click();
+  await expect(page.getByRole("navigation").locator("[aria-current]")).toHaveText(tab === "Table" ? "Map" : tab);
+  if (tab === "Table") await expect(page.getByRole("table")).toBeVisible();
+};
+const find = async (page: Page, words: string) => {
+  await page.getByRole("combobox", { name: /^Find a street/ }).fill(words);
+  await page.keyboard.press("Enter");
+};
 const panel = (page: Page) => page.getByRole("complementary");
 const type = async (page: Page, t: string) => {
   const folded = page.getByRole("button", { name: "Filters", exact: true }); // only on a phone
@@ -37,8 +47,8 @@ const type = async (page: Page, t: string) => {
 test("shows the average as recommended, with the model beside it", async ({ page }) => {
   await open(page);
   await expect(page.getByRole("heading", { name: "Forecast for November 2026" })).toBeVisible();
-  await expect(page.locator(".best").first()).toHaveText(`${one(all.average[top])}12-month averageRanked 1 of 812Recommended`);
-  await expect(page.locator(".pair > div").nth(1)).toHaveText(`${one(all.model[top])}Machine learning modelRanked ${all.modelRank[top]} of 812`);
+  await expect(page.locator(".best").first()).toHaveText(`${one(all.average[top])}12-month averageRecommendedCount rank 1 of 812`);
+  await expect(page.locator(".pair > div").nth(1)).toHaveText(`${one(all.model[top])}Machine learning modelCount rank ${all.modelRank[top]} of 812`);
 });
 
 test("every forecast type shows both figures", async ({ page }) => {
@@ -68,6 +78,7 @@ test("the machine learning forecast can be put on the map, and the average stays
   const only = picks.findIndex((p, c) => p && all.level[c] !== 2 && all.average[c] > 0);
   while (!(await page.getByRole("button", { name: new RegExp(`, ${r.squares[only].ref}$`) }).count())) await page.getByRole("button", { name: "Show 50 more" }).click();
   await page.getByRole("button", { name: new RegExp(`, ${r.squares[only].ref}$`) }).click();
+  await panel(page).getByText("More about this square").click();
   await expect(panel(page).getByText("in its highest 5%. The average does not.")).toBeVisible();
   const found = await new AxeBuilder({ page }).analyze();
   expect(found.violations.map((v) => v.id)).toEqual([]);
@@ -96,10 +107,23 @@ test("explains what the model learned from", async ({ page }) => {
   await open(page);
   await go(page, "Machine learning");
   const part = page.getByRole("region", { name: "How the machine learning works" });
-  const { examples, trees, inputs } = r.tests.learning;
+  const { examples, trees, inputs, growing } = r.tests.learning;
   await expect(part).toContainText(`${examples.toLocaleString("en-GB")} examples`);
-  await expect(part).toContainText(`builds ${trees} small decision trees`);
-  await expect(part.locator(".bar-row").first()).toHaveText(`Incidents here in the last 12 months${(inputs[0].drop * 100).toFixed(1)}`);
+  await expect(part).toContainText(`${trees} small decision trees`);
+  // The scores are the full model's, less what each input was worth.
+  const full = r.tests.recent.share["Gradient-boosted trees"], inputsPart = page.getByRole("region", { name: "What the model depends on" });
+  await expect(inputsPart.locator(".bar-row").nth(0)).toHaveText(`Nothing scrambled${(full * 100).toFixed(1)}%`);
+  await expect(inputsPart.locator(".bar-row").nth(1)).toHaveText(`Incidents here in the last 12 months${((full - inputs[0].drop) * 100).toFixed(1)}%`);
+  // The growing forecast is the chosen square's own, and ends at the figure on the map.
+  const grow = page.getByRole("region", { name: "Watch a forecast take shape" });
+  await expect(grow.locator(".bar-row b")).toHaveText(growing.forecast.map((f) => one(f[top])));
+  await grow.getByRole("combobox").fill("Belmont");
+  await page.keyboard.press("Enter");
+  const belmont = r.squares.findIndex((q) => q.ref === "Z12");
+  await expect(grow.getByRole("heading", { name: "Near Belmont, square Z12" })).toBeVisible();
+  await expect(grow.locator(".bar-row b")).toHaveText(growing.forecast.map((f) => one(f[belmont])));
+  await go(page, "Map");
+  await expect(page.locator(".pair b").nth(1)).toHaveText(one(all.model[belmont]));
 });
 
 test("no forecast is shown for drugs, weapons or sparse types", async ({ page }) => {
@@ -128,15 +152,10 @@ test("filters recorded counts by type and month", async ({ page }) => {
   await expect(page.locator("tbody tr").first().locator("td").first()).toHaveText(String(rows[0][2]));
 });
 
-test("a square can be chosen from the map, the place list and the table", async ({ page }) => {
+test("a square can be chosen from the map, the search and the table", async ({ page }) => {
   await open(page);
   const title = panel(page).getByRole("heading", { level: 3 });
-  const list = page.getByRole("combobox", { name: "Find a place" });
-  await list.focus();
-  await page.keyboard.press("ArrowDown"); // browsing the list must not move the reader
-  await expect(list).toBeFocused();
-  await list.selectOption({ label: "Belmont" });
-  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await find(page, "Belmont");
   await expect(title).toContainText("Belmont");
   await expect(title).toBeFocused();
   const before = await title.textContent();
@@ -179,7 +198,7 @@ test("works from the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 2, name: /^Recorded incidents/ })).toBeVisible();
-  await page.getByRole("link", { name: "Table", exact: true }).focus();
+  await page.getByRole("link", { name: "Show as a table" }).focus();
   await page.keyboard.press("Enter");
   const row = page.locator("tbody th button").nth(2);
   await row.focus();
@@ -212,7 +231,7 @@ for (const [name, width, scheme] of [["desktop", 1280, "light"], ["dark", 1280, 
     await check();
     for (const tab of ["Table", "Machine learning", "Results", "About"]) {
       await go(page, tab);
-      await expect(page.getByRole("navigation").locator("[aria-current]")).toHaveText(tab);
+      for (const shut = page.locator("details:not([open]) > summary"); await shut.count();) await shut.first().click(); // and what is folded away
       await check();
     }
   });
@@ -221,8 +240,7 @@ for (const [name, width, scheme] of [["desktop", 1280, "light"], ["dark", 1280, 
 test("a colour theme change keeps the page, the square and the map position", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await open(page);
-  await page.getByRole("combobox", { name: "Find a place" }).selectOption({ label: "Belmont" });
-  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await find(page, "Belmont");
   const title = panel(page).getByRole("heading", { level: 3 });
   const chosen = await title.textContent();
   for (const colorScheme of ["dark", "light"] as const) {
@@ -249,6 +267,7 @@ test("showing the last rows keeps the keyboard in the table", async ({ page }) =
 test("names every crime type where the model won on older data", async ({ page }) => {
   await open(page);
   await go(page, "Results");
+  await page.getByText("Burglary and other theft").click();
   await expect(page.getByText(/burglary \(by 3.4 percentage points\) and other theft \(by 0.8 percentage points\)/)).toBeVisible();
 });
 
@@ -257,6 +276,10 @@ test("the figures still work without the street map", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Street map not loaded")).toBeVisible();
   await expect(page.locator(".map")).toHaveAttribute("data-state", "ready");
+  await page.getByRole("combobox", { name: /^Find a street/ }).fill("Silver Street");
+  await expect(page.getByText("Street names could not be loaded.")).toBeVisible();
+  await find(page, "Belmont"); // areas still work
+  await expect(panel(page).getByRole("heading", { level: 3 })).toContainText("Belmont");
 });
 
 test("the table still works when the map cannot start", async ({ page }) => {
@@ -274,13 +297,12 @@ test("uses the agreed wording", async ({ page }) => {
   let text = "";
   for (const tab of ["Map", "Table", "Machine learning", "Results", "About"]) {
     await go(page, tab);
-    await expect(page.getByRole("navigation").locator("[aria-current]")).toHaveText(tab);
     const here = (await page.locator("body").innerText()).toLowerCase();
     expect(here).toContain("contains public sector information"); // the licence asks for this wherever the figures are
     text += here;
   }
   for (const word of ["dangerous", "avoid", "hotspot", "next month"]) expect(text).not.toContain(word);
-  for (const words of ["not a durham constabulary service", "not risk per person", "openstreetmap contributors"]) expect(text).toContain(words);
+  for (const words of ["not a durham constabulary service", "not your personal risk", "openstreetmap contributors"]) expect(text).toContain(words);
 });
 
 test("reads its figures from the right place and says so", async ({ page }, info) => {
@@ -313,8 +335,9 @@ test("choices are kept while moving between pages, and each page has its own add
   await go(page, "Table");
   await expect(page.getByLabel("Incident type")).toHaveValue("Burglary");
   await expect(page.getByLabel("Forecast by")).toHaveValue("model");
+  await page.goBack(); // the map, which the table is reached from
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 2, name: /simple average does as well/ })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 2, name: /did not beat the simple average/ })).toBeFocused();
   await page.goto("/#learning");
   await page.reload();
   await expect(page.getByRole("heading", { level: 2, name: "How the machine learning works" })).toBeVisible();
@@ -323,13 +346,13 @@ test("choices are kept while moving between pages, and each page has its own add
 test("each page carries its own caveats", async ({ page }) => {
   await page.goto("/#table");
   const main = page.getByRole("main");
-  await expect(main).toContainText("not risk per person");
+  await expect(main).toContainText("not your personal risk");
   await expect(main).toContainText("Extra care marks the highest 5% of squares");
   await page.getByLabel("Forecast by").selectOption("Machine learning model");
   await expect(main).toContainText("so the average is recommended");
-  await expect(main).toContainText("not risk per person");
+  await expect(main).toContainText("not your personal risk");
   await page.goto("/#learning");
-  await expect(main).toContainText("did not clearly beat a simple 12-month average, so this site recommends the average");
+  await expect(main).toContainText("did not clearly beat the simple average, so this site recommends the average");
 });
 
 test("coming back to the table finds it as it was left", async ({ page }) => {
@@ -349,8 +372,7 @@ test("coming back to the table finds it as it was left", async ({ page }) => {
 test("the map keeps its place, and an abandoned move is forgotten", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
-  await page.getByRole("combobox", { name: "Find a place" }).selectOption({ label: "Belmont" });
-  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await find(page, "Belmont");
   const title = panel(page).getByRole("heading", { level: 3 });
   const chosen = await title.textContent();
   await page.waitForTimeout(500);
@@ -388,10 +410,35 @@ for (const [width, height] of [[320, 568], [320, 640], [390, 664], [412, 915]]) 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
+  test("a search shows the square on the map, with its card", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    await find(page, "Belmont");
+    const card = page.getByRole("group", { name: "Near Belmont, square Z12" });
+    await expect(card).toBeFocused();
+    await expect(card).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(500);
+    // The square sits in the part of the map that the card leaves clear.
+    const map = (await page.locator(".map canvas").boundingBox())!, top = (await card.boundingBox())!.y;
+    expect(map.y).toBeGreaterThanOrEqual(0);
+    expect(Math.min(top, map.y + map.height) - map.y).toBeGreaterThan(200);
+  });
+
+  test("the matches fit a short screen and follow the arrow keys", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 380 }); // about what an on-screen keyboard leaves
+    await open(page);
+    await page.getByRole("combobox", { name: /^Find a street/ }).fill("front");
+    const options = page.locator(".search").getByRole("option");
+    await expect(options.nth(5)).toBeAttached();
+    for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
+    await expect(options.nth(5)).toHaveAttribute("aria-selected", "true");
+    await expect(options.nth(5)).toBeInViewport({ ratio: 0.9 });
+  });
+
   test("the pages, filters and chosen square are within reach", async ({ page }) => {
     await open(page);
     const tabs = page.getByRole("navigation").getByRole("link");
-    for (const name of ["Map", "Table", "Machine learning", "Results", "About"]) {
+    for (const name of ["Map", "Machine learning", "Results", "About"]) {
       const box = (await tabs.filter({ hasText: name }).first().boundingBox())!;
       expect(box.y + box.height).toBeLessThanOrEqual(844);
       expect(box.y).toBeGreaterThan(760); // the bar at the foot of the screen
@@ -418,7 +465,6 @@ test.describe("on a phone", () => {
     // The end of every page clears the bar.
     for (const name of ["Table", "Results", "About", "Map"]) {
       await go(page, name);
-      await expect(page.getByRole("navigation").locator("[aria-current]")).toHaveText(name);
       await expect(async () => {
         await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
         const end = (await page.locator("footer").boundingBox())!, bar = (await page.locator(".tabs").boundingBox())!;
@@ -427,4 +473,53 @@ test.describe("on a phone", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });
+});
+
+test("the search finds streets, areas and squares, by keyboard or touch", async ({ page }) => {
+  await open(page);
+  const box = page.getByRole("combobox", { name: /^Find a street/ }), title = panel(page).getByRole("heading", { level: 3 });
+  await box.fill("clayp");
+  await expect(page.locator(".search").getByRole("option").first()).toContainText("Claypath"); // the area first, then the street
+  await expect(page.locator(".search").getByRole("option").nth(1)).toHaveText(/Claypath near/);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator(".search").getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".search").getByRole("option")).toHaveCount(0);
+  await box.fill("square l3");
+  await page.locator(".search").getByRole("option", { name: /^Square L3 / }).click();
+  await expect(title).toHaveText(/square L3$/);
+  await expect(title).toBeFocused();
+  await box.fill("DH1 3AA");
+  await expect(page.getByText("Postcodes are not covered")).toBeVisible();
+  await page.keyboard.press("Enter"); // nothing to choose, so nothing moves
+  await expect(title).toHaveText(/square L3$/);
+});
+
+test("the results open with the verdict and agree with the test figures", async ({ page }) => {
+  await page.goto("/#results");
+  const { recent, older } = r.tests, avg = "12-month average", model = "Gradient-boosted trees", pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+  await expect(page.locator(".stat b")).toHaveText([pct(recent.share[avg]), pct(recent.share[model]), "None"]);
+  await expect(page.locator(".stat").first()).toContainText("Recommended");
+  for (const { verdict: v } of [recent, older]) await expect(page.getByText(`Model won ${v.wins}, tied ${v.ties}, lost ${v.losses}. It needed ${v.needed} wins`)).toBeVisible();
+  await expect(page.locator(".yard .bar-row")).toHaveCount(Object.keys(recent.share).length + 2);
+  // A miss is a busiest square nobody highlighted; a false alarm is a highlight that was not among the busiest.
+  const g = recent.groups!.find((x) => x.method === avg && x.group.startsWith("Most"))!;
+  await expect(page.locator(".fair tbody tr").first().locator("td")).toHaveText([g.per_month.toFixed(1), `${Math.round((1 - g.right) * 100)}%`, `${Math.round((1 - (g.per_month * g.right) / g.busiest_month) * 100)}%`]);
+  await expect(page.getByText("Never use a forecast to justify stopping or searching anyone.")).toBeVisible();
+});
+
+test("the likely range is shown only where there is enough to go by", async ({ page }) => {
+  await open(page);
+  const a = Math.round(all.average[top] * 12) / 12, b = r.tests.older.ranges.types.all.at(-1)!;
+  await expect(panel(page)).toContainText(`Likely range: ${Math.ceil(a + b.low * Math.sqrt(a))} to ${Math.floor(a + b.high * Math.sqrt(a))}.`);
+  const quiet = all.average.findIndex((v) => v > 0 && v < 1);
+  await find(page, `square ${r.squares[quiet].ref}`);
+  await expect(panel(page)).toContainText("Too few incidents here to give a reliable range.");
+  // An average of 1.5 whose low edge is exactly nothing: rounding once pushed the zero out.
+  await find(page, "square K4");
+  await expect(panel(page)).toContainText(/Likely range: 0 to \d/);
+  // Too busy to have a range is not the same as too quiet.
+  await find(page, `square ${r.squares[top].ref}`);
+  await type(page, "Violence and sexual offences");
+  await expect(panel(page)).toContainText("Too few past months had counts this high");
 });

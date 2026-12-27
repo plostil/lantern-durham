@@ -2,9 +2,12 @@
 
 export type Forecast = { average: number[]; model: number[]; averageRank: number[]; modelRank: number[]; level: number[] };
 export type CrimeType = { name: string; policeLed: boolean; forecast: boolean; testIncidents: number | null };
-type Verdict = { wins: number; ties: number; losses: number; months: number; needed: number };
+export type Verdict = { wins: number; ties: number; losses: number; months: number; needed: number };
 type Lead = Verdict & { result: string; mean_gap: number; average: number; model: number; longAverage: number };
 type Group = { group: string; method: string; flagged: number; recorded: number; per_month: number; busiest_month: number; busiest_year: number; right: number };
+
+export type Monthly = { month: string; average: number; model: number };
+type Band = { from: number; low: number; high: number; examples: number };
 
 export type Release = {
   version: { forecastMonth: string; firstMonth: string; lastMonth: string; recommended: "average" | "model"; method: string; code: string | null; data: string };
@@ -16,9 +19,10 @@ export type Release = {
   forecasts: Record<string, Forecast>;
   places: { name: string; at: [number, number] }[];
   tests: {
-    recent: { from: string; to: string; verdict: Verdict; share: Record<string, number>; groups: Group[] | null };
-    older: { from: string; to: string; verdict: Verdict; share: Record<string, number>; leads: Record<string, Lead> };
-    learning: { trees: number; months: number; examples: number; inputs: { name: string; drop: number }[] };
+    recent: { from: string; to: string; verdict: Verdict; share: Record<string, number>; groups: Group[] | null; monthly: Monthly[]; best: number };
+    older: { from: string; to: string; verdict: Verdict; share: Record<string, number>; leads: Record<string, Lead>; monthly: Monthly[]; best: number;
+      ranges: { share: number; check: { from: string; to: string; held: number; forecasts: number }; types: Record<string, Band[]> } };
+    learning: { trees: number; months: number; examples: number; inputs: { name: string; drop: number }[]; growing: { steps: number[]; forecast: number[][] } };
   };
 };
 
@@ -41,7 +45,19 @@ export async function loadRelease(): Promise<Release> {
   if (!r.ok) throw new Error(`release: ${r.status}`);
   return r.json();
 }
-export const loadStreets = () => json<GeoJSON.FeatureCollection>("streets");
+let streets: Promise<GeoJSON.FeatureCollection> | null = null;
+/** Fetched once for the map and the search. A failure can be tried again. */
+export const loadStreets = () => (streets ??= json<GeoJSON.FeatureCollection>("streets").catch((e) => { streets = null; throw e; }));
+
+/** Whole numbers that a month like this usually falls between, or null where the average is too low to say. As limits() in ranges.py. */
+export function range(r: Release, type: string, average: number): [low: number, high: number] | null {
+  average = Math.round(average * 12) / 12; // the published figure is rounded, and the edges are exact
+  const edges = [1, 2, 4, 8, 16, Infinity];
+  const b = r.tests.older.ranges.types[type]?.find((b) => average >= b.from && average < edges[edges.indexOf(b.from) + 1]);
+  if (!b) return null;
+  const root = Math.sqrt(average);
+  return [Math.max(0, Math.ceil(average + b.low * root - 1e-9)), Math.floor(average + b.high * root + 1e-9)];
+}
 
 /** Incidents by square for one type: rows are months, columns are squares. "all" leaves out drugs and weapons. */
 export function byMonth(r: Release, type: string): Uint16Array[] {

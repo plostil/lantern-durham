@@ -6,7 +6,7 @@ export class MapGuard extends Component<{ children: ReactNode }> {
   static getDerivedStateFromError = () => ({ failed: true });
   render() {
     return this.state.failed
-      ? <p className="note" role="alert">The map stopped working. Reload the page to try again. The Table page has the same figures.</p>
+      ? <p className="note" role="alert">The map stopped working. Reload the page to try again. Use the Table button above for the same figures.</p>
       : this.props.children;
   }
 }

@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 import shapely
 
-from lantern import config, release, streets
+from lantern import config, ranges, release, streets
 from lantern.loader import cell_of
 from lantern.model import FEATURES, LOOKBACK, boosted_trees
 from lantern.release import NEXT, TOP, nearest, ranks, reference, shaded, sites
@@ -97,6 +97,52 @@ def test_the_explanation_matches_the_model(data):
     assert sorted(i["name"] for i in learned["inputs"]) == sorted(FEATURES)
     drops = [i["drop"] for i in learned["inputs"]]
     assert drops == sorted(drops, reverse=True) and drops[0] > 0
+
+
+def test_the_growing_forecast_ends_at_the_finished_one(data):
+    g = data["tests"]["learning"]["growing"]
+    assert g["steps"][-1] == boosted_trees().max_iter and len(g["forecast"]) == len(g["steps"])
+    assert np.allclose(g["forecast"][-1], data["forecasts"]["all"]["model"], atol=0.0051)
+
+
+def test_the_monthly_results_give_the_published_verdicts(data):
+    for t in (data["tests"]["recent"], data["tests"]["older"]):
+        gap = np.array([m["model"] - m["average"] for m in t["monthly"]]).round(6)
+        assert [(gap > 0).sum(), (gap == 0).sum(), (gap < 0).sum()] == [t["verdict"][k] for k in ("wins", "ties", "losses")]
+        assert np.isclose(np.mean([m["average"] for m in t["monthly"]]), t["share"]["12-month average"], atol=1e-5)
+        assert t["from"] == t["monthly"][0]["month"] and t["to"] == t["monthly"][-1]["month"]
+        assert t["best"] >= max(t["share"].values())
+
+
+def test_ranges_hold_the_middle_of_what_followed():
+    rng = np.random.default_rng(0)
+    average = rng.uniform(1, 30, 40_000)
+    bands = ranges.learn(average, rng.poisson(average))
+    assert [b["from"] for b in bands] == ranges.BANDS
+    fresh = rng.uniform(1, 30, 40_000)
+    low, high = ranges.limits(fresh, bands)
+    held = rng.poisson(fresh)
+    assert .75 < ((held >= low) & (held <= high)).mean() < .9
+    assert ranges.limits([.5, 0], bands)[1].tolist() == [-1, -1]  # too few to say
+    assert ranges.learn(average[:50], average[:50]) == []
+
+
+def test_a_count_on_the_edge_stays_in_the_range():
+    average = np.full(200, 1.5)
+    bands = ranges.learn(average, np.r_[np.zeros(60), np.full(80, 1.0), np.full(60, 3.0)])
+    assert [v.tolist() for v in ranges.limits([1.5, 1.4167], bands)] == [[0, 0], [3, 2]]
+
+
+def test_published_ranges_are_checked_on_later_months(data):
+    r = data["tests"]["older"]["ranges"]
+    assert r["to"] < r["check"]["from"] and r["check"]["to"] == data["months"][-1]
+    assert r["check"]["held"] / r["check"]["forecasts"] >= r["share"]
+    assert set(r["check"]["types"]) == set(r["types"])
+    low, high = ranges.limits(data["forecasts"]["all"]["average"], r["types"]["all"])
+    given = high >= 0
+    assert given.any() and (low[given] <= high[given]).all()
+    average = np.array(data["forecasts"]["all"]["average"])[given]
+    assert ((low[given] <= average) & (average <= high[given] + 1)).all()
 
 
 def test_release_matches_the_pipeline(data):
