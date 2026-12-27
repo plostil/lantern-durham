@@ -398,3 +398,47 @@ for (const [label, options] of [["phone", { viewport: { width: 360, height: 740 
     await check();
   });
 }
+
+test("the password rules tick off as they are met, and the server agrees", async ({ browser }) => {
+  const username = name("rules"), first = newAdmin(username);
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await signIn(page, username, first);
+  await expect(page.getByRole("heading", { name: "Choose your own password" })).toBeFocused();
+  const met = page.locator(".rules li.met"), rule = (text: string) => page.locator(".rules li").filter({ hasText: text });
+  const next = page.getByLabel("New password", { exact: true }), again = page.getByLabel("New password again");
+  await expect(page.locator(".rules li")).toHaveCount(5);
+  await expect(met).toHaveCount(0);
+
+  await page.getByLabel("Current password").fill(first);
+  await next.fill("eleven char");
+  await expect(rule("At least 12 characters")).not.toHaveClass("met");
+  await next.fill("twelve chars");
+  await expect(rule("At least 12 characters")).toHaveClass("met");
+  await next.fill("aaaaaaaaaaaaaaaa"); // long, but one character
+  await expect(rule("At least 12 characters")).toHaveClass("met");
+  await expect(rule("At least 6 different characters")).not.toHaveClass("met");
+  await next.fill(`${username.toUpperCase()} quiet stones`);
+  await expect(rule("Does not contain your username")).not.toHaveClass("met");
+  await next.fill(first);
+  await expect(rule("Different from your current password")).not.toHaveClass("met");
+  await again.fill(OWN);
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Not saved. Still needed: different from your current password; typed the same both times.");
+  await expect(next).toBeFocused();
+
+  // The server refuses the same things when the page is bypassed.
+  for (const bad of ["eleven char", "aaaaaaaaaaaaaaaa", `${username.toUpperCase()} quiet stones`, first])
+    expect(await page.evaluate(async ([current, bad]) => (await fetch("/api/password", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current, new: bad }) })).status, [first, bad]), bad).toBe(400);
+
+  await next.fill(OWN);
+  await expect(met).toHaveCount(5);
+  await expect(page.getByText("Your new password meets every rule.")).toBeAttached();
+  await page.getByLabel("Show passwords").check();
+  await expect(next).toHaveAttribute("type", "text");
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  if (process.env.SHOT) { await page.getByLabel("Show passwords").uncheck(); await next.fill("seven quiet river"); await page.locator("main").screenshot({ path: process.env.SHOT }); await next.fill(OWN); }
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Password saved" })).toBeVisible();
+});

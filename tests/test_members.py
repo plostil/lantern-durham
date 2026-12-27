@@ -247,7 +247,7 @@ def test_a_temporary_password_must_be_replaced_first(app, people):
     for path in ("/api/log", "/api/admin/users", "/api/admin/changes"):
         assert new.get(path).status_code == 403
     change = lambda p: new.post("/api/password", json={"current": made["password"], "new": p})
-    for weak in ("short", "aaaaaaaaaaaaaaaaaaa", "my new-one password", made["password"]):
+    for weak in ("short", "eleven char", "aaaaaaaaaaaaaaaaaaa", "my new-one password", made["password"]):
         assert change(weak).status_code == 400
     assert change(OWN).status_code == 200 and new.get("/api/admin/users").status_code == 200
 
@@ -468,7 +468,7 @@ def test_the_host_makes_the_first_admin_once(dsn, data, monkeypatch, capsys):
         assert Person(app).sign_in("another", given).status_code == 401
     assert given not in capsys.readouterr().out
     monkeypatch.setenv("LANTERN_FIRST_ADMIN_PASSWORD", "short")
-    with pytest.raises(LoadError, match="15"):
+    with pytest.raises(LoadError, match="12 to 128"):
         database.first_admin()
 
 
@@ -513,3 +513,7 @@ def test_letting_an_admin_in_leaves_a_live_sites_tables_alone(app, dsn, monkeypa
     monkeypatch.setenv("DATABASE_URL", dsn)
     monkeypatch.setattr(database, "migrate", lambda *_: pytest.fail("it changed the tables"))
     assert database.admin("boss") == 0
+
+
+def test_twelve_characters_is_long_enough_and_eleven_is_not():
+    assert accounts.problem("eleven char", "kit") and accounts.problem("twelve chars", "kit") is None

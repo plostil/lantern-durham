@@ -10,7 +10,7 @@ import time
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
-SHORTEST, LONGEST = 15, 128
+SHORTEST, LONGEST = 12, 128
 HOURS = 12
 # OWASP's suggested Argon2id settings for a small server: 19 MiB, two passes.
 hasher = PasswordHasher(time_cost=2, memory_cost=19 * 1024, parallelism=1)

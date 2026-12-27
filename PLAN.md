@@ -67,12 +67,12 @@ Two limits to design around: the open data gives the month but not the day or ti
 
 ## Phase 3: a proper app
 
-- [ ] Server and database for incidents, forecasts and model versions
-- [ ] Street map with the forecast squares on top
-- [ ] Filters for crime type and month, plus a detail panel for each square
-- [ ] Shared incident log using invented entries only
-- [ ] Logins with separate public, officer and admin views
-- [ ] Record of who added, changed or removed each entry
+- [x] Server and database for incidents, forecasts and model versions
+- [x] Street map with the forecast squares on top
+- [x] Filters for crime type and month, plus a detail panel for each square
+- [x] Shared incident log using invented entries only
+- [x] Logins with separate public, officer and admin views
+- [x] Record of who added, changed or removed each entry
 - [ ] Works on phones, with a keyboard and with a screen reader
 
 **Done when:** two people can log in on different devices and see the same test incident.
