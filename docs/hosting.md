@@ -51,7 +51,7 @@ The first password stops working as soon as you replace it. Later starts never m
 
 The exception is `render.yaml`. Render can apply changes to that file as soon as they reach GitHub. To prevent that, turn off **Auto Sync** in the Blueprint's settings.
 
-The commands below run on your own computer. Set up Python as in the README, and start Docker for the first two. Each asks for the Neon address, which stays hidden and is forgotten when the command ends. Do not set `DATABASE_URL` to the live address yourself: the tests and `load` would then use the live database.
+The commands below run on your own computer. Set up Python as in [running.md](running.md#run-the-pipeline), and start Docker for the first two. Each asks for the Neon address, which stays hidden and is forgotten when the command ends. Do not set `DATABASE_URL` to the live address yourself: the tests and `load` would then use the live database.
 
 **Back up.** The figures can always be loaded again from this repository. Accounts, entries and the change record cannot. Neon's free plan can go back only 6 hours, so take a copy before a demonstration or an update:
 

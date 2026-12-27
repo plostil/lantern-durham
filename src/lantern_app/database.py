@@ -23,7 +23,7 @@ class LoadError(Exception):
 def url():
     value = os.environ.get("DATABASE_URL")
     if not value:
-        raise LoadError("Set DATABASE_URL to the database's address. The README shows how.")
+        raise LoadError("Set DATABASE_URL to the database's address. docs/running.md shows how.")
     try:
         host = conninfo_to_dict(value).get("host", "")
         good = "@" not in host

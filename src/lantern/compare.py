@@ -16,7 +16,7 @@ SCRIPT = ROOT / "tests" / "prototype_totals.cjs"
 def prototype_counts(files):
     node = shutil.which("node")
     if not node:
-        raise RuntimeError("Node.js is needed to run the prototype. See README.md.")
+        raise RuntimeError("Node.js is needed to run the prototype. See docs/running.md.")
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp) / "csv"
         folder.mkdir()
