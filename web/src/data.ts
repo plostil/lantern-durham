@@ -7,6 +7,8 @@ type Lead = Verdict & { result: string; mean_gap: number; average: number; model
 type Group = { group: string; method: string; flagged: number; recorded: number; per_month: number; busiest_month: number; busiest_year: number; right: number };
 
 export type Monthly = { month: string; average: number; model: number };
+/** The rule for the improved model: more than half of the months, and a margin of error above zero. Gaps are shares, not points. */
+export type Judged = Verdict & { gap: number; low: number; high: number; result: "better" | "worse" | "tie" };
 type Band = { from: number; low: number; high: number; examples: number };
 
 export type Release = {
@@ -22,14 +24,23 @@ export type Release = {
     recent: { from: string; to: string; verdict: Verdict; share: Record<string, number>; groups: Group[] | null; monthly: Monthly[]; best: number };
     older: { from: string; to: string; verdict: Verdict; share: Record<string, number>; leads: Record<string, Lead>; monthly: Monthly[]; best: number;
       ranges: { share: number; check: { from: string; to: string; held: number; forecasts: number }; types: Record<string, Band[]> } };
-    learning: { trees: number; months: number; examples: number; inputs: { name: string; drop: number }[]; growing: { steps: number[]; forecast: number[][] } };
+    learning: {
+      trees: number; months: number; examples: number; squares: number; firstMonth: string;
+      inputs: { name: string; drop: number }[]; growing: { steps: number[]; forecast: number[][] };
+      groups: Pick<Group, "group" | "per_month" | "busiest_month" | "right">[];
+      /** Forecast incidents for each one recorded, for squares whose 12-month average was at least `from` (and below the entry before). Busiest first. */
+      counts: { from: number; average: number; model: number }[];
+      final: { from: string; to: string; verdict: Judged; fading: Judged; share: Record<string, number>; best: number; monthly: Monthly[] };
+    };
   };
 };
 
 export type Method = "average" | "model";
 export const ALL = "all";
 export const AVERAGE = "12-month average";
-export const MODEL = "Gradient-boosted trees";
+/** The model on the map for all types together. Single types keep the first one, because only that was tested on them. */
+export const MODEL = "Trees trained on the whole county";
+export const FIRST = "Gradient-boosted trees";
 
 async function json<T>(name: string): Promise<T> {
   const r = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`);

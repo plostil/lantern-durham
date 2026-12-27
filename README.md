@@ -35,7 +35,7 @@ npm run dev
 
 Open the address it prints. The site shows:
 
-- the forecast on a street map, by incident type. A switch shows either the 12-month average, which is recommended, or the machine learning model
+- the forecast on a street map, by incident type. A switch shows either the 12-month average, which is recommended, or the machine learning model. For all types together that is the improved model. Single types use the first version, because the new one has only been tested on all types
 - a likely range for each busier square, checked on months that played no part in setting it
 - a search for streets, areas and squares
 - how the model learns, one square's forecast as trees are added, and which inputs it relies on
@@ -132,7 +132,7 @@ python -m lantern ranges
 
 `ranges` uses those months to work out how far real counts fall from the average. [docs/ranges.md](docs/ranges.md) has the method.
 
-`python -m lantern improve search` and `improve final` repeat the search for a better model and its final test, about five minutes each.
+`python -m lantern improve search` and `improve final` repeat the test of the improved model on the search months and the final months, about five minutes each. `improve ahead` saved its forecast for the next month, and will not overwrite it. `improve explain` works out the figures on the Machine learning page.
 
 Update the site's figures after `phase2`, `history` and `ranges`:
 
@@ -180,6 +180,7 @@ With `DATABASE_URL` set, the site tests run twice, against the saved file and ag
 | `reports/backtest.csv` | Scores for every method and test month |
 | `reports/history_results.md`, `reports/history_backtest.csv` | Retest report and scores |
 | `reports/ranges.json` | How far real months fell from the average, and the check on later months |
+| `reports/improve_results.md` | The improved model: search, final test and limits |
 | `web/public/data/release.json` | Figures the site shows: totals per square, month and type, both forecasts and the test results |
 | `web/public/data/streets.json` | Streets, paths, water and green space from OpenStreetMap |
 | `reports/raw_manifest.json` | Checksum of each raw file, with its source and download date if this project fetched it |

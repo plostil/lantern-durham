@@ -32,6 +32,19 @@ Worked out after the final test, to describe the result. It changes no decision.
 
 Most of the lead comes from the first year. The police had moved their map points in July 2022, and a possible reason is that the model adapted faster than a plain 12-month average. Since then the lead has been about 0.1 points.
 
+## Its counts run low for the busiest squares
+
+The score is about picking squares, not about how many incidents each will have. Forecast incidents for every 100 recorded, over the 48 months:
+
+| Squares, by 12-month average | Recorded | Average | Improved model |
+|---|---|---|---|
+| 20 or more a month | 6,048 | 100 | **82** |
+| 5 to 20 | 8,751 | 101 | 97 |
+| 1 to 5 | 8,574 | 105 | 103 |
+| Under 1 | 3,055 | 86 | 113 |
+
+The model learns in small steps that pull extreme squares towards the rest. This was found after the final test, so the model has not been changed. It is another reason to use the average when the number itself matters.
+
 ## Why the gap is small
 
 In the search months, even an average that looked at the 12 months after the forecast as well as the 12 before caught only 66.0%. Most of what any method misses is chance from month to month.

@@ -10,6 +10,7 @@ export function Panel({ ref, r, cell, type, forecast, modelLevel, history, onLog
   const yearTotal = year.reduce((a, b) => a + b, 0);
   const square = r.squares[cell];
   const lead = r.tests.older.leads[type];
+  const busiest = r.tests.learning.counts[0];
   const top = useMemo(() => r.types.filter((t) => !t.policeLed)
     .map((t) => [t.name, byMonth(r, t.name).slice(-12).reduce((a, m) => a + m[cell], 0)] as const)
     .filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), [r, cell]);
@@ -38,10 +39,11 @@ export function Panel({ ref, r, cell, type, forecast, modelLevel, history, onLog
             </div>
             <div className="mod">
               <b>{number(forecast.model[cell])}</b>
-              <span>Machine learning model</span>
+              <span>Machine learning model{type !== ALL && ", first version"}</span>
               <span>Count rank {forecast.modelRank[cell]} of {r.squares.length}</span>
             </div>
           </div>
+          {type === ALL && forecast.average[cell] >= busiest.from && <p className="m">The model's count is probably too low here. In tests it forecast {Math.round(busiest.model * 100)} incidents for every 100 recorded in squares this busy.</p>}
           {span ? <p className="likely"><b>Likely range: {span[0]} to {span[1]}.</b> Ranges like this are set to hold 8 months in 10.</p>
             : <p className="likely">{forecast.average[cell] < 1 ? "Too few incidents here to give a reliable range."
                 : "No range here. Too few past months had counts this high to set one."}</p>}
@@ -62,7 +64,7 @@ export function Panel({ ref, r, cell, type, forecast, modelLevel, history, onLog
           {forecast && <p>{agreement(level === 2, modelLevel[cell] === 2)}</p>}
           {lead?.result === "model" && (
             <p>
-              On {r.tests.older.verdict.months} older months the model beat the 12-month average for {lower(type)}
+              On {r.tests.older.verdict.months} older months the first version of the model beat the 12-month average for {lower(type)}
               {" "}({percent(lead.model)} of incidents caught against {percent(lead.average)}), but a plain average of all earlier months did
               as well ({percent(lead.longAverage)}).
             </p>
@@ -93,7 +95,7 @@ function Bars({ months, series }: { months: string[]; series: number[] }) {
   return (
     <>
       <p className="m chart-title">{at === null ? `Incidents each month, highest ${Math.max(...series)}` : `${month(months[at])}: ${plural(series[at], "incident")}`}</p>
-      <div className="bars" aria-hidden="true" onPointerLeave={() => setAt(null)}>
+      <div className="bars" aria-hidden="true" onPointerLeave={(e) => { if (e.pointerType === "mouse") setAt(null); }}>
         {series.map((v, i) => (
           <span key={months[i]} className={at === i ? "on" : ""} onPointerEnter={() => setAt(i)} onPointerDown={() => setAt(i)}>
             <i style={{ height: `${(v / max) * 100}%` }} />

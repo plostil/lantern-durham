@@ -8,9 +8,10 @@ import pandas as pd
 import sklearn
 
 from .config import (KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
-from .evaluate import by_type, importance, slots
+from . import improved
+from .evaluate import by_type, slots
 from .loader import cell_of, raw_files, read_raw
-from .model import BENCHMARK, LEARNERS, LOOKBACK, MAIN, boosted_trees, features, fit, forecast
+from .model import BENCHMARK, MAIN, forecast
 from .phase2 import load
 
 TOP, NEXT = slots(N_CELLS), round(N_CELLS * .15)
@@ -57,26 +58,17 @@ def sites(rows, months):
     return {int(c): [site, round(float(v), 2)] for (c, site), v in share.items() if v >= .5}
 
 
-def forecast_entry(counts, months, upcoming):
-    average, model = (forecast(m, counts, [*months, upcoming], len(months)) for m in (BENCHMARK, MAIN))
+def first_model(counts, months, upcoming):
+    return (forecast(m, counts, [*months, upcoming], len(months)) for m in (BENCHMARK, MAIN))
+
+
+def forecast_entry(average, model):
     care = shaded(average, TOP)
     return {
         "average": [round(float(v), 4) for v in average], "model": [round(float(v), 4) for v in model],
         "averageRank": ranks(average).tolist(), "modelRank": ranks(model).tolist(),
         "level": np.where(care, 2, np.where(shaded(average, NEXT), 1, 0)).tolist(),
     }
-
-
-STEPS = [1, 2, 5, 10, 20, 40, 70]
-
-
-def growing(counts, months, upcoming):
-    """The forecast for every square after the first few trees, then more, up to the finished model."""
-    model = fit(LEARNERS[MAIN], counts, [*months, upcoming], len(months))
-    after = list(model.staged_predict(features(counts, [*months, upcoming], len(months))))
-    if len(after) != STEPS[-1]:
-        raise ValueError(f"The model has {len(after)} trees, so STEPS needs changing.")
-    return {"steps": STEPS, "forecast": [[round(float(v), 2) for v in after[s - 1]] for s in STEPS]}
 
 
 def monthly(name):
@@ -88,12 +80,28 @@ def monthly(name):
             "best": round(float(best.mean()), 6)}
 
 
-def learning(counts, months, upcoming):
-    """What the model learned from, and how much its catch falls when each input is shuffled between squares."""
-    used = importance(counts, months)
-    return {"trees": boosted_trees().max_iter, "months": len(months) - LOOKBACK, "examples": (len(months) - LOOKBACK) * counts.shape[1],
-            "inputs": [{"name": name, "drop": round(float(v), 6)} for name, v in used.items()],
-            "growing": growing(counts, months, upcoming)}
+def improved_forecast(average, upcoming):
+    """The improved model's forecast, as saved and dated by git before the police published the month."""
+    saved = pd.read_csv(REPORTS / f"improve_forecast_{upcoming}.csv")
+    if not np.allclose(saved["average"], average, atol=1e-4):
+        raise RuntimeError("The saved forecast was made from other police files.")
+    return saved["model"].to_numpy()
+
+
+def final_test():
+    """The improved model's one final test, with every earlier method over the same months."""
+    r = json.loads((REPORTS / "improve_final.json").read_text())
+    s = pd.concat([pd.read_csv(REPORTS / f) for f in ("history_backtest.csv", "backtest.csv")])
+    s = s[s["month"].between(r["from"], r["to"])]
+    average, model = (r["monthly"][n] for n in (BENCHMARK, improved.NAME))
+    rows = s[s["method"].eq(BENCHMARK)].sort_values("month")
+    if len(rows) != len(average) or not np.allclose(rows["caught_share"], average, atol=1e-5):
+        raise RuntimeError("The final test and the earlier tests disagree about the 12-month average.")
+    others = {m: round(float(v), 6) for m, v in s.groupby("method")["caught_share"].mean().items()}
+    return {"from": r["from"], "to": r["to"], "verdict": r["against"][BENCHMARK], "fading": r["against"][improved.SIMPLE],
+            "share": dict(sorted({**others, **r["share"]}.items(), key=lambda v: -v[1])),
+            "best": round(float(rows["best_possible_share"].mean()), 6),
+            "monthly": [{"month": m, "average": a, "model": b} for m, a, b in zip(rows["month"], average, model)]}
 
 
 def model_commit():
@@ -102,7 +110,7 @@ def model_commit():
     try:
         if git("rev-parse", "--is-shallow-repository") == "true":
             return None  # the history is cut short, so git would name the wrong commit
-        path = "src/lantern/model.py"
+        path = "src/lantern/improved.py"
         return None if git("status", "--porcelain", "--", path) else git("log", "-1", "--format=%H", "--", path)[:12] or None
     except (OSError, subprocess.CalledProcessError):
         return None
@@ -110,7 +118,7 @@ def model_commit():
 
 def data_checksum():
     """One SHA-256 over the checksums of the police files, in month order."""
-    files = json.loads((REPORTS / "raw_manifest.json").read_text())
+    files = [f for name in ("history_manifest.json", "raw_manifest.json") for f in json.loads((REPORTS / name).read_text())]
     return hashlib.sha256("\n".join(f["sha256"] for f in files).encode()).hexdigest()
 
 
@@ -126,10 +134,10 @@ def build():
     some = full[full["incidents"] > 0]
     phase2, history, ranges = (json.loads((REPORTS / f).read_text()) for f in ("phase2_summary.json", "history_summary.json", "ranges.json"))
     saved = pd.read_parquet(PROCESSED / "forecast.parquet")
-    entry = forecast_entry(counts, months, upcoming)
-    if not np.allclose(saved["average_12_month"], entry["average"], atol=1e-4) \
-            or not np.allclose(saved["model"], entry["model"], atol=1e-4):
+    average, first = first_model(counts, months, upcoming)
+    if not np.allclose(saved["average_12_month"], average, atol=1e-4) or not np.allclose(saved["model"], first, atol=1e-4):
         raise RuntimeError("The saved forecast is out of date. Run `python -m lantern phase2` first.")
+    final = final_test()
     site = sites(read_raw(raw_files()), months)
     return {
         "source": {
@@ -138,8 +146,8 @@ def build():
             "places": "© OpenStreetMap contributors, Open Database License (ODbL) 1.0",
         },
         "version": {"forecastMonth": upcoming, "firstMonth": months[0], "lastMonth": months[-1],
-                    "recommended": "average" if phase2["verdict"]["use"] == BENCHMARK else "model",
-                    "method": f"Gradient-boosted trees with a Poisson loss, scikit-learn {sklearn.__version__}",
+                    "recommended": "model" if final["verdict"]["result"] == final["fading"]["result"] == "better" else "average",
+                    "method": f"Gradient-boosted trees with a Poisson loss, trained on the whole county, scikit-learn {sklearn.__version__}",
                     "code": model_commit(), "data": data_checksum()},
         "grid": {"columns": NX, "rows": NY, "west": LON0, "north": LAT0, "width": SIDE / KX, "height": SIDE / KY},
         "squares": [{"ref": reference(c), "near": nearest(c), **({"site": site[c]} if c in site else {})} for c in range(N_CELLS)],
@@ -149,12 +157,14 @@ def build():
         "counts": {t: [[int(c), month_index[m], int(k)] for c, m, k in
                        g.sort_values(["cell", "month"])[["cell", "month", "incidents"]].itertuples(index=False)]
                    for t, g in some.groupby("crime_type")},
-        "forecasts": {"all": entry, **{t: forecast_entry(cube[t], months, upcoming) for t in enough}},
+        # The improved model has been tested on all types together only, so single types keep the first model.
+        "forecasts": {"all": forecast_entry(average, improved_forecast(average, upcoming)),
+                      **{t: forecast_entry(*first_model(cube[t], months, upcoming)) for t in enough}},
         # A place just outside the squares can still name the nearest ones, but there is nothing to go to.
         "places": [{"name": p.removeprefix("the ")[0].upper() + p.removeprefix("the ")[1:], "at": at}
                    for p, at in PLACES.items() if cell_of(*at) >= 0],
         "tests": {"recent": {**phase2, **monthly("backtest.csv")}, "older": {**history, **monthly("history_backtest.csv"), "ranges": ranges},
-                  "learning": learning(counts, months, upcoming)},
+                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final}},
     }
 
 

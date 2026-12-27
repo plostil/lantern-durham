@@ -3,27 +3,13 @@ import { Page } from "./Page";
 import { Search } from "./Search";
 import { month, number, percent, place, plural } from "./words";
 
-// The eight inputs, named in model.py, in words a visitor can follow.
-const INPUTS: Record<string, string> = {
-  "Last month": "Incidents here last month",
-  "Last 3 months": "Incidents here in the last 3 months",
-  "Last 12 months": "Incidents here in the last 12 months",
-  "Nearby, 3 months": "Neighbouring squares, last 3 months",
-  "Nearby, 12 months": "Neighbouring squares, last 12 months",
-  "Same month last year": "Incidents here in the same month last year",
-  "Time of year": "Time of year",
-  "City-wide level": "City-wide level",
-};
-const SHARED = ["Time of year", "City-wide level"]; // the same for every square, so shuffling between squares changes nothing
-
 export function Learning({ r, cell, onPick }: { r: Release; cell: number; onPick: (cell: number) => void }) {
-  const { trees, months, examples, inputs, growing } = r.tests.learning;
-  const full = r.tests.recent.share[MODEL];
-  const own = inputs.filter((i) => !SHARED.includes(i.name));
+  const { trees, months, examples, firstMonth, inputs, growing, final } = r.tests.learning;
+  const full = final.share[MODEL];
   const path = growing.forecast.map((f) => f[cell]);
   const most = Math.max(...path, 0.01);
   const steps = [
-    ["1", "Learn", `${examples.toLocaleString("en-GB")} examples from past police counts`],
+    ["1", "Learn", `${examples.toLocaleString("en-GB")} examples from police counts across the county`],
     ["2", "Build", `${trees} small decision trees, each correcting the last`],
     ["3", "Forecast", `${r.squares.length} squares for ${month(r.version.forecastMonth)}`],
     ["4", "Test", "against a simple 12-month average"],
@@ -31,7 +17,7 @@ export function Learning({ r, cell, onPick }: { r: Release; cell: number; onPick
   return (
     <Page id="learning-title" title="How the machine learning works">
       <ol className="flow">{steps.map(([n, h, t]) => <li key={n}><b aria-hidden="true">{n}</b><h3>{h}</h3><p>{t}</p></li>)}</ol>
-      <p className="lead"><b>The verdict:</b> the model did not clearly beat the simple average, so this site recommends the average. <a href="#results">See the results</a>.</p>
+      <p className="lead"><b>The verdict:</b> the model is slightly ahead of the simple average, but the lead could be luck, so this site recommends the average. <a href="#results">See the results</a>.</p>
 
       <div className="cols">
         <section aria-labelledby="grow-title">
@@ -47,29 +33,27 @@ export function Learning({ r, cell, onPick }: { r: Release; cell: number; onPick
         </section>
         <section aria-labelledby="inputs-title">
           <h3 id="inputs-title">What the model depends on</h3>
-          <p>One input at a time was scrambled, and the model was scored again. The further the score drops, the more the model needs that input.</p>
+          <p>One group of inputs at a time was scrambled, and the model was scored again. The further the score drops, the more the model needs that group.</p>
           <div className="yard">
             <div className="bar-row mod"><span>Nothing scrambled</span><b>{percent(full)}</b><i aria-hidden="true"><u style={{ width: `${full * 100}%` }} /></i></div>
-            {own.map((i) => (
-              <div className="bar-row" key={i.name}><span>{INPUTS[i.name] ?? i.name}</span><b>{percent(full - i.drop)}</b>
+            {inputs.map((i) => (
+              <div className="bar-row" key={i.name}><span>{i.name}</span><b>{percent(full - i.drop)}</b>
                 <i aria-hidden="true"><u style={{ width: `${(full - i.drop) * 100}%` }} /></i></div>
             ))}
           </div>
-          <p className="m">Share of incidents caught in the {r.tests.recent.verdict.months} test months.</p>
-          {own[0].name === "Last 12 months" && <p>
-            The score collapses when the last 12 months are scrambled, so the model leans on them most. They are all the simple average uses, which helps explain why the two score alike.
-          </p>}
+          <p className="m">Share of incidents caught in the {final.verdict.months} test months.</p>
+          <p>What happened in the same square matters most. Nearly everything the model knows is a finer version of the 12-month average, which helps explain why the two score so alike.</p>
         </section>
       </div>
 
       <details>
         <summary>Technical detail</summary>
         <ul className="plain">
-          <li><b>Method:</b> {r.version.method}. Each tree asks up to three questions in a row.</li>
-          <li><b>Training:</b> {r.squares.length} squares in each of {plural(months, "month")} to {month(r.version.lastMonth)}. Each example pairs what was known beforehand with the number of incidents then recorded.</li>
-          <li><b>Scope:</b> these figures are for all types together, leaving out drugs and weapons. Each incident type with a forecast has its own model, trained the same way.</li>
-          <li><b>Reading the scores:</b> inputs overlap, so a small drop does not mean an input is useless, and a model trained without one could lean on the others instead. A score slightly above the full model's is chance.</li>
-          <li><b>Not measured:</b> the model also uses the time of year and the city-wide level. Those are the same for every square, so scrambling between squares can't test them.</li>
+          <li><b>Method:</b> {r.version.method}. Each tree asks up to four questions in a row.</li>
+          <li><b>Training:</b> every map square, plus others across the county with at least 12 earlier incidents, in each of {plural(months, "month")} to {month(r.version.lastMonth)}. Each example pairs what was known beforehand with the number of incidents then recorded. Police data starts in {month(firstMonth)}.</li>
+          <li><b>Inputs:</b> 27 figures for each square, all worked out from past police counts: averages that fade over 1.5 to 36 months, neighbouring squares, each incident type, the time of year, how much the count varies and how long since the last incident.</li>
+          <li><b>Scope:</b> all types together, leaving out drugs and weapons. Single incident types still use the first version of the model, because the new one has not been tested on them.</li>
+          <li><b>Reading the scores:</b> groups overlap, so a small drop does not mean a group is useless. A model trained without one could lean on the others instead.</li>
         </ul>
       </details>
     </Page>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { ALL, byMonth, live, loadRelease, rank, steps, total, type Forecast, type Method, type Release } from "./data";
+import { ALL, byMonth, live, loadRelease, rank, steps, total, type Forecast, type Method, type Release, type Verdict } from "./data";
 import { Accounts, Changes } from "./Admin";
 import { CrimeMap, type Camera } from "./CrimeMap";
 import { blank, fill, Log } from "./Log";
@@ -242,7 +242,7 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
   const notes = (
     <>
       {view === "forecast" && (byModel
-        ? <ModelNote f={forecast} level={modelLevel} lead={r.tests.older.leads[type]?.result} />
+        ? <ModelNote f={forecast} level={modelLevel} lead={r.tests.older.leads[type]?.result} final={type === ALL ? r.tests.learning.final.verdict : undefined} />
         : <ShadingNote f={forecast} month={month(lastMonth)} />)}
     </>
   );
@@ -347,14 +347,17 @@ function Key({ view, byModel, edges, max }: { view: View; byModel: boolean; edge
   return <ul className="key" aria-label="Map key">{items.map(([c, t]) => <li key={c}><i className={c} aria-hidden="true" />{t}</li>)}</ul>;
 }
 
-function ModelNote({ f, level, lead }: { f: Forecast; level: number[]; lead?: string }) {
+function ModelNote({ f, level, lead, final }: { f: Forecast; level: number[]; lead?: string; final?: Verdict }) {
   const picks = level.filter((l) => l === 2).length;
   const both = level.filter((l, c) => l === 2 && f.level[c] === 2).length;
   const target = Math.round(level.length * 0.05);
   return (
     <p className="m">
       The model picked {plural(picks, "square")} for its highest 5%{picks < target && `, fewer than the usual ${target} because it leaves out ties and forecasts under 0.1`}. The 12-month average also marks {both} of them for extra care.{" "}
-      {lead === "model"
+      {!final && "Single incident types use the first version of the model. "}
+      {final
+        ? `The model won ${final.wins} of ${final.months} test months, but its lead could be luck, so the average is recommended.`
+        : lead === "model"
         ? "On older months the model beat the 12-month average for this type, but a plain average of all earlier months did as well, so the average is still recommended."
         : lead
         ? "The model led for this type in the latest 12 test months, but older months did not confirm it, so the average is recommended."

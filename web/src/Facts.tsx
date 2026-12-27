@@ -3,14 +3,14 @@ import { month } from "./words";
 
 /** The questions a visitor should be able to answer without leaving the map. */
 export function Facts({ r }: { r: Release }) {
-  const { recent, older } = r.tests;
-  const { held, forecasts } = older.ranges.check;
+  const { older, learning: { final } } = r.tests;
+  const { held, forecasts, from, to } = older.ranges.check;
   const { lastMonth, forecastMonth } = r.version;
   const top = Math.round(r.squares.length * 0.05);
   const items = [
     ["Is this my chance of being a victim?", "No. It counts recorded incidents. Busy places record more partly because more people are there. There is no per-person rate, because nobody publishes how many people pass through each square."],
     ["What does extra care mean?", `The square is among the ${top} with the most recorded incidents. It is not a judgement on the area or the people who live there.`],
-    ["How reliable is it?", `In ${recent.verdict.months} test months, the ${top} highlighted squares held about ${Math.round(recent.share[AVERAGE] * 100)} in every 100 incidents. A likely range beside a forecast shows how far real months tend to fall from it. For all types together, the ranges held ${Math.round((held / forecasts) * 100)}% of the counts in those months.`],
+    ["How reliable is it?", `In ${final.verdict.months} test months, the ${top} highlighted squares held about ${Math.round(final.share[AVERAGE] * 100)} in every 100 incidents. A likely range beside a forecast shows how far real months tend to fall from it. For all types together, the ranges held ${Math.round((held / forecasts) * 100)}% of the counts from ${month(from)} to ${month(to)}, months that played no part in setting them.`],
     ["How recent is it?", `Police data runs to ${month(lastMonth)}, so ${month(forecastMonth)} is the first month without any. Police publish each month's data several weeks after it ends.`],
     ["What is left out?", "Incidents nobody reported. Drugs and weapons offences are left out of the forecast because they partly reflect where police search. Their recorded counts are under incident type."],
     ["Who runs this?", "It is an independent project, not a police service. It must never be used to justify stopping or searching anyone."],

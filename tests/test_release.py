@@ -8,7 +8,8 @@ import shapely
 
 from lantern import config, ranges, release, streets
 from lantern.loader import cell_of
-from lantern.model import FEATURES, LOOKBACK, boosted_trees
+from lantern.improved import NAME, SIMPLE, judge, model
+from lantern.improved_explain import SETS
 from lantern.release import NEXT, TOP, nearest, ranks, reference, shaded, sites
 
 RELEASE = config.WEB_DATA / "release.json"
@@ -91,17 +92,31 @@ def test_average_is_the_last_twelve_months_of_counts(data):
 
 def test_the_explanation_matches_the_model(data):
     learned = data["tests"]["learning"]
-    assert learned["months"] == len(data["months"]) - LOOKBACK
-    assert learned["examples"] == learned["months"] * config.N_CELLS
-    assert learned["trees"] == boosted_trees().max_iter
-    assert sorted(i["name"] for i in learned["inputs"]) == sorted(FEATURES)
-    drops = [i["drop"] for i in learned["inputs"]]
-    assert drops == sorted(drops, reverse=True) and drops[0] > 0
+    assert learned["firstMonth"] == config.HISTORY_FIRST and learned["months"] == 144 - 12
+    assert learned["examples"] > learned["months"] * config.N_CELLS  # the map's squares, and others in the county
+    assert learned["trees"] == model().max_iter
+    assert [i["name"] for i in learned["inputs"]] == list(SETS)
+    drops = {i["name"]: i["drop"] for i in learned["inputs"]}
+    assert max(drops.values()) == drops["This square: past counts, both of the above"] > 0
+
+
+def test_the_final_test_follows_from_its_months_and_is_still_a_tie(data):
+    """The site's wording describes a tie. If this fails, rewrite the results page before changing the test."""
+    f = data["tests"]["learning"]["final"]
+    average, model_ = (np.array([m[k] for m in f["monthly"]]) for k in ("average", "model"))
+    again = judge(model_, average)
+    assert {k: again[k] for k in ("wins", "ties", "losses", "months", "needed", "result")} == {
+        k: f["verdict"][k] for k in ("wins", "ties", "losses", "months", "needed", "result")}
+    assert np.allclose([again[k] for k in ("gap", "low", "high")], [f["verdict"][k] for k in ("gap", "low", "high")], atol=1e-5)
+    assert np.isclose(model_.mean(), f["share"][NAME], atol=1e-5) and np.isclose(average.mean(), f["share"]["12-month average"], atol=1e-5)
+    assert f["verdict"]["result"] == f["fading"]["result"] == "tie" and SIMPLE in f["share"]
+    assert data["version"]["recommended"] == "average"
+    assert f["best"] > max(f["share"].values())
 
 
 def test_the_growing_forecast_ends_at_the_finished_one(data):
     g = data["tests"]["learning"]["growing"]
-    assert g["steps"][-1] == boosted_trees().max_iter and len(g["forecast"]) == len(g["steps"])
+    assert g["steps"][-1] == model().max_iter and len(g["forecast"]) == len(g["steps"])
     assert np.allclose(g["forecast"][-1], data["forecasts"]["all"]["model"], atol=0.0051)
 
 
@@ -156,7 +171,12 @@ def test_release_matches_the_pipeline(data):
         sum(k for rows in data["counts"].values() for _, m, k in rows if m == i) for i in range(len(data["months"]))]
     saved = pd.read_parquet(config.PROCESSED / "forecast.parquet").sort_values("cell")
     assert np.allclose(saved["average_12_month"], data["forecasts"]["all"]["average"], atol=1e-4)
+
+
+def test_the_map_shows_the_forecast_that_was_saved_first(data):
+    saved = pd.read_csv(config.REPORTS / f"improve_forecast_{data['version']['forecastMonth']}.csv")
     assert np.allclose(saved["model"], data["forecasts"]["all"]["model"], atol=1e-4)
+    assert np.allclose(saved["average"], data["forecasts"]["all"]["average"], atol=1e-4)
 
 
 def test_street_shapes_are_cut_to_the_map():
