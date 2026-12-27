@@ -33,7 +33,8 @@ npm run dev
 
 Open the address it prints. The site shows:
 
-- the forecast on a street map, by crime type, with the 12-month average marked as recommended and the model beside it
+- the forecast on a street map, by incident type. A switch shows either the 12-month average, which is recommended, or the machine learning model
+- how the model learns and which inputs it relies on
 - recorded counts by crime type and month
 - details for each square, and a table with the same figures for keyboard and screen reader users
 - the test results, including where the forecast is less fair

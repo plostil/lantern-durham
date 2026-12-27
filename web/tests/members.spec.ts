@@ -45,7 +45,7 @@ async function officer(browser: Browser, boss: Page, options = {}) {
 }
 
 async function add(page: Page, type: string, square: string) {
-  await page.getByLabel("Crime type").selectOption(type);
+  await page.getByLabel("Incident type").selectOption(type);
   await page.getByLabel(/^Square/).fill(square);
   await page.getByRole("button", { name: "Add entry" }).click();
   await expect(page.getByText("Entry added.")).toBeVisible();
@@ -76,15 +76,15 @@ test("an entry can be changed and removed, and a clash is explained", async ({ b
   await signIn(second, username, OWN);
   await mine.getByRole("button", { name: /^Change/ }).click();
   await second.getByRole("button", { name: /^Change Robbery/ }).click();
-  await second.getByLabel("Crime type").selectOption("Shoplifting");
+  await second.getByLabel("Incident type").selectOption("Shoplifting");
   await second.getByRole("button", { name: "Save change" }).click();
   await expect(second.getByText("Entry changed.")).toBeVisible();
 
-  await page.getByLabel("Crime type").selectOption("Burglary");
+  await page.getByLabel("Incident type").selectOption("Burglary");
   await page.getByRole("button", { name: "Save change" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "was changed first" })).toContainText("was changed first. It now says: Shoplifting");
-  await expect(page.getByLabel("Crime type")).toHaveValue("Shoplifting");
-  await page.getByLabel("Crime type").selectOption("Burglary");
+  await expect(page.getByLabel("Incident type")).toHaveValue("Shoplifting");
+  await page.getByLabel("Incident type").selectOption("Burglary");
   await page.getByRole("button", { name: "Save change" }).click();
   await expect(mine).toContainText("Burglary");
 
@@ -112,11 +112,11 @@ test("an entry can start from a square on the map, and never changes the map's f
   // What was typed is still there after a look at the map, and the map fills in only the square.
   await page.getByRole("link", { name: "Shared log" }).click();
   await expect(page.getByRole("heading", { name: "Shared log" })).toBeVisible(); // the map has a crime type box too
-  await page.getByLabel("Crime type").selectOption("Robbery");
+  await page.getByLabel("Incident type").selectOption("Robbery");
   await page.getByLabel("Date").fill("2026-03-04");
   await page.getByRole("link", { name: "Map" }).click();
   await page.getByRole("button", { name: "Add a test entry here" }).click();
-  await expect(page.getByLabel("Crime type")).toHaveValue("Robbery");
+  await expect(page.getByLabel("Incident type")).toHaveValue("Robbery");
   await expect(page.getByLabel("Date")).toHaveValue("2026-03-04");
 });
 
@@ -156,20 +156,20 @@ test("removing is hard to do by accident, and never removes a version you have n
   await row.getByRole("button", { name: /^Remove/ }).click();
   await expect(row.getByRole("button", { name: /^Keep/ })).toBeFocused();
   await page.getByRole("button", { name: /^Change Robbery/ }).click();
-  await expect(page.getByLabel("Crime type")).toBeFocused();
-  await page.getByLabel("Crime type").selectOption("Shoplifting");
+  await expect(page.getByLabel("Incident type")).toBeFocused();
+  await page.getByLabel("Incident type").selectOption("Shoplifting");
   await page.getByRole("button", { name: "Save change" }).click();
   await expect(admins.getByRole("alert").filter({ hasText: "changed before you removed it. It now says: Shoplifting" })).toBeVisible({ timeout: 16_000 });
   await expect(row).toContainText("Shoplifting");
   await expect(row.getByRole("button", { name: /^Yes, remove/ })).toHaveCount(0);
 
   // A refused removal leaves alone what is being typed for another entry.
-  await admins.getByLabel("Crime type").selectOption("Drugs");
+  await admins.getByLabel("Incident type").selectOption("Drugs");
   await row.getByRole("button", { name: /^Remove/ }).click();
   await admins.route("**/api/log/*", (r) => r.fulfill({ status: 404, json: { detail: "This entry has already been removed." } }));
   await row.getByRole("button", { name: /^Yes, remove/ }).click();
   await expect(admins.getByRole("alert").filter({ hasText: "already been removed" })).toBeVisible();
-  await expect(admins.getByLabel("Crime type")).toHaveValue("Drugs");
+  await expect(admins.getByLabel("Incident type")).toHaveValue("Drugs");
 });
 
 test("a lost reply neither doubles an entry nor claims a saved change failed", async ({ browser }) => {
@@ -186,7 +186,7 @@ test("a lost reply neither doubles an entry nor claims a saved change failed", a
     });
   };
   await loseOne("POST");
-  await page.getByLabel("Crime type").selectOption("Robbery");
+  await page.getByLabel("Incident type").selectOption("Robbery");
   await page.getByLabel(/^Square/).fill("L16");
   await page.getByRole("button", { name: "Add entry" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "may or may not have been saved" })).toBeVisible();
@@ -196,7 +196,7 @@ test("a lost reply neither doubles an entry nor claims a saved change failed", a
 
   await loseOne("PUT");
   await mine.getByRole("button", { name: /^Change/ }).click();
-  await page.getByLabel("Crime type").selectOption("Burglary");
+  await page.getByLabel("Incident type").selectOption("Burglary");
   await page.getByRole("button", { name: "Save change" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "may or may not have been saved" })).toBeVisible();
   await page.getByRole("button", { name: "Save change" }).click();
@@ -209,7 +209,7 @@ test("a slow save never doubles an entry or wipes what is typed next", async ({ 
   const { page } = await officer(browser, boss.page);
   await add(page, "Robbery", "L16");
   const mine = page.getByRole("listitem").filter({ hasText: "Added by you" });
-  const kind = page.getByLabel("Crime type");
+  const kind = page.getByLabel("Incident type");
   let release = () => {};
   await page.route(/\/api\/log$/, async (r) => {
     if (r.request().method() !== "POST") return r.fallback();
@@ -302,7 +302,7 @@ test("a tab left open follows whoever is signed in, and says when it cannot tell
 test("the form keeps its place and its typing through refreshes and slow saves", async ({ browser }) => {
   const boss = await admin(browser);
   const { page } = await officer(browser, boss.page);
-  const kind = page.getByLabel("Crime type"), square = page.getByLabel(/^Square/);
+  const kind = page.getByLabel("Incident type"), square = page.getByLabel(/^Square/);
   await add(page, "Robbery", "L16");
   await expect(kind).toBeFocused();
   const refreshed = page.waitForResponse((r) => r.url().endsWith("/api/log"));

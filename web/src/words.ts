@@ -9,6 +9,7 @@ export const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} 
 export const lower = (type: string) => type.charAt(0).toLowerCase() + type.slice(1);
 export const place = (r: Release, c: number) => `Near ${r.squares[c].near}, square ${r.squares[c].ref}`;
 export const LEVELS = ["Lower count", "Be aware", "Extra care"];
+export const MODEL_LEVELS = ["Lower forecast", "Next 10%", "Highest 5%"];
 
 /** True once the forecast month has ended, by the visitor's own calendar. */
 export function ended(forecastMonth: string, now = new Date()) {

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Page } from "@playwright/test";
 import type { Release } from "../src/data";
+import { LEAST, levels } from "../src/levels";
 
 const r: Release = JSON.parse(readFileSync("public/data/release.json", "utf8"));
 const all = r.forecasts.all;
@@ -26,7 +27,7 @@ async function open(page: Page) {
   await expect(page.locator(".map")).toHaveAttribute("data-streets", "loaded");
 }
 const panel = (page: Page) => page.getByRole("complementary");
-const type = (page: Page, t: string) => page.getByLabel("Crime type").selectOption(t);
+const type = (page: Page, t: string) => page.getByLabel("Incident type").selectOption(t);
 
 test("shows the average as recommended, with the model beside it", async ({ page }) => {
   await open(page);
@@ -43,6 +44,53 @@ test("every forecast type shows both figures", async ({ page }) => {
     await expect(page.locator(".pair b")).toHaveText([one(f.average[top]), one(f.model[top])]);
     await expect(page.getByText(`${f.level.filter((l) => l === 2).length} squares marked for extra care`)).toBeVisible();
   }
+});
+
+test("the machine learning forecast can be put on the map, and the average stays recommended", async ({ page }) => {
+  await open(page);
+  expect(levels(all.averageRank, all.average)).toEqual(all.level); // the same rule as the pipeline
+  const picks = levels(all.modelRank, all.model, LEAST).map((l) => l === 2);
+  await page.getByRole("button", { name: "Machine learning" }).click();
+  await expect(page.getByRole("group", { name: "Forecast by" }).getByRole("button", { name: "12-month average (recommended)" })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByText(`The model picked ${picks.filter(Boolean).length} squares for its highest 5%. The 12-month average also marks ${picks.filter((p, c) => p && all.level[c] === 2).length} of them`)).toBeVisible();
+  await expect(page.getByText("did not win enough test months to beat the average")).toBeVisible();
+  await expect(page.locator(".key")).toContainText("Model's highest 5%");
+  await expect(page.locator(".key")).not.toContainText("Extra care");
+  await expect(page.locator(".best").first()).toContainText("Recommended");
+  await expect(page.getByRole("columnheader", { name: "Model rank" })).toHaveAttribute("aria-sort", "ascending");
+  await expect(page.locator("tbody tr").first()).toContainText(r.squares[all.modelRank.indexOf(1)].ref);
+  const only = picks.findIndex((p, c) => p && all.level[c] !== 2 && all.average[c] > 0);
+  while (!(await page.getByRole("button", { name: new RegExp(`, ${r.squares[only].ref}$`) }).count())) await page.getByRole("button", { name: "Show 50 more" }).click();
+  await page.getByRole("button", { name: new RegExp(`, ${r.squares[only].ref}$`) }).click();
+  await expect(panel(page).getByText("in its highest 5%. The average does not.")).toBeVisible();
+  const found = await new AxeBuilder({ page }).analyze();
+  expect(found.violations.map((v) => v.id)).toEqual([]);
+});
+
+test("the model's map, key, note and table agree for every type", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Machine learning" }).click();
+  for (const t of r.types.filter((x) => x.forecast)) {
+    await type(page, t.name);
+    const f = r.forecasts[t.name], level = levels(f.modelRank, f.model, LEAST);
+    expect(level.some((l, c) => l > 0 && f.model[c] < LEAST)).toBe(false);
+    await expect(page.getByText(`The model picked ${level.filter((l) => l === 2).length} squares for its highest 5%`)).toBeVisible();
+    await expect(page.getByText(`of ${f.model.filter((v) => v >= LEAST).length} squares.`)).toBeVisible();
+    // The page must not say the model never won where the results say it did.
+    const lead = r.tests.older.leads[t.name]?.result;
+    await expect(page.getByText("did not win enough test months to beat the average")).toHaveCount(lead ? 0 : 1);
+    await expect(page.getByText("On older months the model beat the 12-month average for this type")).toHaveCount(lead === "model" ? 1 : 0);
+    await expect(page.getByText("older months did not confirm it")).toHaveCount(lead && lead !== "model" ? 1 : 0);
+  }
+});
+
+test("explains what the model learned from", async ({ page }) => {
+  await open(page);
+  const part = page.getByRole("region", { name: "How the machine learning works" });
+  const { examples, trees, inputs } = r.tests.learning;
+  await expect(part).toContainText(`${examples.toLocaleString("en-GB")} examples`);
+  await expect(part).toContainText(`builds ${trees} small decision trees`);
+  await expect(part.locator(".bar-row").first()).toHaveText(`Incidents here in the last 12 months${(inputs[0].drop * 100).toFixed(1)}`);
 });
 
 test("no forecast is shown for drugs, weapons or sparse types", async ({ page }) => {

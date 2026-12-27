@@ -8,9 +8,9 @@ import pandas as pd
 import sklearn
 
 from .config import (KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
-from .evaluate import by_type, slots
+from .evaluate import by_type, importance, slots
 from .loader import cell_of, raw_files, read_raw
-from .model import BENCHMARK, MAIN, forecast
+from .model import BENCHMARK, LOOKBACK, MAIN, boosted_trees, forecast
 from .phase2 import load
 
 TOP, NEXT = slots(N_CELLS), round(N_CELLS * .15)
@@ -65,6 +65,13 @@ def forecast_entry(counts, months, upcoming):
         "averageRank": ranks(average).tolist(), "modelRank": ranks(model).tolist(),
         "level": np.where(care, 2, np.where(shaded(average, NEXT), 1, 0)).tolist(),
     }
+
+
+def learning(counts, months):
+    """What the model learned from, and how much its catch falls when each input is shuffled between squares."""
+    used = importance(counts, months)
+    return {"trees": boosted_trees().max_iter, "months": len(months) - LOOKBACK, "examples": (len(months) - LOOKBACK) * counts.shape[1],
+            "inputs": [{"name": name, "drop": round(float(v), 6)} for name, v in used.items()]}
 
 
 def model_commit():
@@ -124,7 +131,7 @@ def build():
         # A place just outside the squares can still name the nearest ones, but there is nothing to go to.
         "places": [{"name": p.removeprefix("the ")[0].upper() + p.removeprefix("the ")[1:], "at": at}
                    for p, at in PLACES.items() if cell_of(*at) >= 0],
-        "tests": {"recent": phase2, "older": history},
+        "tests": {"recent": phase2, "older": history, "learning": learning(counts, months)},
     }
 
 

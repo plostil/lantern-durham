@@ -8,6 +8,7 @@ import shapely
 
 from lantern import config, release, streets
 from lantern.loader import cell_of
+from lantern.model import FEATURES, LOOKBACK, boosted_trees
 from lantern.release import NEXT, TOP, nearest, ranks, reference, shaded, sites
 
 RELEASE = config.WEB_DATA / "release.json"
@@ -86,6 +87,16 @@ def test_average_is_the_last_twelve_months_of_counts(data):
                 for cell, month, k in rows:
                     total[cell] += k * (month >= len(data["months"]) - 12)
         assert np.allclose(total / 12, f["average"], atol=1e-4)
+
+
+def test_the_explanation_matches_the_model(data):
+    learned = data["tests"]["learning"]
+    assert learned["months"] == len(data["months"]) - LOOKBACK
+    assert learned["examples"] == learned["months"] * config.N_CELLS
+    assert learned["trees"] == boosted_trees().max_iter
+    assert sorted(i["name"] for i in learned["inputs"]) == sorted(FEATURES)
+    drops = [i["drop"] for i in learned["inputs"]]
+    assert drops == sorted(drops, reverse=True) and drops[0] > 0
 
 
 def test_release_matches_the_pipeline(data):

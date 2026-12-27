@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { View } from "./App";
 import type { Forecast, Release } from "./data";
-import { LEVELS, number } from "./words";
+import { LEAST } from "./levels";
+import { LEVELS, MODEL_LEVELS, number } from "./words";
 
 const PAGE = 20;
 type Column = { id: string; name: string; value: (c: number) => number | string; show?: (c: number) => string; low?: boolean };
 type Props = {
-  r: Release; view: View; forecast?: Forecast; recorded: number[]; recordedRank: number[]; history: Uint16Array[];
+  r: Release; view: View; forecast?: Forecast; modelLevel?: number[]; recorded: number[]; recordedRank: number[]; history: Uint16Array[];
   cell: number; onPick: (cell: number) => void; caption: string;
 };
 
-export function SquareTable({ r, view, forecast: f, recorded, recordedRank, history, cell, onPick, caption }: Props) {
-  const [sort, setSort] = useState({ id: "rank", down: false });
+export function SquareTable({ r, view, forecast: f, modelLevel, recorded, recordedRank, history, cell, onPick, caption }: Props) {
+  const [sort, setSort] = useState({ id: modelLevel ? "modelRank" : "rank", down: false });
   const [size, setSize] = useState(PAGE);
   const [all, setAll] = useState(false);
   const body = useRef<HTMLTableSectionElement>(null);
@@ -22,7 +23,9 @@ export function SquareTable({ r, view, forecast: f, recorded, recordedRank, hist
   const columns: Column[] = [
     { id: "near", name: "Square", value: (c) => `${r.squares[c].near} ${r.squares[c].ref}`, low: true },
     ...(view === "forecast" && f ? [
-      { id: "level", name: "Shading", value: (c) => f.level[c], show: (c) => (f.average[c] ? LEVELS[f.level[c]] : "None") },
+      modelLevel
+        ? { id: "level", name: "Model shading", value: (c) => modelLevel[c], show: (c) => (f.model[c] < LEAST ? "Under 0.1" : MODEL_LEVELS[modelLevel[c]]) }
+        : { id: "level", name: "Shading", value: (c) => f.level[c], show: (c) => (f.average[c] ? LEVELS[f.level[c]] : "None") },
       { id: "average", name: "12-month average (recommended)", value: (c) => f.average[c], show: (c) => number(f.average[c]) },
       { id: "rank", name: "Average rank", value: (c) => f.averageRank[c], low: true },
       { id: "model", name: "Model", value: (c) => f.model[c], show: (c) => number(f.model[c]) },
@@ -34,8 +37,8 @@ export function SquareTable({ r, view, forecast: f, recorded, recordedRank, hist
     ] satisfies Column[]),
   ];
   const by = columns.find((c) => c.id === sort.id)!;
-  const some = view === "forecast" && f ? f.average : recorded;
-  const rows = r.squares.map((_, c) => c).filter((c) => all || some[c] > 0).sort((a, b) => {
+  const listed = (c: number) => (modelLevel && f ? f.model[c] >= LEAST : (view === "forecast" && f ? f.average : recorded)[c] > 0);
+  const rows = r.squares.map((_, c) => c).filter((c) => all || listed(c)).sort((a, b) => {
     const x = by.value(a), y = by.value(b);
     const d = typeof x === "string" ? x.localeCompare(y as string, "en", { numeric: true }) : x - (y as number);
     return (sort.down ? -d : d) || a - b;
@@ -45,7 +48,7 @@ export function SquareTable({ r, view, forecast: f, recorded, recordedRank, hist
   return (
     <>
       <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
-        Include squares with no recorded incidents</label>
+        {modelLevel ? "Include squares the model puts under 0.1" : "Include squares with no recorded incidents"}</label>
       <div className="wrap" role="region" aria-label="Table of squares" tabIndex={0}>
         <table>
           <caption>{caption}</caption>

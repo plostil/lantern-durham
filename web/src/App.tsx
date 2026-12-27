@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ALL, byMonth, cellAt, live, loadRelease, rank, steps, total, type Release } from "./data";
+import { ALL, byMonth, cellAt, live, loadRelease, rank, steps, total, type Forecast, type Method, type Release } from "./data";
 import { Accounts, Changes } from "./Admin";
 import { CrimeMap } from "./CrimeMap";
 import { blank, fill, Log } from "./Log";
 import { MapGuard } from "./MapGuard";
 import { Panel } from "./Panel";
+import { LEAST, levels } from "./levels";
+import { Learning } from "./Learning";
 import { Results } from "./Results";
 import { ask, roleName, showing, type User } from "./session";
 import { Password, SignIn } from "./SignIn";
@@ -117,7 +119,7 @@ export function App() {
         <div className="in">
           <div>
             <h1>Lantern Durham</h1>
-            <p>Where recorded crime clusters in Durham City, and where to take extra care.</p>
+            <p>Where police-recorded incidents cluster in Durham City, and where to take extra care.</p>
           </div>
           <p>Independent project. Not a Durham Constabulary service. Emergency 999, non-emergency 101.</p>
         </div>
@@ -155,6 +157,7 @@ export function App() {
 
 function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) {
   const [wanted, setWanted] = useState<View>("forecast");
+  const [method, setMethod] = useState<Method>("average");
   const [type, setType] = useState(ALL);
   const [period, setPeriod] = useState("year");
   const [cell, setCell] = useState(() => r.forecasts[ALL].averageRank.indexOf(1));
@@ -170,10 +173,12 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
     () => (period === "year" ? total(history.slice(-12)) : Array.from(history[r.months.indexOf(period)])), [r, history, period]);
   const edges = useMemo(() => steps(recorded), [recorded]);
   const recordedRank = useMemo(() => rank(recorded), [recorded]);
+  const modelLevel = useMemo(() => (forecast ? levels(forecast.modelRank, forecast.model, LEAST) : []), [forecast]);
+  const byModel = view === "forecast" && method === "model";
   const shade = useMemo(
     () => (view === "forecast"
-      ? forecast.level.map((l, c) => (l ? l + 1 : forecast.average[c] > 0 ? 1 : 0))
-      : recorded.map((v) => edges.filter((e) => v >= e).length)), [view, forecast, recorded, edges]);
+      ? (byModel ? modelLevel : forecast.level).map((l, c) => (l ? l + 1 : forecast[method][c] >= (byModel ? LEAST : Number.MIN_VALUE) ? 1 : 0))
+      : recorded.map((v) => edges.filter((e) => v >= e).length)), [view, forecast, recorded, edges, method, byModel, modelLevel]);
 
   const { forecastMonth, lastMonth } = r.version;
   const typeName = type === ALL ? "all types except drugs and weapons" : lower(type);
@@ -203,7 +208,7 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
               <button aria-pressed={view === "forecast"} disabled={!forecast} onClick={() => setWanted("forecast")}>Forecast</button>
               <button aria-pressed={view === "recorded"} onClick={() => setWanted("recorded")}>Recorded</button>
             </div>
-            <label>Crime type
+            <label>Incident type
               <select value={type} onChange={(e) => setType(e.target.value)}>
                 <option value={ALL}>All types except drugs and weapons</option>
                 {r.types.map((t) => <option key={t.name}>{t.name}</option>)}
@@ -232,6 +237,15 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
             <button>Go</button>
             </form>
           </div>
+          {forecast && view === "forecast" && (
+            <div className="method">
+              <span id="method-title">Forecast by</span>
+              <div role="group" aria-labelledby="method-title" className="seg">
+                <button aria-pressed={!byModel} onClick={() => setMethod("average")}>12-month average (recommended)</button>
+                <button aria-pressed={byModel} onClick={() => setMethod("model")}>Machine learning</button>
+              </div>
+            </div>
+          )}
           {info && !info.forecast && (
             <p className="note" role="status">
               {info.policeLed
@@ -242,11 +256,13 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
           <div className="tool">
             <div>
               <MapGuard><CrimeMap r={r} shade={shade} view={view} cell={cell} move={move} onPick={setCell} /></MapGuard>
-              <Key view={view} edges={edges} max={Math.max(...recorded)} />
-              {view === "forecast" && <ShadingNote f={forecast} month={month(lastMonth)} />}
+              <Key view={view} byModel={byModel} edges={edges} max={Math.max(...recorded)} />
+              {view === "forecast" && (byModel
+                ? <ModelNote f={forecast} level={modelLevel} lead={r.tests.older.leads[type]?.result} />
+                : <ShadingNote f={forecast} month={month(lastMonth)} />)}
               <p className="m">Shading counts incidents, not risk per person. Busy places record more partly because more people are there.</p>
             </div>
-            <Panel ref={heading} r={r} cell={cell} type={type} forecast={forecast} history={history} onLog={onLog} />
+            <Panel ref={heading} r={r} cell={cell} type={type} forecast={forecast} modelLevel={modelLevel} history={history} onLog={onLog} />
           </div>
           <p className="sr" role="status">{`Selected: ${place(r, cell)}`}</p>
         </div>
@@ -255,25 +271,44 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
         <div className="in">
           <h2 id="table-title">Every square in a table</h2>
           <p>The same figures as the map. Choose a square to open its details.</p>
-          <SquareTable key={view} r={r} view={view} forecast={forecast} recorded={recorded} recordedRank={recordedRank} history={history}
+          <SquareTable key={view + method} r={r} view={view} forecast={forecast} modelLevel={byModel ? modelLevel : undefined} recorded={recorded} recordedRank={recordedRank} history={history}
             cell={cell} onPick={open} caption={view === "forecast"
-              ? `Forecast incidents in ${month(forecastMonth)}, ${typeName}` : `Recorded incidents in ${when}, ${typeName}`} />
+              ? `Forecast incidents in ${month(forecastMonth)}, ${typeName}${byModel ? ", ordered by the machine learning model" : ""}` : `Recorded incidents in ${when}, ${typeName}`} />
         </div>
       </section>
+      <Learning r={r} />
       <Results r={r} />
       <Safeguards />
     </>
   );
 }
 
-function Key({ view, edges, max }: { view: View; edges: number[]; max: number }) {
-  const items = view === "forecast"
+function Key({ view, byModel, edges, max }: { view: View; byModel: boolean; edges: number[]; max: number }) {
+  const items = byModel
+    ? [["f3", "Model's highest 5% of squares"], ["f2", "Next 10%"], ["f1", "Lower forecast"], ["f0", "Under 0.1 incidents"]]
+    : view === "forecast"
     ? [["f3", "Extra care: highest 5% of squares"], ["f2", "Be aware: next 10%"], ["f1", "Lower count"], ["f0", "None in 12 months"]]
     : [...edges.map((e, i) => {
         const top = i + 1 < edges.length ? edges[i + 1] - 1 : max;
         return [`r${i + 1}`, top > e ? `${e} to ${top}` : `${e}`];
       }).reverse(), ["f0", "None"]];
   return <ul className="key" aria-label="Map key">{items.map(([c, t]) => <li key={c}><i className={c} aria-hidden="true" />{t}</li>)}</ul>;
+}
+
+function ModelNote({ f, level, lead }: { f: Forecast; level: number[]; lead?: string }) {
+  const picks = level.filter((l) => l === 2).length;
+  const both = level.filter((l, c) => l === 2 && f.level[c] === 2).length;
+  const target = Math.round(level.length * 0.05);
+  return (
+    <p className="m">
+      The model picked {plural(picks, "square")} for its highest 5%{picks < target && `, fewer than the usual ${target} because it leaves out ties and forecasts under 0.1`}. The 12-month average also marks {both} of them for extra care.
+      {lead === "model"
+        ? "On older months the model beat the 12-month average for this type, but a plain average of all earlier months did as well, so the average is still recommended."
+        : lead
+        ? "The model led for this type in the latest 12 test months, but older months did not confirm it, so the average is recommended."
+        : "The model did not win enough test months to beat the average, so the average is recommended."}
+    </p>
+  );
 }
 
 function ShadingNote({ f, month }: { f: NonNullable<Release["forecasts"][string]>; month: string }) {
@@ -294,11 +329,11 @@ function ShadingNote({ f, month }: { f: NonNullable<Release["forecasts"][string]
 
 function Safeguards() {
   const items = [
-    ["No personal data", "The forecast sees only a square, a month and a crime type. No names, ethnicity, age, income or home addresses."],
+    ["No personal data", "The forecast sees only a square, a month and an incident type. No names, ethnicity, age, income or home addresses."],
     ["Drugs and weapons left out", "Those records partly reflect where police search. Forecasting from them could send officers back to the same streets."],
     ["Prevention first", "A shaded square is a prompt to check lighting, design and support. It is not grounds to stop or search anyone."],
     ["Locations are approximate", "Police move published locations to nearby map points to protect victims, so an incident can fall in a neighbouring square."],
-    ["Only recorded crime", "Many incidents are never reported. A low count is not proof that nothing happened."],
+    ["Only recorded incidents", "Many incidents are never reported. A low count is not proof that nothing happened."],
     ["Needed before live use", "A data protection impact assessment, an equality impact assessment, independent testing and local consultation."],
   ];
   return (

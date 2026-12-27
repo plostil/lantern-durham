@@ -18,9 +18,11 @@ export type Release = {
   tests: {
     recent: { from: string; to: string; verdict: Verdict; share: Record<string, number>; groups: Group[] | null };
     older: { from: string; to: string; verdict: Verdict; share: Record<string, number>; leads: Record<string, Lead> };
+    learning: { trees: number; months: number; examples: number; inputs: { name: string; drop: number }[] };
   };
 };
 
+export type Method = "average" | "model";
 export const ALL = "all";
 export const AVERAGE = "12-month average";
 export const MODEL = "Gradient-boosted trees";

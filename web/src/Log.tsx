@@ -182,7 +182,7 @@ export function Log({ r, user, form, setForm, onSignedOut }: Props) {
       <div className="split">
         <form className="stack" onSubmit={save} aria-labelledby="form-title">
           <h3 id="form-title">{editing ? "Change your entry" : "Add an invented entry"}</h3>
-          <label>Crime type
+          <label>Incident type
             <select id="type-box" value={draft.crimeType} required onChange={(e) => type({ crimeType: e.target.value })}>
               <option value="" disabled>Choose a type</option>
               {r.types.map((t) => t.name).sort().map((t) => <option key={t}>{t}</option>)}

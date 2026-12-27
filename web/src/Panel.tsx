@@ -2,9 +2,9 @@ import { useMemo, useState, type Ref } from "react";
 import { ALL, byMonth, type Forecast, type Release } from "./data";
 import { LEVELS, lower, month, number, percent, plural, shortMonth, TIPS } from "./words";
 
-type Props = { ref: Ref<HTMLHeadingElement>; r: Release; cell: number; type: string; forecast?: Forecast; history: Uint16Array[]; onLog?: (cell: number) => void };
+type Props = { ref: Ref<HTMLHeadingElement>; r: Release; cell: number; type: string; forecast?: Forecast; modelLevel: number[]; history: Uint16Array[]; onLog?: (cell: number) => void };
 
-export function Panel({ ref, r, cell, type, forecast, history, onLog }: Props) {
+export function Panel({ ref, r, cell, type, forecast, modelLevel, history, onLog }: Props) {
   const series = history.map((m) => m[cell]);
   const year = series.slice(-12);
   const yearTotal = year.reduce((a, b) => a + b, 0);
@@ -34,6 +34,7 @@ export function Panel({ ref, r, cell, type, forecast, history, onLog }: Props) {
               <span>Ranked {forecast.modelRank[cell]} of {r.squares.length}</span>
             </div>
           </div>
+          <p className="m">{agreement(forecast.level[cell] === 2, modelLevel[cell] === 2)}</p>
           {lead?.result === "model" && (
             <p className="m">
               On {r.tests.older.verdict.months} older months the model beat the 12-month average for {lower(type)}
@@ -62,6 +63,12 @@ export function Panel({ ref, r, cell, type, forecast, history, onLog }: Props) {
     </aside>
   );
 }
+
+const agreement = (average: boolean, model: boolean) =>
+  average && model ? "Both methods put this square in their highest 5%."
+    : average ? "The machine learning model does not pick this square for its highest 5%."
+    : model ? "The machine learning model puts this square in its highest 5%. The average does not."
+    : "Neither method puts this square in its highest 5%.";
 
 function Bars({ months, series }: { months: string[]; series: number[] }) {
   const [at, setAt] = useState<number | null>(null);
