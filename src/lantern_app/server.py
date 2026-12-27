@@ -31,6 +31,8 @@ HEADERS = {
     "Content-Security-Policy": "frame-ancestors 'none'",
     "Strict-Transport-Security": "max-age=31536000",  # browsers ignore this on http://localhost
     "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
 }
 
 
@@ -40,6 +42,12 @@ def as_reader(conn):
     conn.execute("set default_transaction_read_only = on")
     conn.execute("set statement_timeout = '5s'")
     conn.commit()
+
+
+SQUARES = """
+    select json_build_object('type', 'FeatureCollection', 'features', coalesce(json_agg(json_build_object(
+             'type', 'Feature', 'id', id, 'properties', json_build_object('ref', ref, 'near', near),
+             'geometry', st_asgeojson(outline, 7)::json) order by id), '[]'))::text from squares"""
 
 
 class Store:
@@ -59,7 +67,9 @@ class Store:
                     if self.held is None or self.held["checksum"] != now[1]:
                         data = figures.read(conn, now[0])
                         body = json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode()
-                        self.held = {"checksum": now[1], "data": data, "body": body}
+                        # Kept too, so that asking for the outlines over and over cannot tie up the database.
+                        squares = conn.execute(SQUARES).fetchone()[0]
+                        self.held = {"checksum": now[1], "data": data, "body": body, "squares": squares}
                     return self.held
             finally:
                 conn.rollback()
@@ -172,12 +182,7 @@ def create_app(dsn, site=SITE, ip_header=None):
     @app.api_route("/api/squares", methods=READ)
     def squares():
         """Square outlines as GeoJSON, for use in mapping software."""
-        with pool.connection() as conn:
-            text = conn.execute("""
-                select json_build_object('type', 'FeatureCollection', 'features', coalesce(json_agg(json_build_object(
-                         'type', 'Feature', 'id', id, 'properties', json_build_object('ref', ref, 'near', near),
-                         'geometry', st_asgeojson(outline, 7)::json) order by id), '[]'))::text from squares""").fetchone()[0]
-        return Response(text, media_type="application/geo+json")
+        return Response(store.get()["squares"], media_type="application/geo+json")
 
     @app.exception_handler(RequestValidationError)
     async def not_understood(_, error):

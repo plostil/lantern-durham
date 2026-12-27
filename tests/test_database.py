@@ -291,6 +291,15 @@ def test_pages_carry_safety_headers(dsn):
     with TestClient(create_app(dsn)) as client:
         h = client.get("/api/health").headers
     assert h["x-content-type-options"] == "nosniff" and "frame-ancestors 'none'" in h["content-security-policy"]
+    assert h["cross-origin-opener-policy"] == h["cross-origin-resource-policy"] == "same-origin"
+
+
+def test_the_outlines_are_read_from_the_database_once(dsn, monkeypatch):
+    load(DATA, dsn)
+    with TestClient(create_app(dsn)) as client:
+        first = client.get("/api/squares")
+        monkeypatch.setattr("lantern_app.server.SQUARES", "select 1 / 0")  # reading them again would fail
+        assert first.status_code == 200 and client.get("/api/squares").content == first.content
 
 
 def test_a_database_file_must_not_change_after_it_has_run(dsn, tmp_path):
