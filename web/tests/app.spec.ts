@@ -28,7 +28,11 @@ async function open(page: Page) {
 }
 const go = (page: Page, tab: string) => page.getByRole("navigation").getByRole("link", { name: tab, exact: true }).click();
 const panel = (page: Page) => page.getByRole("complementary");
-const type = (page: Page, t: string) => page.getByLabel("Incident type").selectOption(t);
+const type = async (page: Page, t: string) => {
+  const folded = page.getByRole("button", { name: "Filters", exact: true }); // only on a phone
+  if (await folded.isVisible()) await folded.click();
+  await page.getByLabel("Incident type").selectOption(t);
+};
 
 test("shows the average as recommended, with the model beside it", async ({ page }) => {
   await open(page);
@@ -357,9 +361,70 @@ test("the map keeps its place, and an abandoned move is forgotten", async ({ pag
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(title).toHaveText(chosen!);
   await go(page, "Table");
+  await expect(page.locator("tbody tr")).toHaveCount(20);
   await page.evaluate(() => { document.querySelectorAll<HTMLElement>("tbody th button")[5].click(); location.hash = "results"; }); // before the map is ready
   await expect(page.getByRole("heading", { level: 2, name: /simple average/ })).toBeFocused();
   await go(page, "Map");
   await expect(page.locator(".map")).toHaveAttribute("data-state", "ready");
   await expect(title).not.toBeFocused();
+});
+
+for (const [width, height] of [[320, 568], [320, 640], [390, 664], [412, 915]]) {
+  test(`a ${width} by ${height} phone: nothing covers the map credit, the card or the tabs`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const box = async (s: string) => (await page.locator(s).first().boundingBox())!;
+    const credit = page.locator(".map > small a");
+    await credit.focus();
+    // The topmost thing at the middle of the credit is the credit.
+    expect(await credit.evaluate((a) => { const b = a.getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === a; })).toBe(true);
+    await page.locator(".peek button").scrollIntoViewIfNeeded();
+    const card = await box(".peek"), bar = await box(".tabs");
+    expect(card.y + card.height).toBeLessThanOrEqual(bar.y);
+    expect(await page.locator(".tabs a").evaluateAll((all) => all.every((a) => a.scrollWidth <= a.clientWidth))).toBe(true);
+  });
+}
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("the pages, filters and chosen square are within reach", async ({ page }) => {
+    await open(page);
+    const tabs = page.getByRole("navigation").getByRole("link");
+    for (const name of ["Map", "Table", "Machine learning", "Results", "About"]) {
+      const box = (await tabs.filter({ hasText: name }).first().boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(844);
+      expect(box.y).toBeGreaterThan(760); // the bar at the foot of the screen
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    // The card shows the average beside the model without scrolling.
+    const card = page.locator(".peek");
+    await expect(card).toBeInViewport({ ratio: 1 });
+    await expect(card).toContainText("12-month average");
+    await expect(card).toContainText("Machine learning model");
+    await card.getByRole("button", { name: "Details" }).click();
+    await expect(panel(page).getByRole("heading", { level: 3 })).toBeFocused();
+
+    const filters = page.getByRole("button", { name: "Filters" });
+    await expect(page.getByLabel("Incident type")).toBeHidden();
+    await filters.click();
+    await type(page, "Burglary");
+    await page.getByRole("button", { name: "Hide filters" }).click();
+    await expect(page.getByLabel("Incident type")).toBeHidden();
+    await expect(page.locator(".chosen")).toContainText("burglary"); // still said when folded away
+    await page.getByRole("button", { name: "Recorded" }).click();
+    await expect(card).toContainText(/incidents?, /);
+
+    // The end of every page clears the bar.
+    for (const name of ["Table", "Results", "About", "Map"]) {
+      await go(page, name);
+      await expect(page.getByRole("navigation").locator("[aria-current]")).toHaveText(name);
+      await expect(async () => {
+        await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+        const end = (await page.locator("footer").boundingBox())!, bar = (await page.locator(".tabs").boundingBox())!;
+        expect(end.y + end.height).toBeLessThanOrEqual(bar.y + 1);
+      }).toPass({ timeout: 5000 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  });
 });

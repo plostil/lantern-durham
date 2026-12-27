@@ -11,11 +11,6 @@ export const place = (r: Release, c: number) => `Near ${r.squares[c].near}, squa
 export const LEVELS = ["Lower count", "Be aware", "Extra care"];
 export const MODEL_LEVELS = ["Lower forecast", "Next 10%", "Highest 5%"];
 
-/** True once the forecast month has ended, by the visitor's own calendar. */
-export function ended(forecastMonth: string, now = new Date()) {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}` > forecastMonth;
-}
-
 export const TIPS: Record<string, string> = {
   "Violence and sexual offences": "Go with other people late at night and keep to busy, lit streets.",
   "Anti-social behaviour": "Choose a busier route in the evening and report repeat problems on 101.",

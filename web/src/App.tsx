@@ -13,13 +13,20 @@ import { Page } from "./Page";
 import { Password, SignIn } from "./SignIn";
 import { Privacy } from "./Privacy";
 import { SquareTable, type TableState } from "./SquareTable";
-import { ended, lower, month, place, plural } from "./words";
+import { lower, month, number, place, plural } from "./words";
 
 export type View = "forecast" | "recorded";
 
 /** Open to everyone, with or without the server. */
 type Tab = "map" | "table" | "learning" | "results" | "about";
 const TABS: [Tab, string][] = [["map", "Map"], ["table", "Table"], ["learning", "Machine learning"], ["results", "Results"], ["about", "About"]];
+const ICONS: Record<Tab, string> = {
+  map: "M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4Zm0 0v13m6-10v13",
+  table: "M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9",
+  learning: "M12 5v4m0 0L6 15m6-6 6 6M12 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M18 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+  results: "M4 20h16M7 20v-6m5 6V5m5 15v-9",
+  about: "M12 11v6m0-9.5v.01M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0",
+};
 const isTab = (p: string): p is Tab => TABS.some(([t]) => t === p);
 const PAGES = ["sign-in", "log", "password", "accounts", "changes", "privacy"] as const;
 type PageName = (typeof PAGES)[number] | Tab;
@@ -129,7 +136,7 @@ export function App() {
   const members: [PageName, string][] = !live || user === undefined ? []
     : !user ? [["sign-in", "Sign in"]]
     : [["log", "Shared log"], ...(user.role === "admin" ? [["accounts", "Accounts"], ["changes", "Change record"]] as [PageName, string][] : []), ["password", "Password"]];
-  const links: [PageName, string][] = [...TABS, ...members, ...(live ? [["privacy", "Privacy"]] as [PageName, string][] : [])];
+  const links: [PageName, string][] = [...members, ...(live ? [["privacy", "Privacy"]] as [PageName, string][] : [])];
 
   return (
     <>
@@ -138,15 +145,22 @@ export function App() {
         <div className="in">
           <div>
             <h1>Lantern Durham</h1>
-            <p>Where police-recorded incidents cluster in Durham City, and where to take extra care.</p>
+            <p className="wide">Where police-recorded incidents cluster in Durham City, and where to take extra care.</p>
           </div>
           <p>Independent project. Not a Durham Constabulary service. Emergency 999, non-emergency 101.</p>
         </div>
       </header>
       <nav className="band" aria-label="Pages">
         <div className="in">
-          {links.map(([p, name]) => <a key={p} href={p === "map" ? "#" : `#${p}`} aria-current={open === p ? "page" : undefined}>{name}</a>)}
-          {user && <span className="who">{user.username}, {roleName(user.role)} <button onClick={signOut}>Sign out</button></span>}
+          <div className="tabs">{TABS.map(([p, name]) => (
+            <a key={p} href={p === "map" ? "#" : `#${p}`} aria-current={open === p ? "page" : undefined}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[p]} /></svg>{name}
+            </a>
+          ))}</div>
+          <div className="account">
+            {links.map(([p, name]) => <a key={p} href={`#${p}`} aria-current={open === p ? "page" : undefined}>{name}</a>)}
+            {user && <span className="who">{user.username}, {roleName(user.role)} <button onClick={signOut}>Sign out</button></span>}
+          </div>
         </div>
       </nav>
       <main id="main" tabIndex={-1}>
@@ -184,6 +198,7 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
   const cell = look.cell ?? r.forecasts[ALL].averageRank.indexOf(1);
   const change = (part: Partial<Look>) => setLook((l) => ({ ...l, ...part }));
   const [goal, setGoal] = useState("");
+  const [filters, setFilters] = useState(false); // on a phone the filters fold away so that the map comes first
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     document.title = tab === "table" ? "Table - Lantern Durham" : "Lantern Durham";
@@ -239,7 +254,7 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
           </h2>
           <p>
             {view === "forecast"
-              ? <>Uses police data to {month(lastMonth)}.{ended(forecastMonth) && " That month has now passed, and later police data has not been loaded here."}</>
+              ? <>The month after the newest police data loaded here, {month(lastMonth)}. Police publish each month's data several weeks after it ends.</>
               : <>{plural(recorded.reduce((a, b) => a + b, 0), "incident")} in the squares, for {typeName}.</>}
           </p>
           <div className="bar">
@@ -247,6 +262,9 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
               <button aria-pressed={view === "forecast"} disabled={!forecast} onClick={() => change({ wanted: "forecast" })}>Forecast</button>
               <button aria-pressed={view === "recorded"} onClick={() => change({ wanted: "recorded" })}>Recorded</button>
             </div>
+            <button className="filters" aria-expanded={filters} aria-controls="filters" onClick={() => setFilters(!filters)}>{filters ? "Hide filters" : "Filters"}</button>
+            <p className="chosen m">{view === "forecast" ? (byModel ? "Machine learning model" : "12-month average (recommended)") : period === "year" ? "Last 12 months" : month(period)}, {typeName}</p>
+            <div id="filters" className={filters ? "open" : ""}>
             {view === "forecast" && (
               <label>Forecast by
                 <select value={method} onChange={(e) => change({ method: e.target.value as Method })}>
@@ -283,6 +301,7 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
             </label>
             <button>Go</button>
             </form>}
+            </div>
           </div>
           {info && !info.forecast && (
             <p className="note" role="status">
@@ -294,6 +313,15 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
           {tab === "map" && <div className="tool">
             <div>
               <MapGuard><CrimeMap r={r} camera={camera} shade={shade} view={view} cell={cell} move={move} onMoved={() => change({ move: false })} onPick={(c) => change({ cell: c })} /></MapGuard>
+              <div className="peek">
+                <div>
+                  <b>{place(r, cell)}</b>
+                  {view === "forecast"
+                    ? <><span>12-month average <b>{number(forecast.average[cell])}</b> (recommended)</span><span>Machine learning model <b>{number(forecast.model[cell])}</b></span></>
+                    : <span>{plural(recorded[cell], "incident")}, {when}</span>}
+                </div>
+                <button onClick={() => heading.current?.focus()}>Details</button>
+              </div>
               <Key view={view} byModel={byModel} edges={edges} max={Math.max(...recorded)} />
               {notes}
             </div>

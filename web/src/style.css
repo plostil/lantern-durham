@@ -65,3 +65,14 @@ input:not([type=checkbox]){font:inherit;font-size:16px;min-height:44px;width:100
 .learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px 56px;margin-top:18px}.learn>div{display:grid;gap:10px;align-content:start}
 .learn ol{margin:0;padding-left:22px;display:grid;gap:16px;align-content:start}.learn li::marker{font-weight:700;font-size:18px}.learn .bar-row u{background:var(--c3)}
 .page .learn h3,.page .tests h3,.page .safe h3{margin-top:0}footer.band{padding-block:20px}footer .credit{margin-top:0}.learn .bar-row i{background:var(--soft)}
+.tabs,.account{display:flex;flex-wrap:wrap;gap:2px 22px;align-items:center}.account{margin-left:auto}nav svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#filters{display:contents}.filters,.chosen,.peek{display:none}header.band{padding-block:16px}section.band{padding-top:clamp(18px,2.4vw,32px)}
+@media(max-width:640px){html{scroll-padding:12px 0 84px}body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}.wide{display:none}header.band{padding-block:12px}header h1{font-size:24px;margin-bottom:4px}header p{font-size:14px}
+.tabs{position:fixed;inset:auto 0 0;z-index:6;flex-wrap:nowrap;gap:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{flex:1 1 0;min-width:min-content;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:6px 2px;font-size:12px;line-height:1.15;text-align:center;color:var(--mute);border:0;border-top:3px solid transparent}.tabs a[aria-current]{color:var(--hi);border-color:currentColor;background:var(--soft)}nav svg{display:block}
+.account{margin-left:0;flex:1}nav.band{padding-block:0}nav.band:not(:has(.account>*)){border:0}
+.filters{display:block;margin-left:auto}.chosen{display:block;flex-basis:100%;margin:0}#filters{display:none;flex-basis:100%}#filters.open{display:grid;gap:12px}.bar{margin:12px 0}
+.peek{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;box-shadow:0 2px 10px rgb(0 0 0/.18);font-size:14px}.peek>div{display:grid;gap:2px;flex:1 1 10rem}.peek>div>b{font-size:16px}.map>div{height:max(300px,calc(100svh - 440px))}.peek button{flex:none;padding-inline:12px}
+.map>small{inset:0 auto auto 0}.map>p.small{top:34px}h2+p{font-size:15px;line-height:1.4}}
+/* The card floats over the map only where there is height to spare. In rem, so larger text turns it off. */
+@media(max-width:640px) and (min-height:41rem){.peek{position:sticky;bottom:calc(4.75rem + env(safe-area-inset-bottom));z-index:3}}

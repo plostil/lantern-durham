@@ -4,7 +4,7 @@ A machine learning project that forecasts which 250 m squares of Durham City, En
 
 It forecasts places, never people. This is an independent project, not a Durham Constabulary service.
 
-**Status:** Phases 1 and 2 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, has three of its four stages: a street map with the forecast, a database and server behind it, and logins with a shared log of invented entries. Putting it online comes next. See [PLAN.md](PLAN.md).
+**Status:** Phases 1 and 2 of 5 are finished, with an extra test on nine years of older data. Phase 3, the app, has three of its four stages: a street map with the forecast, a database and server behind it, and logins with a shared log of invented entries. The site is online at <https://lantern-durham.onrender.com>; the last check, two people sharing a test entry on different devices, is still to do. See [PLAN.md](PLAN.md).
 
 ## Results so far
 
