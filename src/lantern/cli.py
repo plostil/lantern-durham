@@ -70,7 +70,7 @@ def main():
     sub.add_parser("phase2", help="test the model against the baselines and report")
     sub.add_parser("history", help="retest the model on 108 older months and report")
     better = sub.add_parser("improve", help="test a better model, following docs/improve_protocol.md")
-    better.add_argument("period", choices=("search", "final"))
+    better.add_argument("period", choices=("search", "final", "ahead"))
     sub.add_parser("ranges", help="work out how far real months fall from the average")
     sub.add_parser("streets", help="fetch the app's street map")
     sub.add_parser("release", help="write the figures the app shows")
@@ -86,8 +86,8 @@ def main():
         from .phase2 import phase2
         sys.exit(phase2())
     if a.command == "improve":
-        from .improved import improve
-        sys.exit(improve(a.period))
+        from .improved import ahead, improve
+        sys.exit(ahead() if a.period == "ahead" else improve(a.period))
     if a.command == "ranges":
         from .ranges import ranges
         sys.exit(ranges())

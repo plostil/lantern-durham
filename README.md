@@ -12,6 +12,8 @@ It forecasts places, never people. This is an independent project, not a Durham 
 
 A second test on [108 older months](reports/history_results.md), also with [rules fixed in advance](docs/history_protocol.md), gave the same answer: a tie. The trees did beat the 12-month average for burglary (+3.4 points) and, narrowly, for other theft (+0.8). That gain disappears without the inputs that describe neighbouring squares. A plain average of all earlier months scored slightly higher still, within the margin of error, so the test does not show that machine learning is needed.
 
+**A planned attempt to do better came close.** An improved model, trained on the whole county, beat the 12-month average in 33 of 48 months it had not been scored on, by 0.4 points on average. The margin of error just includes zero, so under [rules fixed beforehand](docs/improve_protocol.md) it counts as a tie. [Full results](reports/improve_results.md), with a forecast for November 2026 saved before the police published that month.
+
 ![Yearly results for the model and the 12-month average, and the gap for each crime type tested](reports/history.png)
 
 ![Average result by method, and monthly gap between the model and the average](reports/backtest.png)
@@ -129,6 +131,8 @@ python -m lantern ranges
 `history` fetches Durham's files back to November 2014 from the police archives and repeats the test on 108 older months. It downloads about 35 MB.
 
 `ranges` uses those months to work out how far real counts fall from the average. [docs/ranges.md](docs/ranges.md) has the method.
+
+`python -m lantern improve search` and `improve final` repeat the search for a better model and its final test, about five minutes each.
 
 Update the site's figures after `phase2`, `history` and `ranges`:
 

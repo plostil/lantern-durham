@@ -140,3 +140,19 @@ def improve(period="search"):
     (REPORTS / f"improve_{period}.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({k: v for k, v in out.items() if k != "monthly"}, indent=1))
     return 0
+
+
+def ahead():
+    """Forecast the first month the police have not published, so it can be scored later on unseen data."""
+    months, files = load()
+    month = str(pd.Period(LAST, "M") + 1)
+    cube = county(files, months)
+    here = cube[:, map_squares()].sum(axis=2, dtype=float)
+    ours = forecasts(cube, len(months), len(months))[0]
+    out = pd.DataFrame({"square": range(NX * NY), "model": ours.round(4), "average": here[-12:].mean(axis=0).round(4)})
+    path = REPORTS / f"improve_forecast_{month}.csv"
+    if path.exists():
+        raise RuntimeError(f"{path.name} is already fixed. A forecast that can be rewritten proves nothing.")
+    out.to_csv(path, index=False)
+    print(f"{path.name}: model {ours.sum():.0f}, average {out['average'].sum():.0f} incidents expected.")
+    return 0

@@ -42,6 +42,6 @@ Tried on the search months:
 - trees that learn a correction to the fading average
 - all three trained on the whole county, on every square or only busier ones
 - shallower, deeper and longer-trained trees, and trees without incident types (on every second month)
-- ten blends of the above, by averaging
+- sixteen blends of the above, by averaging
 
 Even an average that looks ahead, using the 12 months either side of the month being forecast, caught only 66.0%. Most of what is missed is chance from month to month, so no method should be expected to win by much.
