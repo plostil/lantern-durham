@@ -209,8 +209,14 @@ Raw police files and individual records stay out of git. The site's totals per s
 
 [docs/present](docs/present) holds drafts of a [data protection impact assessment](docs/present/dpia-draft.md) and an [equality impact assessment](docs/present/equality-draft.md). They are starting points for specialists. Nobody has approved them. `python docs/present/build.py` makes the Word copies.
 
+## Code licence
+
+The code and documents are under the [MIT licence](LICENSE): anyone can use, change and share them if they keep the copyright notice. It does not cover the data, which has its own terms below.
+
 ## Data licence
 
 Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Sources: [data.police.uk](https://data.police.uk/data/) and the [English Indices of Deprivation 2025](https://www.gov.uk/government/statistics/english-indices-of-deprivation-2025).
 
-Streets and places: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), supplied by the [Overture Maps Foundation](https://overturemaps.org/).
+Streets and places: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), supplied by the [Overture Maps Foundation](https://overturemaps.org/). `web/public/data/streets.json` is a database made from that data, so it stays under the Open Database License.
+
+Ward outlines in `prototype/index.html`: contains National Statistics and Ordnance Survey data © Crown copyright and database right 2013.

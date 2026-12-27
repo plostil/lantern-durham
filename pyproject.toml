@@ -7,6 +7,7 @@ name = "lantern-durham"
 version = "0.1.0"
 description = "Machine learning forecasts of where recorded crime clusters in Durham City, England"
 requires-python = ">=3.11"
+license = "MIT"
 dependencies = ["pandas>=2.2", "pyarrow>=16", "scikit-learn>=1.5", "matplotlib>=3.8", "shapely>=2.0"]
 
 [project.optional-dependencies]
