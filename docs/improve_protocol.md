@@ -27,3 +27,21 @@ Durham Constabulary street-level crime, November 2014 to October 2026, prepared 
 ## Known limit
 
 Earlier models and averages have already been scored on the final months, and those results are published. New models have not, but the months are not completely unseen. The only fully clean test is on months the police have not published yet, starting with November 2026.
+
+## The chosen model, recorded before the final test
+
+Gradient-boosted trees with a Poisson loss, trained on every 250 m square of the county that had at least 12 earlier incidents, plus every square on the map. The code and settings are in [`src/lantern/improved.py`](../src/lantern/improved.py), and its inputs are fading averages over several time spans, nearby squares, each incident type, the time of year and how much a square varies.
+
+On the 72 search months it caught 66.1% of incidents, against 65.7% for the 12-month average and 65.9% for the best simple average, a fading one with a nine-month half-life. A blend of three models scored 66.2%. That is within 0.1 points, so the simpler single model was chosen, as the rules above require.
+
+Tried on the search months:
+
+- simple averages over 6, 18, 24 and all months, and fading ones with half-lives from 3 to 36 months
+- the same with a share of nearby squares mixed in
+- trees and Poisson regression on map squares only, with few or many inputs
+- trees that learn a correction to the fading average
+- all three trained on the whole county, on every square or only busier ones
+- shallower, deeper and longer-trained trees, and trees without incident types (on every second month)
+- ten blends of the above, by averaging
+
+Even an average that looks ahead, using the 12 months either side of the month being forecast, caught only 66.0%. Most of what is missed is chance from month to month, so no method should be expected to win by much.
