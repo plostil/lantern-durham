@@ -106,3 +106,19 @@ summary{list-style:none;gap:10px}summary::-webkit-details-marker{display:none}su
 .months rect.avg{fill:var(--ink)}
 @media(forced-colors:active){.margin>div,.margin i,.margin u,.margin b{forced-color-adjust:none}.margin>div{background:Canvas;border:1px solid CanvasText}.margin i{background:Highlight}.margin u,.margin b{background:CanvasText}}
 @media(max-width:640px){.months{font-size:18px}}
+.side{display:grid;gap:12px}
+/* From tablets up the tabs stay in view. Phones have theirs along the bottom. */
+@media screen and (min-width:641px) and (min-height:30rem){html{scroll-padding-top:72px}nav.band{position:sticky;top:0;z-index:8;background:var(--bg)}}
+@media(min-width:62.5rem){header.band{padding-block:10px}header .in{flex-wrap:nowrap;align-items:center}header .in>div{display:flex;align-items:center;gap:28px}header h1{font-size:28px;white-space:nowrap;flex:none}header p{font-size:14px;line-height:1.4;max-width:46ch}}
+/* The map page fits the window: the map takes the room there is, and the details scroll beside it. Paper has no window, so it prints in full. */
+@media screen{
+#root:has(.fit){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#root:has(.fit)>:not(main){flex:none}
+main:has(.fit){flex:1;min-height:0;display:flex;flex-direction:column}main:has(.fit)>[role=status]{flex:none}
+main:has(.fit)>section{flex:1;min-height:0;padding-block:14px 12px}main:has(.fit)>section>.in{height:100%;display:flex;flex-direction:column}main:has(.fit) .in>*{flex:none}
+main:has(.fit) #view-title{font-size:24px;margin:0}main:has(.fit) #view-title+p{font-size:14px;color:var(--mute)}main:has(.fit) .in>.bar{margin:8px 0 0}main:has(.fit) .note{margin:10px 0 0;padding:8px 14px}
+@media(min-width:80rem){main:has(.fit)>section>.in{position:relative}main:has(.fit) .in>.bar{position:absolute;top:0;right:0;margin:0}main:has(.fit) #view-title{max-width:calc(100% - 730px);font-size:22px}main:has(.fit) #view-title+p{min-height:40px;max-width:calc(100% - 860px)}}
+main:has(.fit) .in>.fit{flex:1 1 0;margin-top:12px;align-items:stretch;min-height:0}.fit>div:first-child{display:flex;flex-direction:column;overflow-y:auto;padding:6px;margin:-6px}.fit>div:first-child>*{flex:none}.fit>div:first-child>.map{flex:1 0 200px;display:flex;flex-direction:column}.fit .map>div{flex:1;height:auto}
+.fit .search label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fit .search{margin-bottom:8px}.fit .key{margin-top:8px}
+.fit .side{overflow-y:auto;align-content:start;padding:0 6px 0 0}.fit .side footer.band{padding:12px 0}
+}

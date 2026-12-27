@@ -556,3 +556,88 @@ test("the likely range is shown only where there is enough to go by", async ({ p
   await type(page, "Violence and sexual offences");
   await expect(panel(page)).toContainText("Too few past months had counts this high");
 });
+
+test.describe("on a PC", () => {
+  test.use({ viewport: { width: 1366, height: 650 } });
+  const slack = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+
+  test("the tabs stay in view on long pages", async ({ page }) => {
+    for (const at of ["results", "learning", "table"]) {
+      await page.goto(`/#${at}`);
+      await expect(page.getByRole("main").getByRole("heading", { level: 2 }).first()).toBeVisible();
+      expect(await slack(page)).toBeGreaterThan(300);
+      await page.evaluate(() => scrollTo(0, 1e6));
+      const tabs = page.getByRole("navigation", { name: "Pages" });
+      await expect(tabs.getByRole("link", { name: "Results" })).toBeInViewport({ ratio: 1 });
+      expect((await tabs.boundingBox())!.y).toBeCloseTo(0, 0);
+    }
+  });
+
+  test("the map page fits the window and its details scroll alone", async ({ page }) => {
+    await open(page);
+    expect(await slack(page)).toBeLessThanOrEqual(0);
+    for (const seen of [".map canvas", ".key", ".search input"]) await expect(page.locator(seen)).toBeInViewport({ ratio: 0.99 });
+    const side = page.getByRole("group", { name: "About this square and the map" }), top = () => side.evaluate((e) => e.scrollTop);
+    await side.hover();
+    await page.mouse.wheel(0, 5000);
+    await expect.poll(top).toBeGreaterThan(200);
+    await expect(side.getByRole("link", { name: "OpenStreetMap contributors" })).toBeInViewport(); // the licence notice is still here
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await find(page, "Belmont"); // another square is read from its top
+    await expect.poll(top).toBe(0);
+    await expect(panel(page).getByRole("heading", { level: 3 })).toBeInViewport({ ratio: 1 });
+  });
+
+  test("the heading and controls never overlap", async ({ page }) => {
+    for (const [width, height] of [[1024, 710], [1216, 710], [1280, 700], [1366, 650], [1920, 950]]) {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      for (const view of ["Forecast", "Recorded"]) {
+        await page.getByRole("button", { name: view, exact: true }).click();
+        const box = async (s: string) => (await page.locator(s).boundingBox())!;
+        const bar = await box("main .bar"), tool = await box(".tool");
+        for (const s of ["#view-title", "#view-title + p"]) {
+          const text = await page.locator(s).evaluate((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return { right: b.right, bottom: b.bottom }; });
+          expect(text.right <= bar.x || text.bottom <= bar.y, `${width} ${view} ${s}`).toBe(true);
+          expect(text.bottom).toBeLessThanOrEqual(tool.y);
+        }
+        expect(bar.y + bar.height).toBeLessThanOrEqual(tool.y);
+        expect(await slack(page)).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+
+  test("a type with no forecast still shows the map key", async ({ page }) => {
+    for (const [width, height] of [[1000, 704], [1280, 608]]) {
+      await page.setViewportSize({ width, height });
+      await open(page);
+      await expect(page.locator(".fit")).toHaveCount(1);
+      await page.getByLabel("Incident type").selectOption("Drugs");
+      await expect(page.locator(".note")).toBeVisible();
+      await expect(page.locator(".key")).toBeInViewport({ ratio: 0.99 });
+    }
+  });
+
+  test("printing the map page keeps all the details", async ({ page }) => {
+    await open(page);
+    await page.emulateMedia({ media: "print" });
+    const cut = await page.evaluate(() => ["#root", ".side", ".fit > div"].filter((s) => { const e = document.querySelector(s)!; return e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY !== "visible"; }));
+    expect(cut).toEqual([]);
+    expect(await slack(page)).toBeGreaterThan(300);
+  });
+
+  test("an unfolded section stays open when the layout changes", async ({ page }) => {
+    await open(page);
+    await page.getByText("How to read these figures").click();
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await expect(page.locator(".fit")).toHaveCount(0);
+    await expect(page.getByText("Is this my chance of being a victim?")).toBeVisible();
+  });
+
+  test("a short window scrolls as an ordinary page", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 500 });
+    await open(page);
+    expect(await slack(page)).toBeGreaterThan(100);
+    await expect(page.locator(".fit")).toHaveCount(0);
+  });
+});

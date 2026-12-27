@@ -1,8 +1,12 @@
+import { useState } from "react";
 import { AVERAGE, type Release } from "./data";
 import { month } from "./words";
 
 /** The questions a visitor should be able to answer without leaving the map. */
+let unfolded = false; // the section moves when a tablet turns or a window is resized, and should stay as it was left
+
 export function Facts({ r }: { r: Release }) {
+  const [open] = useState(unfolded);
   const { older, learning: { final } } = r.tests;
   const { held, forecasts, from, to } = older.ranges.check;
   const { lastMonth, forecastMonth } = r.version;
@@ -16,7 +20,7 @@ export function Facts({ r }: { r: Release }) {
     ["Who runs this?", "It is an independent project, not a police service. It must never be used to justify stopping or searching anyone."],
   ];
   return (
-    <details className="facts">
+    <details open={open} onToggle={(e) => { unfolded = e.currentTarget.open; }} className="facts">
       <summary>How to read these figures</summary>
       <dl className="answers">{items.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
     </details>

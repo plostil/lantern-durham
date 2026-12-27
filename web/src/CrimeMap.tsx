@@ -74,9 +74,15 @@ function style(r: Release, shade: number[], view: View, cell: number, t: typeof 
 }
 
 export type Camera = { center: [number, number]; zoom: number };
-type Props = { r: Release; camera: RefObject<Camera | null>; shade: number[]; view: View; cell: number; move: boolean; onMoved: () => void; onPick: (cell: number) => void };
+type Props = { free: boolean; r: Release; camera: RefObject<Camera | null>; shade: number[]; view: View; cell: number; move: boolean; onMoved: () => void; onPick: (cell: number) => void };
 
-export function CrimeMap({ r, camera, shade, view, cell, move, onMoved, onPick }: Props) {
+/** How far the map can move. streets.json covers the narrower area. A wide, short map may show bare ground at the sides, so that the whole city fits. */
+function edges(r: Release, free: boolean): [number, number, number, number] {
+  const { west, north, columns, rows, width, height } = r.grid, side = free ? 0.2 : 0.03;
+  return [west - side, north - rows * height - 0.02, west + columns * width + side, north + 0.02];
+}
+
+export function CrimeMap({ free, r, camera, shade, view, cell, move, onMoved, onPick }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -100,8 +106,7 @@ export function CrimeMap({ r, camera, shade, view, cell, move, onMoved, onPick }
       m = new MapLibre({
         container: box.current!, style: style(r, shade, view, cell, theme),
         ...(camera.current ?? { bounds: [west, south, east, north], fitBoundsOptions: { padding: 6 } }),
-        // streets.json covers exactly this area
-        maxBounds: [west - 0.03, south - 0.02, east + 0.03, north + 0.02], maxZoom: 17,
+        maxBounds: edges(r, free), maxZoom: 17,
         cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false,
       });
     } catch {
@@ -149,6 +154,12 @@ export function CrimeMap({ r, camera, shade, view, cell, move, onMoved, onPick }
     m.easeTo({ offset: [0, -Math.min(hidden, frame.height * 0.6) / 2], center: centre(r, cell), zoom: Math.max(m.getZoom(), 14) });
     onMoved();
   }, [state, move]);
+
+  useEffect(() => { // where the page itself scrolls, zooming takes Ctrl or two fingers, so the map cannot trap a reader
+    if (state !== "ready" || !map.current) return;
+    map.current.cooperativeGestures[free ? "disable" : "enable"]();
+    map.current.setMaxBounds(edges(r, free));
+  }, [state, r, theme, free]);
 
   return (
     <div className="map" data-state={state} data-streets={streets === "failed" ? "failed" : streets ? "loaded" : "loading"}>

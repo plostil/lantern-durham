@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { ALL, byMonth, live, loadRelease, rank, steps, total, type Forecast, type Method, type Release, type Verdict } from "./data";
 import { Accounts, Changes } from "./Admin";
 import { CrimeMap, type Camera } from "./CrimeMap";
@@ -126,6 +126,7 @@ export function App() {
     if (page === "sign-in") location.hash = u.mustChange ? "password" : "log";
   }
 
+  const roomy = useRoomy();
   // What this person may open. The server checks again on every request.
   const open: PageName = isTab(page) ? page
     : !live ? "map"
@@ -187,10 +188,14 @@ export function App() {
           </p>
         )}
       </main>
-      <Credit />
+      {!(roomy && open === "map" && release) && <Credit />}
     </>
   );
 }
+
+// Room for the map page to fit the window. In rem, so larger text goes back to an ordinary page.
+const ROOMY = matchMedia("(min-width: 80rem) and (min-height: 38rem), (min-width: 62.5rem) and (min-height: 44rem)");
+const useRoomy = () => useSyncExternalStore((f) => { ROOMY.addEventListener("change", f); return () => ROOMY.removeEventListener("change", f); }, () => ROOMY.matches);
 
 type ExplorerProps = { r: Release; tab: "map" | "table"; look: Look; setLook: (f: (l: Look) => Look) => void; camera: RefObject<Camera | null>; onLog?: (cell: number) => void };
 
@@ -201,6 +206,9 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
   const [filters, setFilters] = useState(false); // on a phone the filters fold away so that the map comes first
   const heading = useRef<HTMLHeadingElement>(null);
   const card = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
+  const roomy = useRoomy();
+  useEffect(() => { side.current?.scrollTo(0, 0); }, [cell]); // a new square is read from its top
   useEffect(() => {
     document.title = tab === "table" ? "Table - Lantern Durham" : "Lantern Durham";
     return () => { document.title = "Lantern Durham"; };
@@ -297,11 +305,11 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
                 : `Too few incidents to forecast ${lower(type)}: ${info.testIncidents} in the 12 test months, and at least 100 are needed. Recorded counts are shown instead.`}
             </p>
           )}
-          {tab === "map" && <div className="tool">
+          {tab === "map" && <div className={roomy ? "tool fit" : "tool"}>
             <div>
               <Search r={r} onPick={open} />
               <p className="caveat"><b>Counts, not your personal risk.</b> Busy places record more.</p>
-              <MapGuard><CrimeMap r={r} camera={camera} shade={shade} view={view} cell={cell} move={move} onMoved={() => change({ move: false })} onPick={(c) => change({ cell: c })} /></MapGuard>
+              <MapGuard><CrimeMap free={roomy} r={r} camera={camera} shade={shade} view={view} cell={cell} move={move} onMoved={() => change({ move: false })} onPick={(c) => change({ cell: c })} /></MapGuard>
               <div className="peek" key={cell} ref={card} tabIndex={-1} role="group" aria-label={place(r, cell)}>
                 <div>
                   <b>{place(r, cell)}</b>
@@ -312,10 +320,12 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
                 <button onClick={() => heading.current?.focus()}>Details</button>
               </div>
               <Key view={view} byModel={byModel} edges={edges} max={Math.max(...recorded)} />
-              {notes}
-              <Facts r={r} />
+              {!roomy && <>{notes}<Facts r={r} /></>}
             </div>
+            <div className="side" ref={side} {...(roomy && { tabIndex: 0, role: "group", "aria-label": "About this square and the map" })}>
             <Panel ref={heading} r={r} cell={cell} type={type} forecast={forecast} modelLevel={modelLevel} history={history} onLog={onLog} />
+              {roomy && <>{notes}<Facts r={r} /><Credit /></>}
+            </div>
           </div>}
           <p className="sr" role="status">{`Selected: ${place(r, cell)}`}</p>
           {tab === "table" && <>
