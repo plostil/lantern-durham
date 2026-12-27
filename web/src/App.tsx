@@ -208,6 +208,14 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
               <button aria-pressed={view === "forecast"} disabled={!forecast} onClick={() => setWanted("forecast")}>Forecast</button>
               <button aria-pressed={view === "recorded"} onClick={() => setWanted("recorded")}>Recorded</button>
             </div>
+            {view === "forecast" && (
+              <label>Forecast by
+                <select value={method} onChange={(e) => setMethod(e.target.value as Method)}>
+                  <option value="average">12-month average (recommended)</option>
+                  <option value="model">Machine learning model</option>
+                </select>
+              </label>
+            )}
             <label>Incident type
               <select value={type} onChange={(e) => setType(e.target.value)}>
                 <option value={ALL}>All types except drugs and weapons</option>
@@ -237,15 +245,6 @@ function Explorer({ r, onLog }: { r: Release; onLog?: (cell: number) => void }) 
             <button>Go</button>
             </form>
           </div>
-          {forecast && view === "forecast" && (
-            <div className="method">
-              <span id="method-title">Forecast by</span>
-              <div role="group" aria-labelledby="method-title" className="seg">
-                <button aria-pressed={!byModel} onClick={() => setMethod("average")}>12-month average (recommended)</button>
-                <button aria-pressed={byModel} onClick={() => setMethod("model")}>Machine learning</button>
-              </div>
-            </div>
-          )}
           {info && !info.forecast && (
             <p className="note" role="status">
               {info.policeLed
@@ -301,7 +300,7 @@ function ModelNote({ f, level, lead }: { f: Forecast; level: number[]; lead?: st
   const target = Math.round(level.length * 0.05);
   return (
     <p className="m">
-      The model picked {plural(picks, "square")} for its highest 5%{picks < target && `, fewer than the usual ${target} because it leaves out ties and forecasts under 0.1`}. The 12-month average also marks {both} of them for extra care.
+      The model picked {plural(picks, "square")} for its highest 5%{picks < target && `, fewer than the usual ${target} because it leaves out ties and forecasts under 0.1`}. The 12-month average also marks {both} of them for extra care.{" "}
       {lead === "model"
         ? "On older months the model beat the 12-month average for this type, but a plain average of all earlier months did as well, so the average is still recommended."
         : lead

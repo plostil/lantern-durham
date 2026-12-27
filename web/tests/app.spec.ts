@@ -49,11 +49,11 @@ test("every forecast type shows both figures", async ({ page }) => {
 test("the machine learning forecast can be put on the map, and the average stays recommended", async ({ page }) => {
   await open(page);
   expect(levels(all.averageRank, all.average)).toEqual(all.level); // the same rule as the pipeline
+  await expect(page.getByLabel("Forecast by").locator("option:checked")).toHaveText("12-month average (recommended)");
   const picks = levels(all.modelRank, all.model, LEAST).map((l) => l === 2);
-  await page.getByRole("button", { name: "Machine learning" }).click();
-  await expect(page.getByRole("group", { name: "Forecast by" }).getByRole("button", { name: "12-month average (recommended)" })).toHaveAttribute("aria-pressed", "false");
+  await page.getByLabel("Forecast by").selectOption("Machine learning model");
   await expect(page.getByText(`The model picked ${picks.filter(Boolean).length} squares for its highest 5%. The 12-month average also marks ${picks.filter((p, c) => p && all.level[c] === 2).length} of them`)).toBeVisible();
-  await expect(page.getByText("did not win enough test months to beat the average")).toBeVisible();
+  await expect(page.getByText("for extra care. The model did not win enough test months to beat the average")).toBeVisible();
   await expect(page.locator(".key")).toContainText("Model's highest 5%");
   await expect(page.locator(".key")).not.toContainText("Extra care");
   await expect(page.locator(".best").first()).toContainText("Recommended");
@@ -69,7 +69,7 @@ test("the machine learning forecast can be put on the map, and the average stays
 
 test("the model's map, key, note and table agree for every type", async ({ page }) => {
   await open(page);
-  await page.getByRole("button", { name: "Machine learning" }).click();
+  await page.getByLabel("Forecast by").selectOption("Machine learning model");
   for (const t of r.types.filter((x) => x.forecast)) {
     await type(page, t.name);
     const f = r.forecasts[t.name], level = levels(f.modelRank, f.model, LEAST);

@@ -62,6 +62,5 @@ input:not([type=checkbox]){font:inherit;font-size:16px;min-height:44px;width:100
 @media(max-width:640px){.record thead{display:none}.record tbody tr{grid-template-columns:minmax(0,1fr)}.record td{text-align:right}}
 .stack .main{justify-self:start}.warning button{margin-top:12px}.page .wrap{margin-top:18px}
 .page h3{margin-top:22px}.split h3{margin-top:0}
-.method{display:grid;gap:4px;margin:0 0 18px;font-size:14px;font-weight:500}.method button{font-size:16px;font-weight:400}
 .learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px 56px;margin-top:18px}.learn>div{display:grid;gap:10px;align-content:start}
 .learn ol{margin:0;padding-left:22px;display:grid;gap:16px;align-content:start}.learn li::marker{font-weight:700;font-size:18px}.learn .bar-row i{background:var(--bg)}.learn .bar-row u{background:var(--c3)}
