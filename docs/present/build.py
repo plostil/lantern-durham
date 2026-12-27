@@ -10,7 +10,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 HERE = Path(__file__).parent
 INK, PLUM = RGBColor(0x24, 0x1A, 0x29), RGBColor(0x7B, 0x3F, 0x89)
-NAMES = {"presenting": "Presenting Lantern Durham", "dpia-draft": "Draft data protection impact assessment", "equality-draft": "Draft equality impact assessment"}
+NAMES = {"dpia-draft": "Draft data protection impact assessment", "equality-draft": "Draft equality impact assessment"}
 
 
 def font(style, size, colour=INK, bold=None):
