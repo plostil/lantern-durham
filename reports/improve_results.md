@@ -43,7 +43,7 @@ Average share caught over the 72 search months. The chosen model is within 0.1 p
 | Method | Share |
 |---|---|
 | Blend: county trees, corrected trees and regression, busier squares | 66.18% |
-| Two to six models averaged, eight other blends | 66.01% to 66.13% |
+| Two to six models averaged, nine other blends | 66.01% to 66.13% |
 | County trees, busier squares only | 66.12% |
 | **County trees, every square (chosen)** | **66.11%** |
 | County trees correcting the fading average | 66.08% to 66.10% |
