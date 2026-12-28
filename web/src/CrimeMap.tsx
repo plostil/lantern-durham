@@ -65,10 +65,11 @@ function style(r: Release, shade: number[], view: View, cell: number, t: typeof 
       { id: "care", type: "line", source: "squares", filter: ["==", ["get", "s"], view === "forecast" ? 3 : -1], paint: { "line-color": t.care, "line-width": 1.6 } },
       { id: "names", type: "symbol", source: "streets", minzoom: 14, filter: ["all", ["has", "n"], is("minor", "middle", "major")],
         layout: { ...label, "symbol-placement": "line", "text-field": ["get", "n"], "text-size": 12 }, paint: halo },
-      { id: "places", type: "symbol", source: "places", layout: { ...label, "text-field": ["get", "name"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 12, 15, 16], "symbol-sort-key": ["get", "i"],
-        "text-anchor": ["get", "side"] }, paint: halo },
       { id: "picked-edge", type: "line", source: "picked", paint: { "line-color": t.halo, "line-width": 9 } },
       { id: "picked", type: "line", source: "picked", paint: { "line-color": t.pick, "line-width": 4 } },
+      // Names go on top, so the ring around the chosen square never hides one.
+      { id: "places", type: "symbol", source: "places", layout: { ...label, "text-field": ["get", "name"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 12, 15, 16], "symbol-sort-key": ["get", "i"],
+        "text-anchor": ["get", "side"] }, paint: halo },
     ],
   };
 }

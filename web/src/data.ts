@@ -1,6 +1,8 @@
 // All loading happens here, so the saved files can later be swapped for a live server.
 
 export type Forecast = { average: number[]; model: number[]; averageRank: number[]; modelRank: number[]; level: number[] };
+/** As stored: the first month in full, and the model's counts for each month after it. The average is the same for all of them. */
+export type Stored = Forecast & { later: Record<string, number[]> };
 export type CrimeType = { name: string; policeLed: boolean; forecast: boolean; testIncidents: number | null };
 export type Verdict = { wins: number; ties: number; losses: number; months: number; needed: number };
 type Lead = Verdict & { result: string; mean_gap: number; average: number; model: number; longAverage: number };
@@ -9,6 +11,8 @@ type Group = { group: string; method: string; flagged: number; recorded: number;
 export type Monthly = { month: string; average: number; model: number };
 /** The rule for the improved model: more than half of the months, and a margin of error above zero. Gaps are shares, not points. */
 export type Judged = Verdict & { gap: number; low: number; high: number; result: "better" | "worse" | "tie" };
+/** One distance ahead: how the model and the average did, and how its counts compared with what was recorded. */
+export type Distance = { lead: number; month: string; average: number; model: number; verdict: Judged; counts: { from: number; average: number; model: number; corrected: number }[] };
 type Band = { from: number; low: number; high: number; examples: number };
 
 export type Release = {
@@ -18,7 +22,7 @@ export type Release = {
   months: string[];
   types: CrimeType[];
   counts: Record<string, [cell: number, month: number, incidents: number][]>;
-  forecasts: Record<string, Forecast>;
+  forecasts: Record<string, Stored>;
   places: { name: string; at: [number, number] }[];
   tests: {
     recent: { from: string; to: string; verdict: Verdict; share: Record<string, number>; groups: Group[] | null; monthly: Monthly[]; best: number };
@@ -31,6 +35,9 @@ export type Release = {
       /** Forecast incidents for each one recorded, for squares whose 12-month average was at least `from` (and below the entry before). Busiest first. */
       counts: { from: number; average: number; model: number }[];
       final: { from: string; to: string; verdict: Judged; fading: Judged; share: Record<string, number>; best: number; monthly: Monthly[] };
+      ahead: { from: string; to: string; tests: Distance[]; types: Record<string, { lead: number; model: number; average: number; wins: number; losses: number }[]>;
+        steps: number[]; growing: Record<string, number[][]>; falseAlarms: Record<string, Record<string, number>>;
+        ranges: Record<string, Record<string, { held: number; forecasts: number; bands: Band[] }>> };
     };
   };
 };
@@ -65,10 +72,10 @@ let streets: Promise<GeoJSON.FeatureCollection> | null = null;
 export const loadStreets = () => (streets ??= json<GeoJSON.FeatureCollection>("streets").catch((e) => { streets = null; throw e; }));
 
 /** Whole numbers that a month like this usually falls between, or null where the average is too low to say. As limits() in ranges.py. */
-export function range(r: Release, type: string, average: number): [low: number, high: number] | null {
+export function range(r: Release, type: string, average: number, month: string): [low: number, high: number] | null {
   average = Math.round(average * 12) / 12; // the published figure is rounded, and the edges are exact
   const edges = [1, 2, 4, 8, 16, Infinity];
-  const b = r.tests.older.ranges.types[type]?.find((b) => average >= b.from && average < edges[edges.indexOf(b.from) + 1]);
+  const b = (month === r.version.forecastMonth ? r.tests.older.ranges.types[type] : r.tests.learning.ahead.ranges[month][type]?.bands)?.find((b) => average >= b.from && average < edges[edges.indexOf(b.from) + 1]);
   if (!b) return null;
   const root = Math.sqrt(average);
   return [Math.max(0, Math.ceil(average + b.low * root - 1e-9)), Math.floor(average + b.high * root + 1e-9)];
@@ -88,12 +95,6 @@ export function total(months: Uint16Array[]): number[] {
   return out;
 }
 
-/** Rank 1 is highest. Equal values share a rank. */
-export function rank(values: number[]): number[] {
-  const first = new Map<number, number>();
-  [...values].sort((a, b) => b - a).forEach((v, i) => first.has(v) || first.set(v, i + 1));
-  return values.map((v) => first.get(v)!);
-}
 
 /** Lower edges of up to four shading steps for recorded counts. */
 export function steps(values: number[]): number[] {

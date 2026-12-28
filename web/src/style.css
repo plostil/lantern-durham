@@ -117,10 +117,16 @@ summary{list-style:none;gap:10px}summary::-webkit-details-marker{display:none}su
 main:has(.fit){flex:1;min-height:0;display:flex;flex-direction:column}main:has(.fit)>[role=status]{flex:none}
 main:has(.fit)>section{flex:1;min-height:0;padding-block:14px 12px}main:has(.fit)>section>.in{height:100%;display:flex;flex-direction:column}main:has(.fit) .in>*{flex:none}
 main:has(.fit) #view-title{font-size:24px;margin:0}main:has(.fit) #view-title+p{font-size:14px;color:var(--mute)}main:has(.fit) .in>.bar{margin:8px 0 0}main:has(.fit) .note{margin:10px 0 0;padding:8px 14px}
-@media(min-width:80rem){main:has(.fit)>section>.in{position:relative}main:has(.fit) .in>.bar{position:absolute;top:0;right:0;margin:0}main:has(.fit) #view-title{max-width:calc(100% - 730px);font-size:22px}main:has(.fit) #view-title+p{min-height:40px;max-width:calc(100% - 860px)}}
+/* Short, wide windows: the heading takes one line and the choices speak for themselves, so the map keeps its room. */
+@media(min-width:80rem) and (max-height:43.75rem){main:has(.fit) .heading{display:flex;gap:18px;align-items:baseline}main:has(.fit) .bar label{gap:0;font-size:0}main:has(.fit) .bar select{font-size:15px}}
 main:has(.fit) .in>.fit{flex:1 1 0;margin-top:12px;align-items:stretch;min-height:0}.fit>div:first-child{display:flex;flex-direction:column;overflow-y:auto;padding:6px;margin:-6px}.fit>div:first-child>*{flex:none}.fit>div:first-child>.map{flex:1 0 200px;display:flex;flex-direction:column}.fit .map>div{flex:1;height:auto}
 .fit .search label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fit .search{margin-bottom:8px}.fit .key{margin-top:8px}
 .fit .side{overflow-y:auto;align-content:start;padding:0 6px 0 0}.fit .side footer.band{padding:12px 0}
 }
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 @media print{.key i,.bars i,.bar-row i,.bar-row u,.strip i,.strip u,.share i,.share u,.margin>div,.margin i,.margin u,.margin b{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.find{display:flex;gap:8px}.find input{flex:1}.find button{flex:none;white-space:nowrap;padding-inline:12px}.search:has(.find button){max-width:none}
+.expect{font-size:16px}.expect b{font-size:34px;line-height:1.1;letter-spacing:-.01em;display:block}.panel .pair b{font-size:24px}
+@media(max-width:400px){.find button{white-space:normal;width:6.5rem;line-height:1.15;font-size:14px;padding-inline:8px}}
+.page .more-title{margin:clamp(32px,4vw,48px) 0 0;font-size:21px}.page details .yard{margin-block:4px 14px}.far+.m,.wrap+.m{margin-top:10px}.expect{line-height:1.35}
+@media(max-width:640px){.far thead{display:none}}

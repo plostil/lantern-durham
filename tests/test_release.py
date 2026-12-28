@@ -8,6 +8,7 @@ import shapely
 
 from lantern import config, ranges, release, streets
 from lantern.loader import cell_of
+from lantern.ahead import correct
 from lantern.improved import NAME, SIMPLE, judge, model
 from lantern.improved_explain import SETS
 from lantern.release import NEXT, TOP, nearest, ranks, reference, shaded, sites
@@ -18,6 +19,10 @@ RELEASE = config.WEB_DATA / "release.json"
 @pytest.fixture(scope="module")
 def data():
     return json.loads(RELEASE.read_text())
+
+
+def saved_first(data):
+    return pd.read_csv(config.REPORTS / f"improve_forecast_{data['version']['forecastMonth']}.csv")
 
 
 def test_a_tie_across_the_line_is_left_out_whole():
@@ -73,7 +78,7 @@ def test_every_listed_place_is_on_the_map(data):
 def test_shading_follows_the_average(data):
     for f in data["forecasts"].values():
         average, level = np.array(f["average"]), np.array(f["level"])
-        assert all(len(v) == config.N_CELLS for v in f.values())
+        assert all(len(v) == config.N_CELLS for k, v in f.items() if k != "later")
         assert (level == 2).sum() <= TOP and (level > 0).sum() <= NEXT
         assert average[level == 2].min() > average[level < 2].max()
         assert ranks(average).tolist() == f["averageRank"]
@@ -117,7 +122,12 @@ def test_the_final_test_follows_from_its_months_and_is_still_a_tie(data):
 def test_the_growing_forecast_ends_at_the_finished_one(data):
     g = data["tests"]["learning"]["growing"]
     assert g["steps"][-1] == model().max_iter and len(g["forecast"]) == len(g["steps"])
-    assert np.allclose(g["forecast"][-1], data["forecasts"]["all"]["model"], atol=0.0051)
+    assert np.allclose(g["forecast"][-1], saved_first(data)["model"], atol=0.0051)  # before its counts are corrected
+    ahead = data["tests"]["learning"]["ahead"]
+    later = pd.read_csv(config.REPORTS / f"ahead_forecast_from_{data['version']['lastMonth']}.csv")
+    assert ahead["steps"] == g["steps"] and list(ahead["growing"]) == list(data["forecasts"]["all"]["later"])
+    for month, steps in ahead["growing"].items():
+        assert np.allclose(steps[-1], later[f"model_{month}"], atol=0.0501)
 
 
 def test_the_monthly_results_give_the_published_verdicts(data):
@@ -174,8 +184,9 @@ def test_release_matches_the_pipeline(data):
 
 
 def test_the_map_shows_the_forecast_that_was_saved_first(data):
-    saved = pd.read_csv(config.REPORTS / f"improve_forecast_{data['version']['forecastMonth']}.csv")
-    assert np.allclose(saved["model"], data["forecasts"]["all"]["model"], atol=1e-4)
+    saved = saved_first(data)
+    points = json.loads((config.REPORTS / "ahead.json").read_text())["tests"][0]["correction"]
+    assert np.allclose(correct(saved["model"], points), data["forecasts"]["all"]["model"], atol=3e-4)
     assert np.allclose(saved["average"], data["forecasts"]["all"]["average"], atol=1e-4)
 
 

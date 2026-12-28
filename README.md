@@ -1,6 +1,6 @@
 # Lantern Durham
 
-A map that forecasts which parts of Durham City, England, will have the most recorded incidents next month, using open police data.
+A map that forecasts which parts of Durham City, England, will have the most recorded incidents, this month and in the months ahead, using open police data.
 
 **[Open the live site](https://lantern-durham.onrender.com)** (the first visit can take a minute to load)
 
@@ -10,18 +10,18 @@ It forecasts places, never people. This is an independent project, not a Durham 
 
 ## What it does
 
-- Splits the city into 250 m squares and forecasts next month's incidents in each
+- Splits the city into 250 m squares and forecasts the incidents in each, up to six months past the latest police data
 - Shows the forecast on a street map or in a table, by type of incident
 - Compares a machine learning model with a simple 12-month average
 - Has a demo login with a shared log, for invented entries only
 
 ## Does the machine learning work?
 
-**Not clearly better than a simple average, so the site recommends the average.** The best model won in 33 of 48 test months, but by only 0.4 points on average, which is within the margin of error. The rules for each test were [written before scoring](docs/improve_protocol.md).
+**Sometimes, by a little, so the site still recommends a simple average.** One month ahead, the best model won in 33 of 48 test months, but by only 0.4 points on average, which is within the margin of error. Three to five months ahead it did beat the average, by 0.2 to 0.4 points. At two and six it tied. The rules for each test were written before scoring ([one month](docs/improve_protocol.md), [further ahead](docs/ahead_protocol.md)).
 
 ![Yearly results for the model and the 12-month average, and the gap for each crime type tested](reports/history.png)
 
-Read more: [one-page summary](reports/model_summary.md), [first test](reports/model_results.md), [108 older months](reports/history_results.md), [improved model](reports/improve_results.md), [data quality](reports/data_quality.md).
+Read more: [one-page summary](reports/model_summary.md), [first test](reports/model_results.md), [108 older months](reports/history_results.md), [improved model](reports/improve_results.md), [further ahead](reports/ahead_results.md), [data quality](reports/data_quality.md).
 
 ## Run it
 

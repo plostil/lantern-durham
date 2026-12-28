@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Page } from "@playwright/test";
 import type { Release } from "../src/data";
-import { LEAST, levels } from "../src/levels";
+import { ahead, forecastFor, LEAST, levels, opening } from "../src/levels";
 
 const r: Release = JSON.parse(readFileSync("public/data/release.json", "utf8"));
 const all = r.forecasts.all;
 const top = all.averageRank.indexOf(1);
+const NOW = "2026-12", now = forecastFor(r, "all", NOW)!; // the site opens on the reader's month, so the tests fix the date
 const one = (v: number) => (v === 0 ? "0" : v < 0.05 ? "under 0.1" : v.toFixed(1));
 
 // Every test blocks and reports anything the page asks of another site, and any script error.
@@ -14,6 +15,7 @@ const test = base.extend<{ clean: void }>({
   clean: [async ({ page }, use) => {
     const bad: string[] = [];
     await page.route((u) => !["localhost", ""].includes(u.hostname), (route) => { bad.push(route.request().url()); return route.abort(); });
+    await page.clock.setFixedTime("2026-12-28T12:00:00Z");
     page.on("pageerror", (e) => bad.push(e.message));
     page.on("console", (m) => { if (m.type() === "error") bad.push(m.text()); });
     await use();
@@ -46,47 +48,72 @@ const type = async (page: Page, t: string) => {
 
 test("shows the average as recommended, with the model beside it", async ({ page }) => {
   await open(page);
-  await expect(page.getByRole("heading", { name: "Forecast for November 2026" })).toBeVisible();
-  await expect(page.locator(".best").first()).toHaveText(`${one(all.average[top])}12-month averageRecommendedCount rank 1 of 812`);
-  await expect(page.locator(".pair > div").nth(1)).toHaveText(`${one(all.model[top])}Machine learning modelCount rank ${all.modelRank[top]} of 812`);
+  await expect(page.getByRole("heading", { name: "Forecast for December 2026" })).toBeVisible();
+  await expect(page.locator(".expect")).toHaveText(`About ${Math.round(all.average[top])} recorded incidents expected in December 2026, this month`);
+  await expect(page.locator(".best").first()).toHaveText(`${one(all.average[top])}12-month averageRecommendedRank 1 of 812`);
+  await expect(page.locator(".pair > div").nth(1)).toHaveText(`${one(now.model[top])}Machine learning modelRank ${now.modelRank[top]} of 812`);
+});
+
+test("opens on the reader's month, and the nearest forecast outside that", async ({ page }) => {
+  expect(ahead(r)).toHaveLength(6);
+  for (const [date, words] of [["2026-10-05", "November 2026"], ["2027-01-31", "January 2027"], ["2027-09-01", "April 2027"]]) {
+    await page.clock.setFixedTime(`${date}T12:00:00Z`);
+    await page.goto("/");
+    await page.reload();
+    await expect(page.getByRole("heading", { name: `Forecast for ${words}` })).toBeVisible();
+  }
+  await expect(page.getByText("the latest when this was made")).toBeVisible(); // long after the data, it no longer claims to be up to date
+  expect(opening(r, "2027-01")).toBe("2027-01");
+});
+
+test("another month changes the model's figures and keeps the average", async ({ page }) => {
+  await open(page);
+  for (const m of ahead(r)) {
+    await page.getByRole("combobox", { name: "Month" }).selectOption(m);
+    const f = forecastFor(r, "all", m)!;
+    await expect(page.locator(".pair b")).toHaveText([one(f.average[top]), one(f.model[top])]);
+  }
+  await expect(page.getByRole("heading", { name: "Forecast for April 2027" })).toBeVisible();
+  await go(page, "Machine learning"); // the chosen month is kept
+  await expect(page.getByText("Incidents forecast for April 2027.")).toBeVisible();
+});
+
+test("a location picks a square, and one outside the map is explained", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 54.7865, longitude: -1.5273 });
+  await open(page);
+  await page.getByRole("button", { name: "Use my location" }).click();
+  await expect(panel(page).getByRole("heading", { level: 3 })).toHaveText("Near Belmont, square Z12");
+  await context.setGeolocation({ latitude: 51.5, longitude: -0.1 });
+  await page.getByRole("button", { name: "Use my location" }).click();
+  await expect(page.getByText("You are outside the area this map covers.")).toBeVisible();
 });
 
 test("every forecast type shows both figures", async ({ page }) => {
   await open(page);
   for (const t of r.types.filter((x) => x.forecast)) {
     await type(page, t.name);
-    const f = r.forecasts[t.name];
+    const f = forecastFor(r, t.name, NOW)!;
     await expect(page.locator(".pair b")).toHaveText([one(f.average[top]), one(f.model[top])]);
-    await expect(page.getByText(`${f.level.filter((l) => l === 2).length} squares marked for extra care`)).toBeVisible();
+    await expect(page.getByText(`${f.level.filter((l) => l === 2).length} squares have the highest counts`)).toBeVisible();
   }
-});
-
-test("says where the model's counts run low", async ({ page }) => {
-  await open(page);
-  const low = panel(page).getByText("The model's count is probably too low here.");
-  await expect(low).toContainText(`it forecast ${Math.round(r.tests.learning.counts[0].model * 100)} incidents for every 100 recorded`);
-  await type(page, "Shoplifting"); // a single type uses the first version, which this was not measured on
-  await expect(low).toHaveCount(0);
-  await type(page, "All types except drugs and weapons");
-  await expect(low).toBeVisible();
-  await find(page, "square Z12");
-  await expect(low).toHaveCount(0);
 });
 
 test("the machine learning forecast can be put on the map, and the average stays recommended", async ({ page }) => {
   await open(page);
   expect(levels(all.averageRank, all.average)).toEqual(all.level); // the same rule as the pipeline
   await expect(page.getByLabel("Forecast by").locator("option:checked")).toHaveText("12-month average (recommended)");
-  const picks = levels(all.modelRank, all.model, LEAST).map((l) => l === 2);
+  const picks = levels(now.modelRank, now.model, LEAST).map((l) => l === 2);
   await page.getByLabel("Forecast by").selectOption("Machine learning model");
-  await expect(page.getByText(`The model picked ${picks.filter(Boolean).length} squares for its highest 5%. The 12-month average also marks ${picks.filter((p, c) => p && all.level[c] === 2).length} of them`)).toBeVisible();
-  await expect(page.getByText("for extra care. The model won 33 of 48 test months, but its lead could be luck, so the average is recommended.")).toBeVisible();
+  await expect(page.getByText(`The model picked ${picks.filter(Boolean).length} squares for its highest 5%. The 12-month average also puts ${picks.filter((p, c) => p && all.level[c] === 2).length} of them`)).toBeVisible();
+  const { verdict } = r.tests.learning.ahead.tests[1]; // December is two months ahead
+  await expect(page.getByText(`in its highest 5%. This far ahead the model won ${verdict.wins} of 48 test months`)).toBeVisible();
   await expect(page.locator(".key")).toContainText("Model's highest 5%");
-  await expect(page.locator(".key")).not.toContainText("Extra care");
+  await expect(page.locator(".key")).not.toContainText("Highest counts");
   await expect(page.locator(".best").first()).toContainText("Recommended");
   await go(page, "Table");
   await expect(page.getByRole("columnheader", { name: "Model rank" })).toHaveAttribute("aria-sort", "ascending");
-  await expect(page.locator("tbody tr").first()).toContainText(r.squares[all.modelRank.indexOf(1)].ref);
+  await expect(page.locator("tbody tr").first()).toContainText(r.squares[now.modelRank.indexOf(1)].ref);
   const only = picks.findIndex((p, c) => p && all.level[c] !== 2 && all.average[c] > 0);
   while (!(await page.getByRole("button", { name: new RegExp(`, ${r.squares[only].ref}$`) }).count())) await page.getByRole("button", { name: "Show 50 more" }).click();
   await page.getByRole("button", { name: new RegExp(`, ${r.squares[only].ref}$`) }).click();
@@ -101,7 +128,7 @@ test("the model's map, key, note and table agree for every type", async ({ page 
   await page.getByLabel("Forecast by").selectOption("Machine learning model");
   for (const t of r.types.filter((x) => x.forecast)) {
     await type(page, t.name);
-    const f = r.forecasts[t.name], level = levels(f.modelRank, f.model, LEAST);
+    const f = forecastFor(r, t.name, NOW)!, level = levels(f.modelRank, f.model, LEAST);
     expect(level.some((l, c) => l > 0 && f.model[c] < LEAST)).toBe(false);
     await expect(page.getByText(`The model picked ${level.filter((l) => l === 2).length} squares for its highest 5%`)).toBeVisible();
     await go(page, "Table");
@@ -109,11 +136,8 @@ test("the model's map, key, note and table agree for every type", async ({ page 
     await go(page, "Map");
     await expect(page.getByText("Single incident types use the first version of the model.")).toBeVisible();
     await expect(page.locator(".pair .mod")).toContainText("Machine learning model, first version");
-    // The page must not say the model never won where the results say it did.
-    const lead = r.tests.older.leads[t.name]?.result;
-    await expect(page.getByText("did not win enough test months to beat the average")).toHaveCount(lead ? 0 : 1);
-    await expect(page.getByText("On older months the model beat the 12-month average for this type")).toHaveCount(lead === "model" ? 1 : 0);
-    await expect(page.getByText("older months did not confirm it")).toHaveCount(lead && lead !== "model" ? 1 : 0);
+    const won = r.tests.learning.ahead.types[t.name].find((x) => x.lead === 2)!.wins;
+    await expect(page.getByText(`This far ahead it won ${won} of 12 test months for this type`)).toBeVisible();
   }
 });
 
@@ -121,7 +145,7 @@ test("explains what the model learned from", async ({ page }) => {
   await open(page);
   await go(page, "Machine learning");
   const part = page.getByRole("region", { name: "How the machine learning works" });
-  const { examples, trees, inputs, growing, final } = r.tests.learning;
+  const { examples, trees, inputs, final } = r.tests.learning, growing = r.tests.learning.ahead.growing[NOW];
   await expect(part).toContainText(`${examples.toLocaleString("en-GB")} examples`);
   await expect(part).toContainText(`${trees} small decision trees`);
   // The scores are the full model's, less what each input was worth.
@@ -130,14 +154,14 @@ test("explains what the model learned from", async ({ page }) => {
   await expect(inputsPart.locator(".bar-row").nth(1)).toHaveText(`${inputs[0].name}${((full - inputs[0].drop) * 100).toFixed(1)}%`);
   // The growing forecast is the chosen square's own, and ends at the figure on the map.
   const grow = page.getByRole("region", { name: "Watch a forecast take shape" });
-  await expect(grow.locator(".bar-row b")).toHaveText(growing.forecast.map((f) => one(f[top])));
+  await expect(grow.locator(".bar-row b")).toHaveText([...growing.map((f) => one(f[top])), one(now.model[top])]);
   await grow.getByRole("combobox").fill("Belmont");
   await page.keyboard.press("Enter");
   const belmont = r.squares.findIndex((q) => q.ref === "Z12");
   await expect(grow.getByRole("heading", { name: "Near Belmont, square Z12" })).toBeVisible();
-  await expect(grow.locator(".bar-row b")).toHaveText(growing.forecast.map((f) => one(f[belmont])));
+  await expect(grow.locator(".bar-row b")).toHaveText([...growing.map((f) => one(f[belmont])), one(now.model[belmont])]);
   await go(page, "Map");
-  await expect(page.locator(".pair b").nth(1)).toHaveText(one(all.model[belmont]));
+  await expect(page.locator(".pair b").nth(1)).toHaveText(one(now.model[belmont]));
 });
 
 test("no forecast is shown for drugs, weapons or sparse types", async ({ page }) => {
@@ -225,7 +249,7 @@ test("the table sorts and can list every square", async ({ page }) => {
   await go(page, "Table");
   await page.getByRole("button", { name: "Model", exact: true }).click();
   await expect(page.getByRole("columnheader", { name: "Model", exact: true })).toHaveAttribute("aria-sort", "descending");
-  await expect(page.locator("tbody tr").first().locator("td").nth(3)).toHaveText(one(Math.max(...all.model)));
+  await expect(page.locator("tbody tr").first().locator("td").nth(3)).toHaveText(one(Math.max(...now.model)));
   await page.getByLabel(/Include squares/).check();
   await expect(page.getByText("Showing 20 of 812 squares.")).toBeVisible();
 });
@@ -315,7 +339,7 @@ test("uses the agreed wording", async ({ page }) => {
     expect(here).toContain("contains public sector information"); // the licence asks for this wherever the figures are
     text += here;
   }
-  for (const word of ["dangerous", "avoid", "hotspot", "next month"]) expect(text).not.toContain(word);
+  for (const word of ["dangerous", "avoid", "hotspot", "next month", "extra care"]) expect(text).not.toContain(word);
   for (const words of ["not a durham constabulary service", "not your personal risk", "openstreetmap contributors"]) expect(text).toContain(words);
 });
 
@@ -351,7 +375,7 @@ test("choices are kept while moving between pages, and each page has its own add
   await expect(page.getByLabel("Forecast by")).toHaveValue("model");
   await page.goBack(); // the map, which the table is reached from
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 2, name: "Machine learning is ahead, but not proven" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 2, name: "Machine learning wins sometimes, but not at every distance" })).toBeFocused();
   await page.goto("/#learning");
   await page.reload();
   await expect(page.getByRole("heading", { level: 2, name: "How the machine learning works" })).toBeVisible();
@@ -361,12 +385,12 @@ test("each page carries its own caveats", async ({ page }) => {
   await page.goto("/#table");
   const main = page.getByRole("main");
   await expect(main).toContainText("not your personal risk");
-  await expect(main).toContainText("Extra care marks the highest 5% of squares");
+  await expect(main).toContainText("Highest counts marks the top 5% of squares");
   await page.getByLabel("Forecast by").selectOption("Machine learning model");
   await expect(main).toContainText("so the average is recommended");
   await expect(main).toContainText("not your personal risk");
   await page.goto("/#learning");
-  await expect(main).toContainText("the lead could be luck, so this site recommends the average");
+  await expect(main).toContainText("it has no proven lead, so this site recommends the average");
 });
 
 test("coming back to the table finds it as it was left", async ({ page }) => {
@@ -399,7 +423,7 @@ test("the map keeps its place, and an abandoned move is forgotten", async ({ pag
   await go(page, "Table");
   await expect(page.locator("tbody tr")).toHaveCount(20);
   await page.evaluate(() => { document.querySelectorAll<HTMLElement>("tbody th button")[5].click(); location.hash = "results"; }); // before the map is ready
-  await expect(page.getByRole("heading", { level: 2, name: /ahead, but not proven/ })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 2, name: /not at every distance/ })).toBeFocused();
   await go(page, "Map");
   await expect(page.locator(".map")).toHaveAttribute("data-state", "ready");
   await expect(title).not.toBeFocused();
@@ -517,7 +541,10 @@ test("the results open with the verdict and agree with the test figures", async 
   await expect(page.locator(".stat").nth(2)).toContainText("anywhere from −0.2 to +0.8");
   await expect(page.locator(".rule em")).toHaveText(["Met", "Not met"]);
   await expect(page.locator("svg.months rect:not(.hit)")).toHaveCount(48 - final.verdict.ties);
+  const far = r.tests.learning.ahead.tests.slice(1);
+  await expect(page.locator(".far tbody tr")).toHaveText(far.map((t) => `${t.lead} months ahead${pct(t.average)}${pct(t.model)}${t.verdict.wins} of 48${t.verdict.result === "better" ? "Yes" : "No"}`));
   await page.getByText("The first version of the model", { exact: true }).click();
+  await page.getByText("Compared with other methods", { exact: true }).click();
   for (const { verdict: v } of [final, recent, older]) await expect(page.getByText(`Model won ${v.wins}, tied ${v.ties}, lost ${v.losses}. It needed ${v.needed} wins`)).toBeVisible();
   await expect(page.locator(".yard .bar-row")).toHaveCount(Object.keys(final.share).length + 2);
   // A miss is a busiest square nobody highlighted; a false alarm is a highlight that was not among the busiest.
@@ -543,7 +570,7 @@ test("the range check names its own months, not the model's", async ({ page }) =
 
 test("the likely range is shown only where there is enough to go by", async ({ page }) => {
   await open(page);
-  const a = Math.round(all.average[top] * 12) / 12, b = r.tests.older.ranges.types.all.at(-1)!;
+  const a = Math.round(all.average[top] * 12) / 12, b = r.tests.learning.ahead.ranges[NOW].all.bands.at(-1)!;
   await expect(panel(page)).toContainText(`Likely range: ${Math.ceil(a + b.low * Math.sqrt(a))} to ${Math.floor(a + b.high * Math.sqrt(a))}.`);
   const quiet = all.average.findIndex((v) => v > 0 && v < 1);
   await find(page, `square ${r.squares[quiet].ref}`);

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { ALL, byMonth, inside, live, loadRelease, rank, steps, total, type Forecast, type Method, type Release, type Verdict } from "./data";
+import { ALL, byMonth, inside, live, loadRelease, steps, total, type Forecast, type Method, type Release } from "./data";
 import { Accounts, Changes } from "./Admin";
 import { CrimeMap, type Camera } from "./CrimeMap";
 import { blank, fill, Log } from "./Log";
 import { MapGuard } from "./MapGuard";
 import { Panel } from "./Panel";
-import { LEAST, levels } from "./levels";
+import { ahead, forecastFor, LEAST, levels, opening, today, rank } from "./levels";
 import { Facts } from "./Facts";
 import { Learning } from "./Learning";
 import { Results } from "./Results";
@@ -37,7 +37,7 @@ const fromAddress = (): PageName => {
 };
 
 /** What the reader has chosen on the map and table. Kept here so that it survives a visit to another page. */
-type Look = { wanted: View; method: Method; type: string; period: string; cell: number | null; move: boolean; focus: boolean; table: TableState | null };
+type Look = { wanted: View; method: Method; type: string; period: string; ahead: string | null; cell: number | null; move: boolean; focus: boolean; table: TableState | null };
 
 export function App() {
   const [release, setRelease] = useState<Release | null>(null);
@@ -48,7 +48,7 @@ export function App() {
   const [unsure, setUnsure] = useState(false); // the server could not say who is signed in
   const now = useRef<User | null | undefined>(user);
   const turn = useRef(0);
-  const [look, setLook] = useState<Look>({ wanted: "forecast", method: "average", type: ALL, period: "year", cell: null, move: false, focus: false, table: null });
+  const [look, setLook] = useState<Look>({ wanted: "forecast", method: "average", type: ALL, period: "year", ahead: null, cell: null, move: false, focus: false, table: null });
   const camera = useRef<Camera | null>(null); // where the map was left
   const [form, setForm] = useState(() => fill(blank())); // the log entry being typed
   const typist = useRef<string | null>(null); // and who is typing it
@@ -147,7 +147,7 @@ export function App() {
         <div className="in">
           <div>
             <h1>Lantern Durham</h1>
-            <p className="wide">See where police-recorded incidents cluster in Durham City, with a forecast for the month ahead.</p>
+            <p className="wide">Where recorded incidents cluster in Durham City, this month and in the months ahead.</p>
           </div>
           <p>Independent project. Not a Durham Constabulary service. Emergency 999, non-emergency 101.</p>
         </div>
@@ -179,7 +179,7 @@ export function App() {
           setForm((f) => (!f.editing && f.draft.square === release.squares[c].ref ? f : fill({ ...(f.editing ? blank() : f.draft), square: release.squares[c].ref })));
           location.hash = "log";
         } : undefined} />}
-        {release && open === "learning" && <Learning r={release} cell={look.cell ?? release.forecasts[ALL].averageRank.indexOf(1)} onPick={(c) => setLook((l) => ({ ...l, cell: c, move: true }))} />}
+        {release && open === "learning" && <Learning r={release} when={look.ahead ?? opening(release)} cell={look.cell ?? release.forecasts[ALL].averageRank.indexOf(1)} onPick={(c) => setLook((l) => ({ ...l, cell: c, move: true }))} />}
         {release && open === "results" && <Results r={release} />}
         {open === "about" && <About />}
         {!release && open !== "about" && (isTab(open) || open === "log") && (
@@ -223,7 +223,9 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
   }, [focus, tab]);
 
   const info = r.types.find((t) => t.name === type);
-  const forecast = r.forecasts[type];
+  const months = useMemo(() => ahead(r), [r]);
+  const due = look.ahead ?? opening(r);
+  const forecast = useMemo(() => forecastFor(r, type, due), [r, type, due]);
   const view: View = forecast ? wanted : "recorded";
   const history = useMemo(() => byMonth(r, type), [r, type]);
   const recorded = useMemo(
@@ -234,10 +236,10 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
   const byModel = view === "forecast" && method === "model";
   const shade = useMemo(
     () => (view === "forecast"
-      ? (byModel ? modelLevel : forecast.level).map((l, c) => (l ? l + 1 : forecast[method][c] >= (byModel ? LEAST : Number.MIN_VALUE) ? 1 : 0))
+      ? (byModel ? modelLevel : forecast!.level).map((l, c) => (l ? l + 1 : forecast![method][c] >= (byModel ? LEAST : Number.MIN_VALUE) ? 1 : 0))
       : recorded.map((v) => edges.filter((e) => v >= e).length)), [view, forecast, recorded, edges, method, byModel, modelLevel]);
 
-  const { forecastMonth, lastMonth } = r.version;
+  const { lastMonth } = r.version;
   const typeName = type === ALL ? "all types except drugs and weapons" : lower(type);
   const when = period === "year" ? `the 12 months to ${month(lastMonth)}` : month(period);
 
@@ -250,8 +252,8 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
   const notes = (
     <>
       {view === "forecast" && (byModel
-        ? <ModelNote f={forecast} level={modelLevel} lead={r.tests.older.leads[type]?.result} final={type === ALL ? r.tests.learning.final.verdict : undefined} />
-        : <ShadingNote f={forecast} month={month(lastMonth)} />)}
+        ? <ModelNote r={r} f={forecast!} level={modelLevel} type={type} distance={months.indexOf(due)} />
+        : <ShadingNote f={forecast!} month={month(lastMonth)} />)}
     </>
   );
 
@@ -259,12 +261,14 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
     <>
       <section className="band" aria-labelledby="view-title">
         <div className="in">
+          <div className="heading">
           <h2 id="view-title">
-            {view === "forecast" ? `Forecast for ${month(forecastMonth)}` : `Recorded incidents, ${when}`}
+            {view === "forecast" ? `Forecast for ${month(due)}` : `Recorded incidents, ${when}`}
           </h2>
           <p>{view === "forecast"
-            ? `Made from police data to ${month(lastMonth)}.`
+            ? `${due === today() ? "This month. " : ""}Based on police data to ${month(lastMonth)}, ${late(lastMonth) ? "the latest when this was made" : "the latest published"}.`
             : `${plural(recorded.reduce((a, b) => a + b, 0), "incident")} in the squares, for ${typeName}.`}</p>
+          </div>
           <div className="bar">
             <div role="group" aria-label="Which figures to show" className="seg">
               <button aria-pressed={view === "forecast"} disabled={!forecast} onClick={() => change({ wanted: "forecast" })}>Forecast</button>
@@ -272,8 +276,15 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
             </div>
             <a className="swap" href={tab === "map" ? "#table" : "#"}><span className="sr">Show as a </span>{tab === "map" ? "Table" : "Map"}</a>
             <button className="filters" aria-expanded={filters} aria-controls="filters" onClick={() => setFilters(!filters)}>{filters ? "Hide filters" : "Filters"}</button>
-            <p className="chosen m">{view === "forecast" ? (byModel ? "Machine learning model" : "12-month average (recommended)") : period === "year" ? "Last 12 months" : month(period)}, {typeName}</p>
+            <p className="chosen m">{view === "forecast" ? `Police data to ${month(lastMonth)}, ${byModel ? "machine learning model" : "12-month average (recommended)"}` : period === "year" ? "Last 12 months" : month(period)}, {typeName}</p>
             <div id="filters" className={filters ? "open" : ""}>
+            {view === "forecast" && (
+              <label>Month
+                <select value={due} onChange={(e) => change({ ahead: e.target.value })}>
+                  {months.map((m) => <option key={m} value={m}>{month(m)}{m === today() ? " (this month)" : ""}</option>)}
+                </select>
+              </label>
+            )}
             {view === "forecast" && (
               <label>Forecast by
                 <select value={method} onChange={(e) => change({ method: e.target.value as Method })}>
@@ -307,14 +318,14 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
           )}
           {tab === "map" && <div className={roomy ? "tool fit" : "tool"}>
             <div>
-              <Search r={r} onPick={open} />
+              <Search r={r} onPick={open} locate />
               <p className="caveat"><b>Counts, not your personal risk.</b> Busy places record more.</p>
               <MapGuard><CrimeMap free={roomy} r={r} camera={camera} shade={shade} view={view} cell={cell} move={move} onMoved={() => change({ move: false })} onPick={(c) => change({ cell: c })} /></MapGuard>
               <div className="peek" key={cell} ref={card} tabIndex={-1} role="group" aria-label={place(r, cell)}>
                 <div>
                   <b>{place(r, cell)}</b>
                   {view === "forecast"
-                    ? <><span>12-month average <b>{number(forecast.average[cell])}</b> (recommended)</span><span>Machine learning model <b>{number(forecast.model[cell])}</b></span></>
+                    ? <><span>12-month average <b>{number(forecast!.average[cell])}</b> (recommended)</span><span>Machine learning model <b>{number(forecast!.model[cell])}</b></span></>
                     : <span>{plural(recorded[cell], "incident")}, {when}</span>}
                 </div>
                 <button onClick={() => heading.current?.focus()}>Details</button>
@@ -323,7 +334,7 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
               {!roomy && <>{notes}<Facts r={r} /></>}
             </div>
             <div className="side" ref={side} {...(roomy && { tabIndex: 0, role: "group", "aria-label": "About this square and the map" })}>
-            <Panel ref={heading} r={r} cell={cell} type={type} forecast={forecast} modelLevel={modelLevel} history={history} onLog={onLog} />
+            <Panel ref={heading} r={r} cell={cell} type={type} when={due} forecast={forecast} modelLevel={modelLevel} history={history} onLog={onLog} />
               {roomy && <>{notes}<Facts r={r} /><Credit /></>}
             </div>
           </div>}
@@ -332,12 +343,12 @@ function Explorer({ r, tab, look, setLook, camera, onLog }: ExplorerProps) {
             <p className="caveat"><b>Counts, not your personal risk.</b> Busy places record more. Choose a square to see it on the map.</p>
             {view === "forecast" && <p className="m">{byModel
               ? "Highest 5% and next 10% are the squares the model ranks at the top."
-              : "Extra care marks the highest 5% of squares, and be aware the next 10%."}</p>}
+              : "Highest counts marks the top 5% of squares, and high count the next 10%."}</p>}
             {notes}
             <Facts r={r} />
-            <SquareTable key={view + method} saved={look.table} save={(table) => change({ table })} r={r} view={view} forecast={forecast} modelLevel={byModel ? modelLevel : undefined} recorded={recorded} recordedRank={recordedRank} history={history}
+            <SquareTable key={view + method + due} saved={look.table} save={(table) => change({ table })} r={r} view={view} forecast={forecast} modelLevel={byModel ? modelLevel : undefined} recorded={recorded} recordedRank={recordedRank} history={history}
               cell={cell} onPick={open} caption={view === "forecast"
-                ? `Forecast incidents in ${month(forecastMonth)}, ${typeName}${byModel ? ", ordered by the machine learning model" : ""}` : `Recorded incidents in ${when}, ${typeName}`} />
+                ? `Forecast incidents in ${month(due)}, ${typeName}${byModel ? ", ordered by the machine learning model" : ""}` : `Recorded incidents in ${when}, ${typeName}`} />
           </>}
         </div>
       </section>
@@ -349,7 +360,7 @@ function Key({ view, byModel, edges, max }: { view: View; byModel: boolean; edge
   const items = byModel
     ? [["f3", "Model's highest 5% of squares"], ["f2", "Next 10%"], ["f1", "Lower forecast"], ["f0", "Under 0.1 incidents"]]
     : view === "forecast"
-    ? [["f3", "Extra care: highest 5% of squares"], ["f2", "Be aware: next 10%"], ["f1", "Lower count"], ["f0", "None in 12 months"]]
+    ? [["f3", "Highest counts: top 5% of squares"], ["f2", "High count: next 10%"], ["f1", "Lower count"], ["f0", "None in 12 months"]]
     : [...edges.map((e, i) => {
         const top = i + 1 < edges.length ? edges[i + 1] - 1 : max;
         return [`r${i + 1}`, top > e ? `${e} to ${top}` : `${e}`];
@@ -357,16 +368,23 @@ function Key({ view, byModel, edges, max }: { view: View; byModel: boolean; edge
   return <ul className="key" aria-label="Map key">{items.map(([c, t]) => <li key={c}><i className={c} aria-hidden="true" />{t}</li>)}</ul>;
 }
 
-function ModelNote({ f, level, lead, final }: { f: Forecast; level: number[]; lead?: string; final?: Verdict }) {
+/** Police publish a month about two months after it ends. Much later than that, newer data is out and this copy has not been updated. */
+const late = (last: string) => { const [y, m] = last.split("-").map(Number), [Y, M] = today().split("-").map(Number); return (Y - y) * 12 + M - m > 3; };
+
+function ModelNote({ r, f, level, type, distance }: { r: Release; f: Forecast; level: number[]; type: string; distance: number }) {
   const picks = level.filter((l) => l === 2).length;
   const both = level.filter((l, c) => l === 2 && f.level[c] === 2).length;
   const target = Math.round(level.length * 0.05);
+  const { verdict } = r.tests.learning.ahead.tests[distance], lead = r.tests.older.leads[type]?.result;
+  const single = r.tests.learning.ahead.types[type]?.find((t) => t.lead === distance + 1);
   return (
     <p className="m">
-      The model picked {plural(picks, "square")} for its highest 5%{picks < target && `, fewer than the usual ${target} because it leaves out ties and forecasts under 0.1`}. The 12-month average also marks {both} of them for extra care.{" "}
-      {!final && "Single incident types use the first version of the model. "}
-      {final
-        ? `The model won ${final.wins} of ${final.months} test months, but its lead could be luck, so the average is recommended.`
+      The model picked {plural(picks, "square")} for its highest 5%{picks < target && `, fewer than the usual ${target} because it leaves out ties and forecasts under 0.1`}. The 12-month average also puts {both} of them in its highest 5%.{" "}
+      {type !== ALL && "Single incident types use the first version of the model. "}
+      {type === ALL
+        ? `This far ahead the model won ${verdict.wins} of ${verdict.months} test months${verdict.gap <= 0 ? ", no better than the average, so the average is recommended." : verdict.result !== "better" ? ", but its lead could be luck, so the average is recommended." : ", a proven lead. The average stays recommended because the model has not proved better at every distance."}`
+        : single
+        ? `This far ahead it won ${single.wins} of 12 test months for this type${single.wins > 6 ? ", too few months to prove a lead" : ""}, so the average is recommended.`
         : lead === "model"
         ? "On older months the model beat the 12-month average for this type, but a plain average of all earlier months did as well, so the average is still recommended."
         : lead
@@ -376,14 +394,14 @@ function ModelNote({ f, level, lead, final }: { f: Forecast; level: number[]; le
   );
 }
 
-function ShadingNote({ f, month }: { f: NonNullable<Release["forecasts"][string]>; month: string }) {
+function ShadingNote({ f, month }: { f: Forecast; month: string }) {
   const care = f.average.filter((_, c) => f.level[c] === 2);
   const some = f.average.filter((v) => v > 0).length;
   const target = Math.round(f.average.length * 0.05);
   const least = Math.round(Math.min(...care) * 12);
   return (
     <p className="m">
-      {plural(care.length, "square")} marked for extra care
+      {plural(care.length, "square")} {care.length === 1 ? "has" : "have"} the highest counts
       {care.length < target && (some <= target
         ? `, fewer than the usual ${target} because no other square recorded any`
         : `, fewer than the usual ${target} because the next squares are tied and picking some would be arbitrary`)}.

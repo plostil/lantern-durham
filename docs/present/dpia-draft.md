@@ -29,8 +29,9 @@ It covers two different situations:
 1. The project downloads street-level crime files from data.police.uk. Police have already replaced each location with a nearby map point.
 2. The original files, which include crime IDs, street names and outcomes, stay unchanged on the computer that runs the project. They are not in the code repository or on the website. The working copy keeps one row for each incident, with its month, location, neighbourhood code and type.
 3. It adds up incidents by 250 m square, month and type. No individual records reach the website or its database, only these totals and figures worked out from them. Where most of a square's recent incidents sit on the map point of a prison, hospital or police station, the site says so and gives the percentage.
-4. A model and a 12-month average each forecast next month's total for each square.
+4. A model and a 12-month average each forecast a total for each square, for each of the six months after the data ends.
 5. Separately, people with a demo account can add invented entries to a shared log: a type, a date and a square. There is no box for notes.
+6. A visitor can press **Use my location**. The browser asks permission first, and the position is used on the visitor's own device to pick a square. It is not sent to the website or stored.
 
 ## Is there personal data in the figures?
 

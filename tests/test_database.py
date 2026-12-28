@@ -18,7 +18,7 @@ from lantern_app.database import MIGRATIONS, LoadError, load, main, migrate
 from lantern_app.server import create_app, serve
 
 DATA = json.loads((config.WEB_DATA / "release.json").read_text(encoding="utf-8"))
-TABLES = ["squares", "model_versions", "crime_types", "monthly_counts", "forecasts", "square_sites", "places", "test_results"]
+TABLES = ["squares", "model_versions", "crime_types", "monthly_counts", "forecasts", "square_sites", "places", "test_results", "later_forecasts"]
 
 
 def rows(dsn):
@@ -56,13 +56,16 @@ def unknown_type(d): d["counts"]["Loitering"] = [[0, 0, 1]]
 def counted_twice(d): d["counts"]["Burglary"].append(d["counts"]["Burglary"][0])
 def missing_part(d): del d["tests"]
 def extra_part(d): d["notes"] = "Not stored anywhere, so reading back would lose it"
+def later_month_missing(d): del d["forecasts"]["all"]["later"][list(d["forecasts"]["all"]["later"])[1]]
+def later_square_missing(d): next(iter(d["forecasts"]["Burglary"]["later"].values())).pop()
+def later_negative(d): next(iter(d["forecasts"]["all"]["later"].values()))[3] = -1
 def infinite(d): d["forecasts"]["all"]["average"][0] = float("inf")
 def missing_forecast(d): del d["forecasts"]["Burglary"]
 def wrong_kind(d): d["counts"] = []
 def one_square_more(d):
     d["squares"].append({"ref": "Z99", "near": "nowhere"})
     for f in d["forecasts"].values():
-        for v in f.values():
+        for v in [*(v for k, v in f.items() if k != "later"), *f["later"].values()]:
             v.append(0 if v is f["level"] else 1)
 def a_larger_grid(d):
     d["grid"]["rows"] += 1
@@ -74,6 +77,7 @@ def wrong_month(d): d["version"]["forecastMonth"] = d["version"]["lastMonth"]
 
 @pytest.mark.parametrize("spoil", [drop_a_square, forecast_drugs, hide_that_drugs_are_police_led, negative_count, unknown_square,
                                    unknown_type, counted_twice, missing_part, extra_part, wrong_month,
+                                   later_month_missing, later_square_missing, later_negative,
                                    infinite, missing_forecast, wrong_kind, one_square_more, a_larger_grid])
 def test_a_failed_load_leaves_the_old_figures(dsn, data, spoil):
     load(DATA, dsn)

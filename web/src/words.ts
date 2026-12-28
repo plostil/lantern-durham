@@ -5,10 +5,12 @@ export const month = (m: string) => `${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}
 export const shortMonth = (m: string) => `${MONTHS[+m.slice(5) - 1].slice(0, 3)} ${m.slice(0, 4)}`;
 export const number = (v: number) => (v === 0 ? "0" : v < 0.05 ? "under 0.1" : v.toFixed(1));
 export const percent = (v: number) => `${(v * 100).toFixed(1)}%`;
+/** A forecast as a visitor would say it. The exact figure is shown beside it. */
+export const about = (v: number) => (v === 0 ? "None" : v < 1 ? "Under 1" : `About ${Math.round(v)}`);
 export const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
 export const lower = (type: string) => type.charAt(0).toLowerCase() + type.slice(1);
 export const place = (r: Release, c: number) => `Near ${r.squares[c].near}, square ${r.squares[c].ref}`;
-export const LEVELS = ["Lower count", "Be aware", "Extra care"];
+export const LEVELS = ["Lower count", "High count", "Highest counts"];
 export const MODEL_LEVELS = ["Lower forecast", "Next 10%", "Highest 5%"];
 
 export const TIPS: Record<string, string> = {

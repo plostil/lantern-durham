@@ -5,6 +5,7 @@ export const Privacy = () => (
     <p>Lantern Durham is an independent portfolio project. It is not a Durham Constabulary service, and it has no advertising or visitor tracking.</p>
     <h3>If you only look at the map</h3>
     <p>This site sets no cookies and keeps no record of your visit. It loads nothing from other sites. The figures are published police counts for 250 m squares, with no names or case details.</p>
+    <p>If you press <b>Use my location</b>, your browser asks your permission first. Your position is used on your own device to choose a square. It is not sent to this site or kept.</p>
     <h3>If you sign in</h3>
     <p>The site keeps your username, a scrambled form of your password that cannot be read back, your log entries, and a record of changes you make, with the time. Other people who sign in can see the username beside your entries. Use a made-up username that does not identify you. No email address or real name is asked for.</p>
     <p>One cookie keeps you signed in for up to 12 hours. It is needed for signing in and has no other use.</p>

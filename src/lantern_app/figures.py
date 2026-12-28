@@ -18,6 +18,18 @@ def check(data):
     due = {"all"} | {t["name"] for t in data["types"] if t["forecast"]}
     if set(data["forecasts"]) != due:
         raise ValueError(f"forecasts missing or not expected: {', '.join(sorted(due ^ set(data['forecasts'])))}")
+    first, *more = [upcoming(data["version"]["forecastMonth"], i) for i in range(1 + len(data["forecasts"]["all"].get("later", {})))]
+    for name, f in data["forecasts"].items():
+        if list(f.get("later", {})) != more:
+            raise ValueError(f"the later forecasts for {name} do not follow on month by month from {first}")
+        if any(len(v) != expected for v in f.get("later", {}).values()):
+            raise ValueError(f"a later forecast for {name} does not cover every square")
+
+
+def upcoming(month, n):
+    """The month `n` months after this one."""
+    total = int(month[:4]) * 12 + int(month[5:]) - 1 + n
+    return f"{total // 12}-{total % 12 + 1:02d}"
 
 
 def day(month):
@@ -86,6 +98,11 @@ def write(conn, data):
                 for row in zip(range(len(data["squares"])), f["average"], f["model"], f["averageRank"], f["modelRank"], f["level"],
                                strict=True):
                     copy.write_row((version, None if name == "all" else name, *row))
+        with cur.copy("copy later_forecasts (version_id, crime_type, square_id, month, model) from stdin") as copy:
+            for name, f in data["forecasts"].items():
+                for month, values in f.get("later", {}).items():
+                    for cell, v in enumerate(values):
+                        copy.write_row((version, None if name == "all" else name, cell, day(month), v))
         cur.executemany("insert into square_sites values (%s, %s, %s, %s)",
                         [(version, c, *s["site"]) for c, s in enumerate(data["squares"]) if "site" in s])
         cur.executemany("insert into places values (%s, %s, %s, st_setsrid(st_makepoint(%s, %s), 4326))",
@@ -124,6 +141,9 @@ def read(conn, version):
         f = forecasts.setdefault(name, {k: [] for k in ("average", "model", "averageRank", "modelRank", "level")})
         for key, value in zip(f, row):
             f[key].append(value)
+    for name, month, values in q("""select coalesce(crime_type, 'all'), month, array_agg(model order by square_id)
+                                    from later_forecasts where version_id = %s group by 1, 2 order by 2"""):
+        forecasts[name].setdefault("later", {})[text(month)] = values
     return {
         "source": source,
         "version": {"forecastMonth": text(upcoming), "firstMonth": months[0], "lastMonth": months[-1], "recommended": recommended,

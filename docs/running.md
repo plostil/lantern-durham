@@ -15,8 +15,9 @@ npm run dev
 Open the address it prints. The site shows:
 
 - the forecast on a street map, by incident type. A switch shows either the 12-month average, which is recommended, or the machine learning model. For all types together that is the improved model. Single types use the first version, because the new one has only been tested on all types
+- a choice of month, from November 2026 to April 2027, opening on the month it is now
 - a likely range for each busier square, checked on months that played no part in setting it
-- a search for streets, areas and squares
+- a search for streets, areas and squares, and a button that finds the square you are in. Your position never leaves your device
 - how the model learns, one square's forecast as trees are added, and which inputs it relies on
 - recorded counts by crime type and month
 - details for each square, and a table with the same figures for keyboard and screen reader users
@@ -121,6 +122,8 @@ python -m lantern ranges
 `ranges` uses those months to work out how far real counts fall from the average. [docs/ranges.md](ranges.md) has the method.
 
 `python -m lantern improve search` and `improve final` repeat the test of the improved model on the search months and the final months, about five minutes each. `improve ahead` saved its forecast for the next month, and will not overwrite it. `improve explain` works out the figures on the Machine learning page.
+
+`improve further` repeats the test from two to six months ahead and saves those forecasts once, in about seven minutes. `improve describe` then works out the extra figures the site shows, in about a minute.
 
 Update the site's figures after `phase2`, `history` and `ranges`:
 

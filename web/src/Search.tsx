@@ -20,7 +20,7 @@ function streetList(r: Release, streets: GeoJSON.FeatureCollection): Found[] {
 }
 
 /** Type a street, an area or a square, and choose from the matches. */
-export function Search({ r, onPick, label = "Find a street, area or square" }: { r: Release; onPick: (cell: number) => void; label?: string }) {
+export function Search({ r, onPick, label = "Find a street, area or square", locate }: { r: Release; onPick: (cell: number) => void; label?: string; locate?: boolean }) {
   const id = useId();
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
@@ -61,6 +61,18 @@ export function Search({ r, onPick, label = "Find a street, area or square" }: {
   }, [showing, found]);
   useEffect(() => { list.current?.children[at]?.scrollIntoView({ block: "nearest" }); }, [at]);
 
+  const [told, setTold] = useState(""); // what came of asking where the reader is
+  /** The browser asks first. The position stays on this device: it only picks a square. */
+  function here() {
+    setTold("Finding you...");
+    navigator.geolocation.getCurrentPosition((p) => {
+      if (!alive.current) return;
+      const cell = cellAt(r, [p.coords.longitude, p.coords.latitude]);
+      setTold(cell === null ? "You are outside the area this map covers." : "");
+      if (cell !== null) onPick(cell);
+    }, () => { if (alive.current) setTold("Your location could not be read. Search for a street instead."); }, { timeout: 10_000 });
+  }
+
   function pick(f: Found) {
     setText("");
     setOpen(false);
@@ -69,6 +81,7 @@ export function Search({ r, onPick, label = "Find a street, area or square" }: {
   return (
     <div className="search" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <label htmlFor={id}>{label}</label>
+      <div className="find">
       <input id={id} role="combobox" aria-expanded={showing && found.length > 0} aria-controls={`${id}-list`} aria-autocomplete="list" autoComplete="off" spellCheck={false}
         aria-activedescendant={showing && found[at] ? `${id}-${at}` : undefined} value={text} placeholder="Street, area or square"
         onChange={(e) => { setText(e.target.value); setOpen(true); setAt(0); }} onFocus={() => setOpen(true)}
@@ -81,6 +94,8 @@ export function Search({ r, onPick, label = "Find a street, area or square" }: {
             setAt((at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length);
           }
         }} />
+      {locate && "geolocation" in navigator && <button type="button" onClick={here}>Use my location</button>}
+      </div>
       <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Matches" hidden={!showing || !found.length}>
         {showing && found.map((f, i) => (
           <li key={f.name + f.detail} id={`${id}-${i}`} role="option" aria-selected={i === at} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(f)}>
@@ -89,6 +104,7 @@ export function Search({ r, onPick, label = "Find a street, area or square" }: {
         ))}
       </ul>
       <div role="status">
+        {told && !showing && <p className="none">{told}</p>}
         {showing && (found.length ? <span className="sr">{found.length} {found.length === 1 ? "match" : "matches"}</span>
           : <p className="none">{ready === null ? "Street names are still loading." : ready ? "No match. Try a street or area in Durham City. Postcodes are not covered."
             : "Street names could not be loaded. Try an area, such as Belmont, or a square, such as L16."}</p>)}

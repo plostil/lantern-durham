@@ -2,7 +2,7 @@
 
 ## Goal
 
-A web app to present to Durham Constabulary (England). It maps recorded crime, forecasts which 250 m squares will see the most incidents next month, and suggests prevention steps for those places.
+A web app to present to Durham Constabulary (England). It maps recorded crime, forecasts which 250 m squares will see the most incidents, up to six months past the latest police data, and suggests prevention steps for those places.
 
 **Confirm first:** this plan assumes Durham, England. For Durham, North Carolina, the data source, map area, crime types, legal checks and emergency numbers all change.
 
@@ -24,7 +24,7 @@ A web app to present to Durham Constabulary (England). It maps recorded crime, f
 2. Leave drugs and weapons offences out of the default forecast. Those records partly reflect where police search.
 3. Always show the model beside the 12-month average. If the model does not win, use the average and say so.
 4. Label sample data as sample data on every screen that shows it.
-5. Say "extra care", not "avoid" or "dangerous".
+5. Label busy squares by their counts ("highest counts"), and never "avoid" or "dangerous". This was "extra care" until December 2026, which read as a personal warning.
 6. Show counts as counts. Do not call them risk per person without footfall or population data.
 7. Do not use Durham Constabulary's name or crest as if the app were theirs.
 8. Do not put real victim, suspect or witness details in the prototype.

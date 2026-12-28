@@ -13,7 +13,7 @@ const points = (v: number) => `${v < 0 ? "−" : "+"}${Math.abs(v * 100).toFixed
 const mean = (d: Monthly[]) => d.reduce((a, m) => a + m.model - m.average, 0) / d.length;
 
 export function Results({ r }: { r: Release }) {
-  const { recent, older, learning: { final, groups: ours, counts } } = r.tests;
+  const { recent, older, learning: { final, groups: ours, ahead } } = r.tests;
   const v = r.version, f = final.verdict;
   const top = Math.round(r.squares.length * 0.05);
   const won = Object.entries(older.leads).filter(([, v]) => v.result === "model").sort((a, b) => b[1].mean_gap - a[1].mean_gap);
@@ -22,16 +22,17 @@ export function Results({ r }: { r: Release }) {
   const hits = groups.reduce((a, g) => a + g.hits, 0);
   const yardsticks: [string, number][] = [["Best possible with hindsight", final.best],
     ...Object.entries(final.share).map(([k, s]) => [NAMES[k] ?? k, s] as [string, number]), [`Any ${top} squares at random`, top / r.squares.length]];
+  const near = ahead.tests[0].counts[0], shown = ahead.tests.slice(1), lags = shown.map((t) => t.average), spread = shown.flatMap((t) => [t.average, t.model]);
   const early = final.monthly.slice(0, 12), since = final.monthly.slice(12);
   return (
-    // The wording on this page describes a tie. A test fails if the result changes, so that it is rewritten.
-    <Page id="results-title" title="Machine learning is ahead, but not proven">
+    // The wording on this page describes a tie one month ahead and a mixed result further on. A test fails if either changes, so that it is rewritten.
+    <Page id="results-title" title="Machine learning wins sometimes, but not at every distance">
       <div className="stats">
         <div className="stat avg"><span>12-month average</span><b>{percent(final.share[AVERAGE])}</b><span>of incidents caught</span><strong>Recommended</strong></div>
         <div className="stat mod"><span>Machine learning model</span><b>{percent(final.share[MODEL])}</b><span>of incidents caught</span></div>
         <div className="stat"><span>Lead</span><b>{points(f.gap)}</b><span>points over {f.months} test months. It could be anywhere from {points(f.low)} to {points(f.high)}.</span></div>
       </div>
-      <p className="lead"><b>What the score means:</b> each method picks {top} squares, 5% of the map, before the month starts. About {Math.round(final.share[AVERAGE] * 100)} in every 100 incidents then happened inside them.</p>
+      <p className="lead"><b>What the score means:</b> these are for one month ahead. Each method picks {top} squares, 5% of the map, before the month starts. About {Math.round(final.share[AVERAGE] * 100)} in every 100 incidents then happened inside them.</p>
 
       <div className="cols">
         <section aria-labelledby="rule-title">
@@ -54,13 +55,26 @@ export function Results({ r }: { r: Release }) {
         </section>
       </div>
 
-      <section className="part" aria-labelledby="yard-title">
-        <h3 id="yard-title">Compared with other methods</h3>
-        <p>Share of incidents caught, {month(final.from)} to {month(final.to)}. Much of the space above the top methods is chance, which nothing can forecast.</p>
-        <div className="yard">{yardsticks.map(([name, s]) => (
-          <div key={name} className={`bar-row ${name === NAMES[AVERAGE] ? "avg" : name === NAMES[MODEL] ? "mod" : ""}`}>
-            <span>{name}</span><b>{percent(s)}</b><i aria-hidden="true"><u style={{ width: `${s * 100}%` }} /></i>
-          </div>))}</div>
+      <section className="part" aria-labelledby="far-title">
+        <h3 id="far-title">Does it still work further ahead?</h3>
+        <p>
+          Police data comes out about two months late, so forecasting the current month means looking two or more months ahead.
+          The model was proven better three to five months ahead, by up to {(Math.max(...shown.map((t) => t.verdict.gap)) * 100).toFixed(1)} points, and level at two and six. Both methods were tested at each distance, on the same {f.months} months. They caught {percent(Math.min(...spread))} to {percent(Math.max(...spread))} of
+          incidents{Math.min(...lags) < final.share[AVERAGE] ? `, against ${percent(final.share[AVERAGE])} for the average one month ahead` : ""}.
+        </p>
+        <div className="wrap">
+          <table className="far">
+            <thead><tr><th scope="col">Forecast</th><th scope="col">Average</th><th scope="col">Model</th><th scope="col">Months the model won</th><th scope="col">Proven better?</th></tr></thead>
+            <tbody>{shown.map((t) => (
+              <tr key={t.lead}>
+                <th scope="row">{t.lead} months ahead</th>
+                <td data-l="Average">{percent(t.average)}</td><td data-l="Model">{percent(t.model)}</td>
+                <td data-l="Months the model won">{t.verdict.wins} of {t.verdict.months}</td>
+                <td data-l="Proven better?">{t.verdict.result === "better" ? "Yes" : "No"}</td>
+              </tr>))}</tbody>
+          </table>
+        </div>
+        <p className="m">The site would recommend the model only if it were proven better at every distance. That rule was fixed before these tests were run. The leads are small, and testing five distances gives more chances of a lucky one.</p>
       </section>
 
       {groups.length > 0 && (
@@ -83,27 +97,36 @@ export function Results({ r }: { r: Release }) {
                 </tr>))}</tbody>
             </table>
           </div>
-          <p className="m">The table is for the recommended average, over the latest {recent.verdict.months} months. Groups use England's 2025 deprivation index, which is itself partly built from police-recorded crime.</p>
+          <p className="m">The table is for the recommended average one month ahead, over the latest {recent.verdict.months} months. Groups use England's 2025 deprivation index, which is itself partly built from police-recorded crime.</p>
           <p className="warning"><b>Never use a forecast to justify stopping or searching anyone.</b> It is about places, but it can still affect the people who live there.</p>
         </section>
       )}
 
-      <section className="part" aria-labelledby="limits-title">
-        <h3 id="limits-title">What these tests do not show</h3>
+      <h3 className="more-title">More about the tests</h3>
+      <details>
+        <summary>What these tests do not show</summary>
         <ul className="plain">
-          <li><b>Whether the model's counts are right.</b> The score is about picking squares. For those with {counts[0].from} or more incidents a month, the model forecast only {Math.round(counts[0].model * 100)} incidents for every 100 recorded. The average forecast {Math.round(counts[0].average * 100)}.</li>
+          <li><b>Whether the model's counts are right.</b> The score is about picking squares. The model's counts ran low in the busiest ones, so they are now corrected from its past forecasts. On later months that took them from {Math.round(near.model * 100)} to {Math.round(near.corrected * 100)} forecast for every 100 recorded, in squares with {near.from} or more a month. The correction never changes which squares are picked.</li>
           <li><b>Whether using it helps.</b> They measure forecasting, not whether acting on a forecast prevents anything.</li>
           <li><b>How much really happened.</b> They compare against recorded incidents. Many are never reported.</li>
           <li><b>Whether police record evenly.</b> If one area is recorded more closely, every method will repeat that.</li>
         </ul>
-      </section>
+      </details>
 
+      <details>
+        <summary>Compared with other methods</summary>
+        <p>Share of incidents caught, {month(final.from)} to {month(final.to)}. Much of the space above the top methods is chance, which nothing can forecast.</p>
+        <div className="yard">{yardsticks.map(([name, s]) => (
+          <div key={name} className={`bar-row ${name === NAMES[AVERAGE] ? "avg" : name === NAMES[MODEL] ? "mod" : ""}`}>
+            <span>{name}</span><b>{percent(s)}</b><i aria-hidden="true"><u style={{ width: `${s * 100}%` }} /></i>
+          </div>))}</div>
+      </details>
       <details>
         <summary>How the model was chosen and tested</summary>
         <ul className="plain">
           <li>Dozens of ideas were compared on {month(older.from)} to October 2022. One was chosen and published.</li>
-          <li>It was then scored once on the {f.months} later months, and has not been changed since.</li>
-          <li>Older methods had already been scored on those months, so they were not completely unseen. The forecast for {month(v.forecastMonth)} was saved before police published that month, so it will be.</li>
+          <li>It was then scored once on the {f.months} later months. How it picks squares has not been changed since.</li>
+          <li>Older methods had already been scored on those months, so they were not completely unseen. The forecasts from {month(v.forecastMonth)} on were saved before police published those months, so they will be.</li>
           <li>Against the average that favours recent months, the model won {final.fading.wins}, tied {final.fading.ties} and lost {final.fading.losses}. That lead is not proven either.</li>
         </ul>
       </details>

@@ -65,7 +65,7 @@ For the improved machine learning model over the same months, false alarms were 
 | Characteristic | How people could be affected | Evidence held | What a force would need |
 |---|---|---|---|
 | Age | Areas where many students or young people live or go out could be flagged more often | None | Census age profile of flagged and unflagged areas, and young people's views |
-| Disability | Extra care messages could put people off going out, or off using the hospital, whose square is one of the 41 flagged. Lighting and design work could help or hinder access | None | Views of disabled people's groups, and access checks on any design work |
+| Disability | Highlighted squares could put people off going out, or off using the hospital, whose square is one of the 41 flagged. Lighting and design work could help or hinder access | None | Views of disabled people's groups, and access checks on any design work |
 | Gender reassignment | Fear of hate crime, which the incident types used here don't show separately | None | Views of local LGBT+ groups, and the force's own hate crime records |
 | Pregnancy and maternity | None identified. Check changes to routes or services near health sites | None | Views of health services |
 | Race | Unequal recording or policing in the past could be carried into the forecast. More patrols could mean more stops | None. Leaving out drugs and weapons removes one known source | Census profile of flagged areas, and stop and search rates there before and after |
@@ -89,7 +89,7 @@ These are hopes. The project has no evidence that any of them would happen.
 
 - The forecast uses only the square, the month and past counts.
 - Drugs and weapons offences are left out, because the records partly show where police search.
-- The site says "extra care" and explains that counts are not personal risk.
+- The site says "highest counts", with no advice to stay away, and explains that counts are not personal risk.
 - It says the forecast is never grounds to stop or search anyone.
 - The simple average is recommended, because the model did not clearly beat it.
 
