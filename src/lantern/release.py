@@ -9,6 +9,7 @@ import sklearn
 
 from .config import (KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
 from . import improved
+from .ahead import LEADS, correct, type_forecast
 from .evaluate import by_type, slots
 from .loader import cell_of, raw_files, read_raw
 from .model import BENCHMARK, MAIN, forecast
@@ -88,6 +89,25 @@ def improved_forecast(average, upcoming):
     return saved["model"].to_numpy()
 
 
+def later_forecasts(average, last):
+    """The improved model for each month from one to six ahead, with its counts corrected. The order of the squares is as saved."""
+    saved = pd.read_csv(REPORTS / f"ahead_forecast_from_{last}.csv")
+    if not np.allclose(saved["average"], average, atol=1e-4):
+        raise RuntimeError("The saved later forecasts were made from other police files.")
+    tests = json.loads((REPORTS / "ahead.json").read_text())["tests"]
+    raw = {t["month"]: saved[f"model_{t['month']}"].to_numpy() for t in tests}
+    return raw, {t["month"]: correct(raw[t["month"]], t["correction"]) for t in tests}
+
+
+def ahead_tests():
+    """How well each distance did, and what the site needs to explain the later forecasts."""
+    r, site = (json.loads((REPORTS / f).read_text()) for f in ("ahead.json", "ahead_site.json"))
+    return {"from": r["from"], "to": r["to"],
+            "tests": [{k: t[k] for k in ("lead", "month", "average", "model", "verdict", "counts")} for t in r["tests"]],
+            "types": r["types"], "steps": site["steps"], "growing": site["growing"], "falseAlarms": site["falseAlarms"],
+            "ranges": site["ranges"]}
+
+
 def final_test():
     """The improved model's one final test, with every earlier method over the same months."""
     r = json.loads((REPORTS / "improve_final.json").read_text())
@@ -138,6 +158,13 @@ def build():
     if not np.allclose(saved["average_12_month"], average, atol=1e-4) or not np.allclose(saved["model"], first, atol=1e-4):
         raise RuntimeError("The saved forecast is out of date. Run `python -m lantern phase2` first.")
     final = final_test()
+    raw, ours = later_forecasts(average, months[-1])
+    if not np.allclose(raw[upcoming], improved_forecast(average, upcoming), atol=2e-4):
+        raise RuntimeError("One month ahead differs from the forecast saved first.")
+    later = [m for m in ours if m != upcoming]
+    longer = [*months, *ours]
+    rounded = lambda v: [round(float(x), 3) for x in v]
+    single = lambda t: {m: rounded(type_forecast(cube[t], longer, len(months), h)) for m, h in zip(later, LEADS[1:])}
     site = sites(read_raw(raw_files()), months)
     return {
         "source": {
@@ -158,13 +185,13 @@ def build():
                        g.sort_values(["cell", "month"])[["cell", "month", "incidents"]].itertuples(index=False)]
                    for t, g in some.groupby("crime_type")},
         # The improved model has been tested on all types together only, so single types keep the first model.
-        "forecasts": {"all": forecast_entry(average, improved_forecast(average, upcoming)),
-                      **{t: forecast_entry(*first_model(cube[t], months, upcoming)) for t in enough}},
+        "forecasts": {"all": {**forecast_entry(average, ours[upcoming]), "later": {m: rounded(ours[m]) for m in later}},
+                      **{t: {**forecast_entry(*first_model(cube[t], months, upcoming)), "later": single(t)} for t in enough}},
         # A place just outside the squares can still name the nearest ones, but there is nothing to go to.
         "places": [{"name": p.removeprefix("the ")[0].upper() + p.removeprefix("the ")[1:], "at": at}
                    for p, at in PLACES.items() if cell_of(*at) >= 0],
         "tests": {"recent": {**phase2, **monthly("backtest.csv")}, "older": {**history, **monthly("history_backtest.csv"), "ranges": ranges},
-                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final}},
+                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final, "ahead": ahead_tests()}},
     }
 
 
