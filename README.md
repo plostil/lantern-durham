@@ -6,7 +6,7 @@ A map that forecasts which parts of Durham City, England, will have the most rec
 
 It forecasts places, never people. This is an independent project, not a Durham Constabulary service.
 
-**How it was made:** I vibe coded this.
+**How it was made:** I vibe coded this. I had an original implementation, and Claude, an AI assistant, made it better.
 
 ## What it does
 
