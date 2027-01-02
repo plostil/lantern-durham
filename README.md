@@ -19,6 +19,8 @@ It forecasts places, never people. This is an independent project, not a Durham 
 
 **Sometimes, by a little, so the site still recommends a simple average.** One month ahead, the best model won in 33 of 48 test months, but by only 0.4 points on average, which is within the margin of error. Three to five months ahead it did beat the average, by 0.2 to 0.4 points. At two and six it tied. The rules for each test were written before scoring ([one month](docs/improve_protocol.md), [further ahead](docs/ahead_protocol.md)).
 
+The cleanest test is still to come: forecasts for November 2026 to April 2027 were saved before police published those months. They are [scored here](reports/live_results.md) as each month comes out, under [rules fixed beforehand](docs/live_protocol.md).
+
 ![Yearly results for the model and the 12-month average, and the gap for each crime type tested](reports/history.png)
 
 Read more: [one-page summary](reports/model_summary.md), [first test](reports/model_results.md), [108 older months](reports/history_results.md), [improved model](reports/improve_results.md), [further ahead](reports/ahead_results.md), [data quality](reports/data_quality.md).
