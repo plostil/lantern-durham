@@ -1,5 +1,8 @@
 """Seasonal forecasts must use nothing that was not published, and the rule must behave at its edges."""
+import json
+
 import numpy as np
+import pandas as pd
 import pytest
 
 from lantern import config, improved as im, seasonal as s
@@ -119,3 +122,17 @@ def test_saved_results_cannot_be_rewritten(tmp_path, monkeypatch):
     (tmp_path / f"seasonal_forecast_from_{im.LAST}.csv").write_text("fixed")
     with pytest.raises(RuntimeError, match="already fixed"):
         s.save()
+
+
+def test_the_published_verdicts_follow_from_the_published_scores():
+    saved = json.loads(s.OUT.read_text())
+    types = saved["final"]["types"]
+    assert list(types) == s.TYPES
+    for v in types.values():
+        m = {k: np.array(x) for k, x in v["monthly"].items()}
+        again = s.judge(m[s.AVERAGE], m[s.SIMPLE]), s.judge(m[s.AVERAGE], m[s.ML]), s.judge(m[s.SIMPLE], m[s.ML])
+        assert [t["passed"] for t in again] == [v[k]["passed"] for k in ("simpleOverAverage", "mlOverAverage", "mlOverSimple")]
+        assert s.choose(*again) == v["use"]
+    rows = pd.read_csv(config.REPORTS / saved["saved"]["file"])
+    assert len(rows) == len(s.LEADS) * len(config.AREAS) * len(s.TYPES) and not rows.duplicated(["month", "area", "type"]).any()
+    assert (rows["use"] == rows["type"].map({t: v["use"] for t, v in types.items()})).all()
