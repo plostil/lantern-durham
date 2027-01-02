@@ -1,6 +1,6 @@
 ---
 title: Draft data protection impact assessment
-subtitle: "Lantern Durham. Draft for specialist review, 27 December 2026. Not approved, not legal advice, and not a Durham Constabulary document."
+subtitle: "Lantern Durham. Draft for specialist review, 2 January 2027. Not approved, not legal advice, and not a Durham Constabulary document."
 ---
 
 # What this draft is for
@@ -32,6 +32,7 @@ It covers two different situations:
 4. A model and a 12-month average each forecast a total for each square, for each of the six months after the data ends.
 5. Separately, people with a demo account can add invented entries to a shared log: a type, a date and a square. There is no box for notes.
 6. A visitor can press **Use my location**. The browser asks permission first, and the position is used on the visitor's own device to pick a square. It is not sent to the website or stored.
+7. Under **My area**, a visitor can choose one of 10 named areas to see its usual monthly counts and a prevention tip. The figures are the same totals added up over more squares. The browser keeps the area's name on the visitor's own device until they clear it. It is not sent to the website.
 
 ## Is there personal data in the figures?
 
@@ -57,6 +58,7 @@ Five squares are labelled as mostly one site: three for a prison, one for a hosp
 
 - Whether the demonstration needs an assessment at all. The test for it is Article 35 of the UK GDPR, not section 64. With a few made-up usernames and no police case records, the project thinks a high risk is unlikely, but a specialist needs to confirm it.
 - The lawful basis. Legitimate interests looks the likeliest. A specialist needs to confirm it.
+- Whether remembering the chosen area in the visitor's browser needs consent or falls under an exemption in the rules on storing information on people's devices (regulation 6 of the Privacy and Electronic Communications Regulations 2003). The project has not checked this.
 - Whether the owner has to pay the data protection fee.
 - The contract terms with Render and Neon, and whether anyone outside the UK and European Economic Area can reach the data.
 - A date to delete the accounts and every backup copy. "Until the demonstration ends" is too loose.

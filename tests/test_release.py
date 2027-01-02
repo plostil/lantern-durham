@@ -75,6 +75,23 @@ def test_every_listed_place_is_on_the_map(data):
     assert "Browney" not in {p["name"] for p in data["places"]}  # just south of the squares
 
 
+def test_areas_join_every_square_to_its_nearest_place(data):
+    s = data["tests"]["learning"]["seasonal"]
+    names = [a["name"] for a in s["areas"]]
+    assert names == list(config.AREAS) and len(s["squares"]) == config.N_CELLS
+    for square, area in zip(data["squares"], s["squares"]):
+        assert square["near"] in config.AREAS[names[area]]
+    assert all(s["squares"][a["centre"]] == i for i, a in enumerate(s["areas"]))
+
+
+def test_the_seasonal_test_supports_what_the_site_says(data):
+    """My area says no season was proven and shows the average. If this fails, rewrite its wording before changing the test."""
+    types = data["tests"]["learning"]["seasonal"]["types"]
+    assert len(types) == 11 and not {"Drugs", "Possession of weapons", "Other crime"} & set(types)
+    assert {t for t, v in types.items() if v["use"] != "12-month average"} == {"Shoplifting", "Theft from the person"}
+    assert all(v["use"] != "Simple seasonal" for v in types.values())
+
+
 def test_shading_follows_the_average(data):
     for f in data["forecasts"].values():
         average, level = np.array(f["average"]), np.array(f["level"])

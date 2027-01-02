@@ -1,6 +1,6 @@
 ---
 title: Draft equality impact assessment
-subtitle: "Lantern Durham. Draft for specialist review, 27 December 2026. Not approved, not legal advice, and not a Durham Constabulary document."
+subtitle: "Lantern Durham. Draft for specialist review, 2 January 2027. Not approved, not legal advice, and not a Durham Constabulary document."
 ---
 
 # What this draft is for
@@ -15,6 +15,15 @@ It assesses one proposal: using a monthly forecast of recorded incidents, by 250
 - It can still affect groups unequally, because where people live, study, worship and go out differs between groups.
 - The one test the project ran found a gap. False alarms are more common in the most deprived neighbourhoods.
 - The project has no evidence on any protected characteristic. A force would need that before using the forecast.
+
+# A new use: My area
+
+The site now also adds up counts for 10 named areas and shows each area's usual month with one prevention tip. This is aimed at residents and students.
+
+- **Naming an area can label it.** Counts beside a neighbourhood's name could be read as a judgement on the people who live there. The page lists areas in alphabetical order, never ranks or compares them by count, and says counts are not personal risk.
+- **The areas are the project's own.** They follow the nearest named place, not official boundaries, and nobody living there has been asked about them.
+- **The tip compares the mix of incident types here with the whole city.** It is not based on who lives there. Nobody has checked that the tips suit everyone, such as disabled people.
+- **Fairness by area has not been tested.**
 
 # What the law asks
 

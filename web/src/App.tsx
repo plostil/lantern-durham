@@ -4,6 +4,7 @@ import { Accounts, Changes } from "./Admin";
 import { CrimeMap, type Camera } from "./CrimeMap";
 import { blank, fill, Log } from "./Log";
 import { MapGuard } from "./MapGuard";
+import { MyArea } from "./MyArea";
 import { Panel } from "./Panel";
 import { ahead, forecastFor, LEAST, levels, opening, today, rank } from "./levels";
 import { Facts } from "./Facts";
@@ -20,10 +21,11 @@ import { lower, month, number, place, plural } from "./words";
 export type View = "forecast" | "recorded";
 
 /** Open to everyone, with or without the server. */
-type Tab = "map" | "table" | "learning" | "results" | "about";
-const TABS: [Tab, string][] = [["map", "Map"], ["results", "Results"], ["learning", "Machine learning"], ["about", "About"]];
+type Tab = "map" | "table" | "area" | "learning" | "results" | "about";
+const TABS: [Tab, string][] = [["map", "Map"], ["area", "My area"], ["results", "Results"], ["learning", "Machine learning"], ["about", "About"]];
 const ICONS: Partial<Record<Tab, string>> = {
   map: "M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4Zm0 0v13m6-10v13",
+  area: "M4 11.5 12 5l8 6.5M6.5 9.8V19h11V9.8M10 19v-5h4v5",
   learning: "M12 5v4m0 0L6 15m6-6 6 6M12 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0M18 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
   results: "M4 20h16M7 20v-6m5 6V5m5 15v-9",
   about: "M12 11v6m0-9.5v.01M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0",
@@ -179,6 +181,10 @@ export function App() {
           setForm((f) => (!f.editing && f.draft.square === release.squares[c].ref ? f : fill({ ...(f.editing ? blank() : f.draft), square: release.squares[c].ref })));
           location.hash = "log";
         } : undefined} />}
+        {release && open === "area" && <MyArea r={release} onMap={(c) => {
+          setLook((l) => ({ ...l, cell: c, move: true, focus: true }));
+          location.hash = "";
+        }} />}
         {release && open === "learning" && <Learning r={release} when={look.ahead ?? opening(release)} cell={look.cell ?? release.forecasts[ALL].averageRank.indexOf(1)} onPick={(c) => setLook((l) => ({ ...l, cell: c, move: true }))} />}
         {release && open === "results" && <Results r={release} />}
         {open === "about" && <About />}
