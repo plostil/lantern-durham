@@ -71,6 +71,8 @@ def main():
     sub.add_parser("history", help="retest the model on 108 older months and report")
     better = sub.add_parser("improve", help="test a better model, following docs/improve_protocol.md")
     better.add_argument("period", choices=("search", "final", "ahead", "explain", "further", "describe"))
+    monthly = sub.add_parser("seasonal", help="test monthly forecasts for each area, following docs/seasonal_protocol.md")
+    monthly.add_argument("step", choices=("search", "final", "save"))
     sub.add_parser("ranges", help="work out how far real months fall from the average")
     sub.add_parser("streets", help="fetch the app's street map")
     sub.add_parser("release", help="write the figures the app shows")
@@ -95,6 +97,9 @@ def main():
         from .improved import ahead, improve
         from .improved_explain import explain
         sys.exit(ahead() if a.period == "ahead" else explain() if a.period == "explain" else improve(a.period))
+    if a.command == "seasonal":
+        from . import seasonal
+        sys.exit(getattr(seasonal, a.step)())
     if a.command == "ranges":
         from .ranges import ranges
         sys.exit(ranges())

@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import sklearn
 
-from .config import (KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
+from .config import (AREAS, KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
 from . import improved
 from .ahead import LEADS, correct, type_forecast
 from .evaluate import by_type, slots
@@ -27,6 +27,14 @@ def reference(cell):
 def nearest(cell):
     x, y = (cell % NX + .5) * SIDE, (cell // NX + .5) * SIDE
     return min(PLACES, key=lambda p: np.hypot((PLACES[p][0] - LON0) * KX - x, (LAT0 - PLACES[p][1]) * KY - y))
+
+
+def area_of_squares():
+    """Number of the area each square belongs to, in the order of AREAS. Every place must be in exactly one area."""
+    if sorted(p for places in AREAS.values() for p in places) != sorted(PLACES):
+        raise ValueError("Every place must be in exactly one area.")
+    area = {p: i for i, places in enumerate(AREAS.values()) for p in places}
+    return np.array([area[nearest(c)] for c in range(N_CELLS)])
 
 
 def shaded(score, places):
