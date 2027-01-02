@@ -32,6 +32,7 @@ It covers two different situations:
 4. A model and a 12-month average each forecast a total for each square, for each of the six months after the data ends.
 5. Separately, people with a demo account can add invented entries to a shared log: a type, a date and a square. There is no box for notes.
 6. A visitor can press **Use my location**. The browser asks permission first, and the position is used on the visitor's own device to pick a square. It is not sent to the website or stored.
+7. The **My area** page adds the same totals up for ten named areas, by type and month of the year, for the last three years. It shows past records, not a forecast. The area a visitor chooses is kept in their own browser, not sent to the website. Someone else using the same device could see it. Choosing the whole city removes it.
 
 ## Is there personal data in the figures?
 

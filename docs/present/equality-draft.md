@@ -9,6 +9,8 @@ This is a starting point for a force's equality specialists. It was written by t
 
 It assesses one proposal: using a monthly forecast of recorded incidents, by 250 m square, to help choose places for prevention work such as lighting, design and support. Durham Constabulary has not proposed this.
 
+The site also has a **My area** page, added in January 2027. It shows past records for ten named areas, by type and month, with prevention tips and a planner to print. It is a new use, and nobody affected has been asked about it. Naming an area could attach a reputation to the people who live there, including students and residents of more deprived neighbourhoods. The page does not rank areas, calls none of them dangerous and gives no advice to stay away. It says the areas differ in size and should not be compared. A force should still check how the page reads to people in each area before using it.
+
 # The short answer
 
 - The forecast uses no information about people, so it can't treat two people in the same place differently.

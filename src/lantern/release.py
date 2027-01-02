@@ -132,6 +132,13 @@ def final_test():
             "monthly": [{"month": m, "average": a, "model": b} for m, a, b in zip(rows["month"], average, model)]}
 
 
+def seasonal_test():
+    """The areas, and what the test of monthly forecasts for them found. No forecast is passed on, because almost none passed."""
+    final = json.loads((REPORTS / "seasonal.json").read_text())["final"]
+    return {"areas": list(AREAS), "area": area_of_squares().tolist(), "from": final["from"], "to": final["to"],
+            "types": [{"name": t["type"], "method": t["method"], "recorded": t["recorded"]} for t in final["types"]]}
+
+
 def model_commit():
     """The commit that last changed the model code, or None if git cannot tell or changes are not yet committed."""
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout.strip()
@@ -199,7 +206,8 @@ def build():
         "places": [{"name": p.removeprefix("the ")[0].upper() + p.removeprefix("the ")[1:], "at": at}
                    for p, at in PLACES.items() if cell_of(*at) >= 0],
         "tests": {"recent": {**phase2, **monthly("backtest.csv")}, "older": {**history, **monthly("history_backtest.csv"), "ranges": ranges},
-                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final, "ahead": ahead_tests()}},
+                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final, "ahead": ahead_tests()},
+                  "seasonal": seasonal_test()},
     }
 
 

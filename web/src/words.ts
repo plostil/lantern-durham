@@ -1,6 +1,6 @@
 import type { Release } from "./data";
 
-const MONTHS = "January February March April May June July August September October November December".split(" ");
+export const MONTHS = "January February March April May June July August September October November December".split(" ");
 export const month = (m: string) => `${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
 export const shortMonth = (m: string) => `${MONTHS[+m.slice(5) - 1].slice(0, 3)} ${m.slice(0, 4)}`;
 export const number = (v: number) => (v === 0 ? "0" : v < 0.05 ? "under 0.1" : v.toFixed(1));

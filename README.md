@@ -13,11 +13,14 @@ It forecasts places, never people. This is an independent project, not a Durham 
 - Splits the city into 250 m squares and forecasts the incidents in each, up to six months past the latest police data
 - Shows the forecast on a street map or in a table, by type of incident
 - Compares a machine learning model with a simple 12-month average
+- Shows what was recorded in each part of the city at any time of year, with prevention tips and a printable year planner (**My area**)
 - Has a demo login with a shared log, for invented entries only
 
 ## Does the machine learning work?
 
 **Sometimes, by a little, so the site still recommends a simple average.** One month ahead, the best model won in 33 of 48 test months, but by only 0.4 points on average, which is within the margin of error. Three to five months ahead it did beat the average, by 0.2 to 0.4 points. At two and six it tied. The rules for each test were written before scoring ([one month](docs/improve_protocol.md), [further ahead](docs/ahead_protocol.md)).
+
+**It can't yet say what is different this month.** Seasonal forecasts for ten areas were tested on 48 months. Machine learning passed for one type of eleven, theft from the person, which is rare here. A simple seasonal method passed for none. So **My area** shows past records, not a forecast ([rules](docs/seasonal_protocol.md), [results](reports/seasonal_results.md)).
 
 ![Yearly results for the model and the 12-month average, and the gap for each crime type tested](reports/history.png)
 

@@ -130,3 +130,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 @media(max-width:400px){.find button{white-space:normal;width:6.5rem;line-height:1.15;font-size:14px;padding-inline:8px}}
 .page .more-title{margin:clamp(32px,4vw,48px) 0 0;font-size:21px}.page details .yard{margin-block:4px 14px}.far+.m,.wrap+.m{margin-top:10px}.expect{line-height:1.35}
 @media(max-width:640px){.far thead{display:none}}
+
+/* My area */
+.page .do{border:3px solid var(--ink);border-radius:8px;background:var(--soft);padding:14px 18px;margin:12px 0 18px}.do ul{display:grid;gap:8px;margin:6px 0}.page .do p{margin:0}.page .caveat+h3{font-size:21px}.page .row{margin-top:16px}
+.planner td,.planner th{padding-inline:8px}.planner .high{background:var(--c1)}.planner abbr{text-decoration:none}
+@media(max-width:640px){.planner table{display:table}.planner thead{display:table-header-group}.planner tbody{display:table-row-group}.planner caption{display:table-caption}.planner thead tr,.planner tbody tr{display:table-row}.planner tr>*{display:table-cell;height:44px;border-top:1px solid var(--line);padding:2px 8px}.planner td::before{content:none}}
+@media print{.hide,body:has(.planner) :is(header,nav){display:none!important}.planner{overflow:visible;border:0}.planner table{font-size:11px}.planner tr>*{height:auto;padding:5px 4px}.planner .high{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.page .facts+.m{margin-top:12px}.planner th:first-child{position:sticky;left:0;background:var(--bg)}
+@media print{body:has(.planner) :is(#area-title,footer a[href="licences.txt"]){display:none}body:has(.planner) .band{padding-block:6px}body:has(.planner) .page .wrap{margin-top:6px}body:has(.planner) .credit{font-size:10px;max-width:none}body:has(.planner) .page .m{max-width:none}.planner th:first-child{position:static}}

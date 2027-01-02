@@ -267,7 +267,7 @@ for (const [name, width, scheme] of [["desktop", 1280, "light"], ["dark", 1280, 
     await check();
     await type(page, "Robbery");
     await check();
-    for (const tab of ["Table", "Machine learning", "Results", "About"]) {
+    for (const tab of ["My area", "Table", "Machine learning", "Results", "About"]) {
       await go(page, tab);
       for (const shut = page.locator("details:not([open]) > summary"); await shut.count();) await shut.first().click(); // and what is folded away
       await check();

@@ -20,6 +20,7 @@ Open the address it prints. The site shows:
 - a search for streets, areas and squares, and a button that finds the square you are in. Your position never leaves your device
 - how the model learns, one square's forecast as trees are added, and which inputs it relies on
 - recorded counts by crime type and month
+- **My area**: what was recorded in one of ten areas, or the whole city, in the same month of the last three years, with prevention tips and a year planner to print. These are past records, not a forecast. The area is remembered on your own device only
 - details for each square, and a table with the same figures for keyboard and screen reader users
 - the test results against simpler methods, with false alarms and misses by neighbourhood
 
@@ -125,6 +126,8 @@ python -m lantern ranges
 
 `improve further` repeats the test from two to six months ahead and saves those forecasts once, in about seven minutes. `improve describe` then works out the extra figures the site shows, in about a minute.
 
+`seasonal search`, `seasonal final` and `seasonal save` test monthly forecasts for each area, following [seasonal_protocol.md](seasonal_protocol.md). The search takes about seven minutes and the final test about three. The final test runs once, and the saved forecast can't be overwritten.
+
 Update the site's figures after `phase2`, `history` and `ranges`:
 
 ```bash
@@ -172,6 +175,8 @@ With `DATABASE_URL` set, the site tests run twice, against the saved file and ag
 | `reports/history_results.md`, `reports/history_backtest.csv` | Retest report and scores |
 | `reports/ranges.json` | How far real months fell from the average, and the check on later months |
 | `reports/improve_results.md` | The improved model: search, final test and limits |
+| `reports/seasonal_results.md`, `reports/seasonal.json` | Test of monthly forecasts for each area: search, final test and every monthly score |
+| `reports/seasonal_forecast_from_2026-10.csv` | Those forecasts for December 2026 to April 2027, to score later. The site does not show them |
 | `web/public/data/release.json` | Figures the site shows: totals per square, month and type, both forecasts and the test results |
 | `web/public/data/streets.json` | Streets, paths, water and green space from OpenStreetMap |
 | `reports/raw_manifest.json` | Checksum of each raw file, with its source and download date if this project fetched it |
