@@ -68,4 +68,19 @@ PLACES = {
     "Sherburn Road": (-1.5452, 54.7750), "Dragonville": (-1.5361, 54.7779), "Belmont": (-1.5273, 54.7865),
     "Carrville": (-1.5259, 54.7898), "Sherburn House": (-1.5237, 54.7681), "Langley Moor": (-1.6099, 54.7581),
     "Meadowfield": (-1.6237, 54.7494), "Broompark": (-1.6221, 54.7707), "Browney": (-1.6171, 54.7463),
+    "the Viaduct": (-1.5863, 54.7757),
+}
+
+# Areas for the seasonal forecasts. Each square joins the area of its nearest place. Fixed in docs/seasonal_protocol.md.
+AREAS = {
+    "City centre": ("Market Place", "the Cathedral", "Elvet", "Claypath"),
+    "Viaduct and Crossgate": ("the Viaduct", "Crossgate", "the rail station"),
+    "Neville's Cross and Crossgate Moor": ("Neville's Cross", "Crossgate Moor"),
+    "Science site and Shincliffe": ("the University science site", "Houghall", "Shincliffe", "High Shincliffe", "Old Durham"),
+    "Gilesgate": ("Gilesgate", "Gilesgate Moor"),
+    "Sherburn Road and Dragonville": ("Sherburn Road", "Dragonville", "Sherburn House"),
+    "Belmont and Carrville": ("Belmont", "Carrville"),
+    "Newton Hall and Pity Me": ("Newton Hall", "Pity Me", "the Arnison Centre", "Brasside"),
+    "Framwellgate Moor and Aykley Heads": ("Framwellgate Moor", "Aykley Heads", "the University Hospital", "Lanchester Road"),
+    "Langley Moor and Meadowfield": ("Langley Moor", "Meadowfield", "Browney", "Broompark"),
 }

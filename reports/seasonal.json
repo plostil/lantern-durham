@@ -1,0 +1,326 @@
+{
+ "search": {
+  "from": "2016-11",
+  "to": "2022-10",
+  "simple": [
+   {
+    "k": 300,
+    "from": "county",
+    "cut": -0.0516,
+    "types": {
+     "Anti-social behaviour": 3.57,
+     "Bicycle theft": 0.295,
+     "Burglary": 0.476,
+     "Criminal damage and arson": -1.885,
+     "Other theft": -0.615,
+     "Public order": -0.21,
+     "Robbery": 0.109,
+     "Shoplifting": -0.174,
+     "Theft from the person": 0.226,
+     "Vehicle crime": -0.275,
+     "Violence and sexual offences": -2.085
+    }
+   },
+   {
+    "k": 300,
+    "from": "city",
+    "cut": 0.4885,
+    "types": {
+     "Anti-social behaviour": 7.429,
+     "Bicycle theft": 0.73,
+     "Burglary": 0.394,
+     "Criminal damage and arson": -1.112,
+     "Other theft": -0.209,
+     "Public order": -0.052,
+     "Robbery": -0.003,
+     "Shoplifting": -0.55,
+     "Theft from the person": -0.002,
+     "Vehicle crime": -0.245,
+     "Violence and sexual offences": -1.006
+    }
+   },
+   {
+    "k": 100,
+    "from": "county",
+    "cut": -0.2778,
+    "types": {
+     "Anti-social behaviour": 3.411,
+     "Bicycle theft": -0.119,
+     "Burglary": 0.309,
+     "Criminal damage and arson": -2.129,
+     "Other theft": -0.818,
+     "Public order": -0.981,
+     "Robbery": 0.221,
+     "Shoplifting": -0.336,
+     "Theft from the person": 0.316,
+     "Vehicle crime": -0.699,
+     "Violence and sexual offences": -2.231
+    }
+   },
+   {
+    "k": 100,
+    "from": "city",
+    "cut": 0.0885,
+    "types": {
+     "Anti-social behaviour": 7.634,
+     "Bicycle theft": 1.459,
+     "Burglary": 0.317,
+     "Criminal damage and arson": -2.454,
+     "Other theft": -0.584,
+     "Public order": -0.617,
+     "Robbery": -0.012,
+     "Shoplifting": -1.697,
+     "Theft from the person": -0.02,
+     "Vehicle crime": -0.825,
+     "Violence and sexual offences": -2.228
+    }
+   },
+   {
+    "k": 30,
+    "from": "county",
+    "cut": -0.4979,
+    "types": {
+     "Anti-social behaviour": 3.341,
+     "Bicycle theft": -1.07,
+     "Burglary": 0.194,
+     "Criminal damage and arson": -2.23,
+     "Other theft": -0.932,
+     "Public order": -1.515,
+     "Robbery": 0.325,
+     "Shoplifting": -0.474,
+     "Theft from the person": 0.183,
+     "Vehicle crime": -1.013,
+     "Violence and sexual offences": -2.284
+    }
+   },
+   {
+    "k": 30,
+    "from": "city",
+    "cut": -0.7531,
+    "types": {
+     "Anti-social behaviour": 6.892,
+     "Bicycle theft": 1.931,
+     "Burglary": -0.529,
+     "Criminal damage and arson": -4.16,
+     "Other theft": -1.167,
+     "Public order": -2.039,
+     "Robbery": -0.07,
+     "Shoplifting": -3.398,
+     "Theft from the person": -0.158,
+     "Vehicle crime": -2.291,
+     "Violence and sexual offences": -3.294
+    }
+   },
+   {
+    "k": 10,
+    "from": "county",
+    "cut": -0.6445,
+    "types": {
+     "Anti-social behaviour": 3.319,
+     "Bicycle theft": -1.826,
+     "Burglary": 0.151,
+     "Criminal damage and arson": -2.261,
+     "Other theft": -0.972,
+     "Public order": -1.731,
+     "Robbery": 0.34,
+     "Shoplifting": -0.533,
+     "Theft from the person": -0.138,
+     "Vehicle crime": -1.139,
+     "Violence and sexual offences": -2.3
+    }
+   },
+   {
+    "k": 10,
+    "from": "city",
+    "cut": -1.6199,
+    "types": {
+     "Anti-social behaviour": 6.353,
+     "Bicycle theft": 1.41,
+     "Burglary": -1.624,
+     "Criminal damage and arson": -5.202,
+     "Other theft": -1.62,
+     "Public order": -3.785,
+     "Robbery": -0.312,
+     "Shoplifting": -4.6,
+     "Theft from the person": -0.602,
+     "Vehicle crime": -4.072,
+     "Violence and sexual offences": -3.764
+    }
+   }
+  ],
+  "ml": [
+   {
+    "local": false,
+    "trees": 100,
+    "depth": 3,
+    "tile": 2,
+    "cut": -0.4283,
+    "types": {
+     "Anti-social behaviour": 0.186,
+     "Bicycle theft": -2.04,
+     "Burglary": -1.943,
+     "Criminal damage and arson": -3.188,
+     "Other theft": -1.977,
+     "Public order": 1.847,
+     "Robbery": 0.323,
+     "Shoplifting": -0.558,
+     "Theft from the person": -0.415,
+     "Vehicle crime": -0.164,
+     "Violence and sexual offences": 3.217
+    }
+   },
+   {
+    "local": false,
+    "trees": 100,
+    "depth": 3,
+    "tile": 1,
+    "cut": -0.2728,
+    "types": {
+     "Anti-social behaviour": -1.282,
+     "Bicycle theft": -2.353,
+     "Burglary": -2.787,
+     "Criminal damage and arson": -2.544,
+     "Other theft": -2.284,
+     "Public order": 4.178,
+     "Robbery": 1.001,
+     "Shoplifting": -0.582,
+     "Theft from the person": -0.979,
+     "Vehicle crime": -0.499,
+     "Violence and sexual offences": 5.131
+    }
+   },
+   {
+    "local": false,
+    "trees": 200,
+    "depth": 4,
+    "tile": 2,
+    "cut": -1.2539,
+    "types": {
+     "Anti-social behaviour": 0.34,
+     "Bicycle theft": -2.677,
+     "Burglary": -2.027,
+     "Criminal damage and arson": -4.992,
+     "Other theft": -3.495,
+     "Public order": -1.644,
+     "Robbery": 0.46,
+     "Shoplifting": -1.658,
+     "Theft from the person": -0.1,
+     "Vehicle crime": -0.009,
+     "Violence and sexual offences": 2.009
+    }
+   },
+   {
+    "local": false,
+    "trees": 200,
+    "depth": 4,
+    "tile": 1,
+    "cut": -1.5317,
+    "types": {
+     "Anti-social behaviour": -4.507,
+     "Bicycle theft": -3.742,
+     "Burglary": -2.841,
+     "Criminal damage and arson": -3.261,
+     "Other theft": -2.903,
+     "Public order": -1.258,
+     "Robbery": 0.861,
+     "Shoplifting": -0.727,
+     "Theft from the person": -1.169,
+     "Vehicle crime": -1.05,
+     "Violence and sexual offences": 3.749
+    }
+   },
+   {
+    "local": true,
+    "trees": 100,
+    "depth": 3,
+    "tile": 2,
+    "cut": 1.2854,
+    "types": {
+     "Anti-social behaviour": 2.179,
+     "Bicycle theft": -0.022,
+     "Burglary": 0.448,
+     "Criminal damage and arson": -1.15,
+     "Other theft": -0.8,
+     "Public order": 1.665,
+     "Robbery": 0.699,
+     "Shoplifting": 0.309,
+     "Theft from the person": 2.135,
+     "Vehicle crime": 4.686,
+     "Violence and sexual offences": 3.992
+    }
+   },
+   {
+    "local": true,
+    "trees": 100,
+    "depth": 3,
+    "tile": 1,
+    "cut": 1.5768,
+    "types": {
+     "Anti-social behaviour": 1.739,
+     "Bicycle theft": -0.795,
+     "Burglary": 0.754,
+     "Criminal damage and arson": -0.185,
+     "Other theft": -0.752,
+     "Public order": 4.227,
+     "Robbery": 0.989,
+     "Shoplifting": 0.431,
+     "Theft from the person": 1.746,
+     "Vehicle crime": 4.818,
+     "Violence and sexual offences": 4.372
+    }
+   },
+   {
+    "local": true,
+    "trees": 200,
+    "depth": 4,
+    "tile": 2,
+    "cut": 1.0277,
+    "types": {
+     "Anti-social behaviour": 4.022,
+     "Bicycle theft": -0.76,
+     "Burglary": 0.196,
+     "Criminal damage and arson": -2.722,
+     "Other theft": -1.69,
+     "Public order": 0.574,
+     "Robbery": 0.938,
+     "Shoplifting": -0.458,
+     "Theft from the person": 2.868,
+     "Vehicle crime": 5.28,
+     "Violence and sexual offences": 3.056
+    }
+   },
+   {
+    "local": true,
+    "trees": 200,
+    "depth": 4,
+    "tile": 1,
+    "cut": 1.4286,
+    "types": {
+     "Anti-social behaviour": 4.265,
+     "Bicycle theft": -1.978,
+     "Burglary": 0.556,
+     "Criminal damage and arson": -2.039,
+     "Other theft": -2.392,
+     "Public order": 2.741,
+     "Robbery": 1.407,
+     "Shoplifting": -0.202,
+     "Theft from the person": 2.32,
+     "Vehicle crime": 5.127,
+     "Violence and sexual offences": 5.908
+    }
+   }
+  ],
+  "chosen": {
+   "Simple seasonal": {
+    "k": 300,
+    "from": "city"
+   },
+   "ML": {
+    "local": true,
+    "trees": 100,
+    "depth": 3,
+    "tile": 1
+   }
+  }
+ }
+}
