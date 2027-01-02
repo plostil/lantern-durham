@@ -69,3 +69,22 @@ One version of each is chosen for all types together, by the lowest total devian
 - The pandemic changed the usual seasons in 2020 and 2021. Those months are kept.
 - The police moved their map points in July 2022, which can shift incidents between neighbouring areas.
 - Ten areas and eleven types give small counts. A type can have a real season and still fail this test.
+
+## The chosen settings, recorded before the final test
+
+Mean deviance on the 72 search months, lower is better. The 12-month average scored 1.8288.
+
+| Simple seasonal, incidents added | City ratios | County ratios |
+|---|---|---|
+| 300 | **1.8234** | 1.8638 |
+| 100 | 1.8506 | 1.8817 |
+| 30 | 1.8995 | 1.8948 |
+| 10 | 1.9444 | 1.9014 |
+
+| Machine learning, trees | 2 km tiles | 1 km tiles |
+|---|---|---|
+| 60, depth 3 | 1.8005 | **1.7978** |
+| 120, depth 3 | 1.8039 | 1.8014 |
+| 120, depth 4 | 1.8052 | 1.8039 |
+
+Chosen: city ratios with 300 incidents added, and 60 trees of depth 3 on 1 km tiles. No simpler version was within 0.1% of either. The code is in [`src/lantern/seasonal.py`](../src/lantern/seasonal.py).

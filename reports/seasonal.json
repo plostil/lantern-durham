@@ -1,0 +1,126 @@
+{
+ "search": {
+  "from": "2016-11",
+  "to": "2022-10",
+  "average": 1.828771,
+  "simple": [
+   {
+    "version": [
+     "city",
+     300
+    ],
+    "deviance": 1.823427
+   },
+   {
+    "version": [
+     "county",
+     300
+    ],
+    "deviance": 1.863812
+   },
+   {
+    "version": [
+     "city",
+     100
+    ],
+    "deviance": 1.850649
+   },
+   {
+    "version": [
+     "county",
+     100
+    ],
+    "deviance": 1.881718
+   },
+   {
+    "version": [
+     "city",
+     30
+    ],
+    "deviance": 1.899481
+   },
+   {
+    "version": [
+     "county",
+     30
+    ],
+    "deviance": 1.89481
+   },
+   {
+    "version": [
+     "city",
+     10
+    ],
+    "deviance": 1.944396
+   },
+   {
+    "version": [
+     "county",
+     10
+    ],
+    "deviance": 1.901378
+   }
+  ],
+  "ml": [
+   {
+    "version": [
+     8,
+     60,
+     3
+    ],
+    "deviance": 1.80051
+   },
+   {
+    "version": [
+     8,
+     120,
+     3
+    ],
+    "deviance": 1.803891
+   },
+   {
+    "version": [
+     8,
+     120,
+     4
+    ],
+    "deviance": 1.805214
+   },
+   {
+    "version": [
+     4,
+     60,
+     3
+    ],
+    "deviance": 1.79776
+   },
+   {
+    "version": [
+     4,
+     120,
+     3
+    ],
+    "deviance": 1.8014
+   },
+   {
+    "version": [
+     4,
+     120,
+     4
+    ],
+    "deviance": 1.803862
+   }
+  ],
+  "chosen": [
+   [
+    "city",
+    300
+   ],
+   [
+    4,
+    60,
+    3
+   ]
+  ]
+ }
+}

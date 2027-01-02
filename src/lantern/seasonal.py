@@ -21,7 +21,7 @@ NOTABLE = .15
 SIMPLE_VERSIONS = [(scope, extra) for extra in (300, 100, 30, 10) for scope in ("city", "county")]  # simplest first
 ML_VERSIONS = [(side, trees, depth) for side in (8, 4) for trees, depth in ((60, 3), (120, 3), (120, 4))]
 CLOSE = .001
-CHOSEN = None  # (simple version, ML version), set from the search before the final test
+CHOSEN = ("city", 300), (4, 60, 3)  # (simple version, ML version), set from the search before the final test
 INPUTS = ["Type", "Month", "Winter to summer", "Spring to autumn", "Months ahead", "Average, this type", "Average, all types",
           "Recent trend here", "Recent trend, county", "Season, county", "Season, city", "Season here", "In the city"]
 OUT = REPORTS / "seasonal.json"
