@@ -38,9 +38,9 @@ export type Release = {
       ahead: { from: string; to: string; tests: Distance[]; types: Record<string, { lead: number; model: number; average: number; wins: number; losses: number }[]>;
         steps: number[]; growing: Record<string, number[][]>; falseAlarms: Record<string, Record<string, number>>;
         ranges: Record<string, Record<string, { held: number; forecasts: number; bands: Band[] }>> };
+      /** Neighbourhoods, the number of the one each square is in, and the method kept for each type when monthly forecasts were tested. */
+      seasonal: { areas: string[]; area: number[]; from: string; to: string; types: { name: string; method: string; recorded: number }[] };
     };
-    /** Neighbourhoods, the number of the one each square is in, and the method kept for each type when monthly forecasts were tested. */
-    seasonal: { areas: string[]; area: number[]; from: string; to: string; types: { name: string; method: string; recorded: number }[] };
   };
 };
 

@@ -159,7 +159,7 @@ def test_the_saved_forecast_uses_the_method_that_won():
 
 
 def test_the_site_has_every_area_and_the_published_verdicts():
-    shown = json.loads((config.WEB_DATA / "release.json").read_text(encoding="utf-8"))["tests"]["seasonal"]
+    shown = json.loads((config.WEB_DATA / "release.json").read_text(encoding="utf-8"))["tests"]["learning"]["seasonal"]
     final = json.loads((config.REPORTS / "seasonal.json").read_text())["final"]
     assert shown["areas"] == list(config.AREAS) and shown["area"] == area_of_squares().tolist()
     assert [(t["name"], t["method"]) for t in shown["types"]] == [(t["type"], t["method"]) for t in final["types"]]

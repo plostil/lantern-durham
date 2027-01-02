@@ -206,8 +206,8 @@ def build():
         "places": [{"name": p.removeprefix("the ")[0].upper() + p.removeprefix("the ")[1:], "at": at}
                    for p, at in PLACES.items() if cell_of(*at) >= 0],
         "tests": {"recent": {**phase2, **monthly("backtest.csv")}, "older": {**history, **monthly("history_backtest.csv"), "ranges": ranges},
-                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final, "ahead": ahead_tests()},
-                  "seasonal": seasonal_test()},
+                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final, "ahead": ahead_tests(),
+                               "seasonal": seasonal_test()}},
     }
 
 

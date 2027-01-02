@@ -13,7 +13,7 @@ type Row = { name: string; series: number[] };
 
 /** Recorded incidents by type for one area or the whole city, one figure for each published month. Drugs and weapons are left out, as in every total. */
 export function areaRows(r: Release, area: string): Row[] {
-  const { areas, area: of } = r.tests.seasonal, n = areas.indexOf(area);
+  const { areas, area: of } = r.tests.learning.seasonal, n = areas.indexOf(area);
   return r.types.filter((t) => !t.policeLed).map((t) => {
     const series = r.months.map(() => 0);
     for (const [cell, m, k] of r.counts[t.name] ?? []) if (n < 0 || of[cell] === n) series[m] += k;
@@ -23,7 +23,7 @@ export function areaRows(r: Release, area: string): Row[] {
 const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
 
 export function MyArea({ r, onMap }: { r: Release; onMap: (cell: number) => void }) {
-  const { areas, area: of } = r.tests.seasonal;
+  const { areas, area: of } = r.tests.learning.seasonal;
   const [area, setArea] = useState(() => { const a = recall(); return a && areas.includes(a) ? a : CITY; });
   const [at, setAt] = useState(() => +today().slice(5) - 1);
   const [view, setView] = useState<"month" | "year">("month");
@@ -133,7 +133,7 @@ export function highest(months: number[]) {
 }
 
 function Notes({ r }: { r: Release }) {
-  const { types, from, to } = r.tests.seasonal;
+  const { types, from, to } = r.tests.learning.seasonal;
   const passed = types.filter((t) => t.method !== "12-month average");
   const items = [
     ["Why is there no forecast for the month?", `It was tested and mostly did not work. On ${month(from)} to ${month(to)}, a simple seasonal forecast and a machine learning one were compared with the plain 12-month average for ${types.length} types. ${passed.length === 1 ? "Only one type" : `Only ${passed.length} types`} passed: ${passed.map((t) => `${lower(t.name)}, with just ${plural(t.recorded, "incident")} in those four years`).join("; ")}. So this page shows what was recorded and leaves the forecast to the map.`],

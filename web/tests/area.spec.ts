@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Release } from "../src/data";
 
 const r: Release = JSON.parse(readFileSync("public/data/release.json", "utf8"));
-const { areas, area: of } = r.tests.seasonal;
+const { areas, area: of } = r.tests.learning.seasonal;
 const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
 /** Counted here from the raw figures, apart from the page's own sums. */
 const recorded = (type: string, month: string, area?: string) =>
