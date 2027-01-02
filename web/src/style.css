@@ -130,3 +130,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 @media(max-width:400px){.find button{white-space:normal;width:6.5rem;line-height:1.15;font-size:14px;padding-inline:8px}}
 .page .more-title{margin:clamp(32px,4vw,48px) 0 0;font-size:21px}.page details .yard{margin-block:4px 14px}.far+.m,.wrap+.m{margin-top:10px}.expect{line-height:1.35}
 @media(max-width:640px){.far thead{display:none}}
+/* My area */
+.most{list-style:none;margin:0;padding:0;display:grid;gap:10px}.most li{display:grid;grid-template-columns:7.5rem 1fr;gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}.most b{font-size:24px;line-height:1.1}
+.cols>.do{border:3px solid var(--ink);border-radius:8px;padding:20px;background:var(--soft)}.do .lead{margin:0;font-weight:700}.page .mine+.row{margin-top:20px}
+@media print{.page .bar,.page .row{display:none}}

@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 import sklearn
 
-from .config import (KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
-from . import improved
+from .config import (AREAS, KX, KY, LAT0, LON0, N_CELLS, NX, NY, PLACES, POLICE_LED, PROCESSED, REPORTS, ROOT, SIDE, WEB_DATA)
+from . import improved, seasonal
 from .ahead import LEADS, correct, type_forecast
 from .evaluate import by_type, slots
 from .loader import cell_of, raw_files, read_raw
@@ -124,6 +124,17 @@ def final_test():
             "monthly": [{"month": m, "average": a, "model": b} for m, a, b in zip(rows["month"], average, model)]}
 
 
+def seasonal_test():
+    """Areas for the My area page, and whether the time of year was found to matter in them."""
+    f = json.loads((REPORTS / "seasonal.json").read_text())["final"]
+    cut = lambda d, method: round(1 - d[method] / d[seasonal.AVERAGE], 4)
+    return {"areas": [{"name": name, "centre": int(cell_of(*PLACES[places[0]]))} for name, places in AREAS.items()],
+            "squares": seasonal.area_of_squares().tolist(),
+            "from": f["from"], "to": f["to"], "months": f["months"],
+            "types": {t: {"use": v["use"], "simple": cut(v["deviance"], seasonal.SIMPLE), "ml": cut(v["deviance"], seasonal.ML)}
+                      for t, v in f["types"].items()}}
+
+
 def model_commit():
     """The commit that last changed the model code, or None if git cannot tell or changes are not yet committed."""
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout.strip()
@@ -191,7 +202,8 @@ def build():
         "places": [{"name": p.removeprefix("the ")[0].upper() + p.removeprefix("the ")[1:], "at": at}
                    for p, at in PLACES.items() if cell_of(*at) >= 0],
         "tests": {"recent": {**phase2, **monthly("backtest.csv")}, "older": {**history, **monthly("history_backtest.csv"), "ranges": ranges},
-                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final, "ahead": ahead_tests()}},
+                  "learning": {**json.loads((REPORTS / "improve_learning.json").read_text()), "final": final, "ahead": ahead_tests(),
+                               "seasonal": seasonal_test()}},
     }
 
 

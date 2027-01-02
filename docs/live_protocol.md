@@ -4,7 +4,7 @@ Written and committed before the police published any month that is scored. On 2
 
 ## Why
 
-Every earlier test used months that had already happened. The forecasts for November 2026 to April 2027 were saved before police published those months, so they are the only fully clean test this project has. These rules stop the scoring from being chosen after the answers are known.
+Every earlier test used months that had already happened. The forecasts for November 2026 to April 2027 were saved before police published those months, so they are a fully clean test. These rules stop the scoring from being chosen after the answers are known.
 
 ## What is scored
 
@@ -12,7 +12,7 @@ Every earlier test used months that had already happened. The forecasts for Nove
 - The corrections and ranges in `reports/ahead.json`, worked out from earlier months.
 - The checksums of both files are written in `src/lantern/live.py`. If either file changes, scoring stops.
 
-Single types are not scored. Most have too few incidents in one month.
+Single types are not scored. Most have too few incidents in one month. The [seasonal forecasts](seasonal_protocol.md) by area and type were saved separately and are not scored here.
 
 ## How
 

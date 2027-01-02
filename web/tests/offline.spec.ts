@@ -20,7 +20,7 @@ test("one saved file shows the whole site with no server and no internet", async
   await page.getByRole("combobox", { name: /^Find a street/ }).fill("Belmont");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("complementary").getByRole("heading", { level: 3 })).toContainText("Belmont");
-  for (const tab of ["Results", "Machine learning", "About"]) {
+  for (const tab of ["My area", "Results", "Machine learning", "About"]) {
     await page.getByRole("navigation").getByRole("link", { name: tab, exact: true }).click();
     await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
     await expect(page).toHaveTitle(/ - Lantern Durham$/);

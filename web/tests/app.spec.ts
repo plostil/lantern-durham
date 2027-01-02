@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Page } from "@playwright/test";
 import type { Release } from "../src/data";
+import { tipFor, usual } from "../src/area";
 import { ahead, forecastFor, LEAST, levels, opening } from "../src/levels";
 
 const r: Release = JSON.parse(readFileSync("public/data/release.json", "utf8"));
@@ -39,6 +40,7 @@ const find = async (page: Page, words: string) => {
   await page.getByRole("combobox", { name: /^Find a street/ }).fill(words);
   await page.keyboard.press("Enter");
 };
+const area = (page: Page) => page.getByRole("combobox", { name: "Area" });
 const panel = (page: Page) => page.getByRole("complementary");
 const type = async (page: Page, t: string) => {
   const folded = page.getByRole("button", { name: "Filters", exact: true }); // only on a phone
@@ -267,13 +269,91 @@ for (const [name, width, scheme] of [["desktop", 1280, "light"], ["dark", 1280, 
     await check();
     await type(page, "Robbery");
     await check();
-    for (const tab of ["Table", "Machine learning", "Results", "About"]) {
+    for (const tab of ["Table", "My area", "Machine learning", "Results", "About"]) {
       await go(page, tab);
+      if (tab === "My area") await area(page).selectOption("City centre");
       for (const shut = page.locator("details:not([open]) > summary"); await shut.count();) await shut.first().click(); // and what is folded away
       await check();
     }
   });
 }
+
+const seasonal = r.tests.learning.seasonal;
+
+test("my area shows the counts recorded there, for every area", async ({ page }) => {
+  await page.goto("/#area");
+  await expect(page.getByRole("heading", { level: 2, name: "My area" })).toBeFocused();
+  await expect(page.locator(".most")).toHaveCount(0); // nothing is assumed about the reader
+  for (const [i, { name }] of seasonal.areas.entries()) {
+    await area(page).selectOption(name);
+    // Worked out again from the raw counts, without the page's own code.
+    const sums = Object.keys(seasonal.types).map((t) => [t, r.counts[t].filter(([c, m]) => seasonal.squares[c] === i && m >= r.months.length - 12).reduce((a, [, , k]) => a + k, 0)] as const)
+      .sort((a, b) => b[1] - a[1]);
+    await expect(page.getByRole("heading", { name: `Recorded most in ${name}` })).toBeVisible();
+    await expect(page.locator(".most li")).toHaveText(sums.slice(0, 3).map(([t, n]) => `${n < 12 ? "Under 1" : `About ${Math.round(n / 12)}`}${t[0].toLowerCase()}${t.slice(1)}`));
+    await expect(page.locator(".do")).toContainText(tipFor(r, i)!.words);
+  }
+});
+
+test("a tip never rests on shoplifting, a rare type or a single site", () => {
+  for (const [i] of seasonal.areas.entries()) {
+    const tip = tipFor(r, i)!;
+    expect(tip.type).not.toBe("Shoplifting");
+    expect(tip.here).toBeGreaterThanOrEqual(0.05);
+    expect(usual(r, i)).toHaveLength(11);
+  }
+  // With every incident moved into squares that are one site, there is nothing to go by.
+  expect(tipFor({ ...r, squares: r.squares.map((s) => ({ ...s, site: ["a prison", 1] as [string, number] })) }, 0)).toBeNull();
+});
+
+test("my area is remembered on this device, can be forgotten, and ignores an unknown name", async ({ page }) => {
+  await page.goto("/#area");
+  await area(page).selectOption("Gilesgate");
+  await page.reload();
+  await expect(area(page)).toHaveValue("Gilesgate");
+  await expect(page.getByRole("heading", { name: "Recorded most in Gilesgate" })).toBeVisible();
+  await area(page).selectOption("Choose an area");
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await page.evaluate(() => localStorage.setItem("lantern-area", "Atlantis"));
+  await page.reload();
+  await expect(area(page)).toHaveValue("");
+});
+
+test("my area works when the browser keeps nothing", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new Error("refused"); } }));
+  await page.goto("/#area");
+  await area(page).selectOption("Gilesgate");
+  await expect(page.getByRole("heading", { name: "Recorded most in Gilesgate" })).toBeVisible();
+});
+
+test("my area works from the keyboard and leads to the map", async ({ page }) => {
+  await page.goto("/#area");
+  await expect(page.getByRole("heading", { level: 2, name: "My area" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(area(page)).toBeFocused();
+  await page.keyboard.type("Gil");
+  await expect(area(page)).toHaveValue("Gilesgate");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "See it on the map" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".map")).toHaveAttribute("data-state", "ready");
+  const title = panel(page).getByRole("heading", { level: 3 });
+  await expect(title).toHaveText(`Near Gilesgate, square ${r.squares[seasonal.areas.find((a) => a.name === "Gilesgate")!.centre].ref}`);
+  await expect(title).toBeFocused();
+});
+
+test("my area says what was tested, and claims no season", async ({ page }) => {
+  await page.goto("/#area");
+  await area(page).selectOption("City centre");
+  const main = page.getByRole("main");
+  await expect(main).toContainText("not your personal risk");
+  await expect(main).toContainText("the same for every month");
+  await page.getByText("How sure is this?").click();
+  await expect(main).toContainText("Machine learning did a little better for shoplifting and theft from the person");
+  await expect(main).toContainText("The gain was 3% and 2% less error");
+  await expect(main).toContainText("most incidents are placed at a prison");
+  expect((await main.innerText()).toLowerCase()).not.toMatch(/higher than usual|lower than usual/);
+});
 
 test("a colour theme change keeps the page, the square and the map position", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
@@ -333,8 +413,9 @@ test("the table still works when the map cannot start", async ({ page }) => {
 test("uses the agreed wording", async ({ page }) => {
   await open(page);
   let text = "";
-  for (const tab of ["Map", "Table", "Machine learning", "Results", "About"]) {
+  for (const tab of ["Map", "Table", "My area", "Machine learning", "Results", "About"]) {
     await go(page, tab);
+    if (tab === "My area") await area(page).selectOption("Viaduct and Crossgate");
     const here = (await page.locator("body").innerText()).toLowerCase();
     expect(here).toContain("contains public sector information"); // the licence asks for this wherever the figures are
     text += here;
@@ -476,7 +557,7 @@ test.describe("on a phone", () => {
   test("the pages, filters and chosen square are within reach", async ({ page }) => {
     await open(page);
     const tabs = page.getByRole("navigation").getByRole("link");
-    for (const name of ["Map", "Machine learning", "Results", "About"]) {
+    for (const name of ["Map", "My area", "Machine learning", "Results", "About"]) {
       const box = (await tabs.filter({ hasText: name }).first().boundingBox())!;
       expect(box.y + box.height).toBeLessThanOrEqual(844);
       expect(box.y).toBeGreaterThan(760); // the bar at the foot of the screen
@@ -501,7 +582,7 @@ test.describe("on a phone", () => {
     await expect(card).toContainText(/incidents?, /);
 
     // The end of every page clears the bar.
-    for (const name of ["Table", "Results", "About", "Map"]) {
+    for (const name of ["Table", "My area", "Results", "About", "Map"]) {
       await go(page, name);
       await expect(async () => {
         await page.evaluate(() => scrollTo(0, document.body.scrollHeight));

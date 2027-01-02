@@ -38,6 +38,9 @@ export type Release = {
       ahead: { from: string; to: string; tests: Distance[]; types: Record<string, { lead: number; model: number; average: number; wins: number; losses: number }[]>;
         steps: number[]; growing: Record<string, number[][]>; falseAlarms: Record<string, Record<string, number>>;
         ranges: Record<string, Record<string, { held: number; forecasts: number; bands: Band[] }>> };
+      /** The areas of the My area page, the area of each square, and what the test of the time of year found. Gains are shares of error removed. */
+      seasonal: { areas: { name: string; centre: number }[]; squares: number[]; from: string; to: string; months: number;
+        types: Record<string, { use: string; simple: number; ml: number }> };
     };
   };
 };

@@ -18,6 +18,7 @@ Open the address it prints. The site shows:
 - a choice of month, from November 2026 to April 2027, opening on the month it is now
 - a likely range for each busier square, checked on months that played no part in setting it
 - a search for streets, areas and squares, and a button that finds the square you are in. Your position never leaves your device
+- My area: what is usually recorded in one of 10 areas, and one prevention tip. The choice is kept in the reader's own browser
 - how the model learns, one square's forecast as trees are added, and which inputs it relies on
 - recorded counts by crime type and month
 - details for each square, and a table with the same figures for keyboard and screen reader users
@@ -125,6 +126,8 @@ python -m lantern ranges
 
 `improve further` repeats the test from two to six months ahead and saves those forecasts once, in about seven minutes. `improve describe` then works out the extra figures the site shows, in about a minute.
 
+`seasonal search` and `seasonal final` test whether the time of year helps, by area and type, and `seasonal save` stores those forecasts once. They take about five minutes in all. `final` and `save` refuse to run twice.
+
 `python -m lantern score` scores the forecasts saved for November 2026 to April 2027, each once, when the police publish that month. Run it about once a month: police publish roughly two months late. It changes `reports/live_results.md` and `reports/live_scores.json`, which should be committed, and nothing on the site. The [rules](live_protocol.md) were fixed before any of those months was published.
 
 Update the site's figures after `phase2`, `history` and `ranges`:
@@ -174,6 +177,7 @@ With `DATABASE_URL` set, the site tests run twice, against the saved file and ag
 | `reports/history_results.md`, `reports/history_backtest.csv` | Retest report and scores |
 | `reports/ranges.json` | How far real months fell from the average, and the check on later months |
 | `reports/improve_results.md` | The improved model: search, final test and limits |
+| `reports/seasonal.json`, `reports/seasonal_results.md` | The test of the time of year: settings, scores, verdicts and limits |
 | `reports/live_results.md`, `reports/live_scores.json` | Scores for the saved forecasts, as police publish each month |
 | `web/public/data/release.json` | Figures the site shows: totals per square, month and type, both forecasts and the test results |
 | `web/public/data/streets.json` | Streets, paths, water and green space from OpenStreetMap |
