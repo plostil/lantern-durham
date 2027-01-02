@@ -1,5 +1,8 @@
 """Monthly area forecasts must use nothing published later, cover every square once and follow the rule fixed beforehand."""
+import json
+
 import numpy as np
+import pandas as pd
 import pytest
 
 from lantern import config, improved as im, seasonal as s
@@ -132,3 +135,24 @@ def test_a_saved_forecast_cannot_be_overwritten(tmp_path, monkeypatch):
     (tmp_path / f"seasonal_forecast_from_{im.LAST}.csv").write_text("saved")
     with pytest.raises(RuntimeError, match="already fixed"):
         s.save()
+
+
+def test_the_published_verdicts_follow_from_the_monthly_scores():
+    final = json.loads((config.REPORTS / "seasonal.json").read_text())["final"]
+    report = (config.REPORTS / "seasonal_results.md").read_text(encoding="utf-8")
+    assert [t["type"] for t in final["types"]] == s.TYPES
+    for t in final["types"]:
+        a, b, c = (t["monthly"][m] for m in (s.AVERAGE, s.SIMPLE, s.ML))
+        again = s.judge(b, a), s.judge(c, a), s.judge(c, b)
+        assert [v["better"] for v in again] == [t[k]["better"] for k in ("simpleAverage", "mlAverage", "mlSimple")]
+        assert s.choose(*again) == t["method"]
+        assert any(r.startswith(f"| {t['type']} |") and r.endswith(f"| {t['method']} |") for r in report.splitlines())
+
+
+def test_the_saved_forecast_uses_the_method_that_won():
+    final = json.loads((config.REPORTS / "seasonal.json").read_text())["final"]
+    saved = pd.read_csv(config.REPORTS / f"seasonal_forecast_from_{im.LAST}.csv")
+    assert len(saved) == len(s.LEADS) * len(config.AREAS) * len(s.TYPES)
+    method = {t["type"]: t["method"] for t in final["types"]}
+    assert (saved["method"] == saved["type"].map(method)).all()
+    assert saved.loc[saved["wording"] != "same", "type"].unique().tolist() == ["Theft from the person"]

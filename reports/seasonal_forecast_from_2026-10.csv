@@ -1,0 +1,551 @@
+month,area,type,average,simple_seasonal,machine_learning,method,wording
+2026-12,City centre,Anti-social behaviour,16.6667,13.0444,13.7862,12-month average,same
+2026-12,City centre,Bicycle theft,0.75,0.706,0.5926,12-month average,same
+2026-12,City centre,Burglary,4.0,4.2239,4.1141,12-month average,same
+2026-12,City centre,Criminal damage and arson,6.4167,6.3135,6.5827,12-month average,same
+2026-12,City centre,Other theft,5.8333,6.1212,5.4491,12-month average,same
+2026-12,City centre,Public order,10.8333,10.8588,10.1338,12-month average,same
+2026-12,City centre,Robbery,1.5833,1.5883,1.4405,12-month average,same
+2026-12,City centre,Shoplifting,9.75,9.0938,10.0265,12-month average,same
+2026-12,City centre,Theft from the person,0.5833,0.5908,0.5304,Machine learning,same
+2026-12,City centre,Vehicle crime,2.0833,2.0718,1.9479,12-month average,same
+2026-12,City centre,Violence and sexual offences,38.1667,37.9541,37.2941,12-month average,same
+2026-12,Viaduct and Crossgate,Anti-social behaviour,24.8333,19.4362,20.198,12-month average,same
+2026-12,Viaduct and Crossgate,Bicycle theft,0.4167,0.3922,0.3246,12-month average,same
+2026-12,Viaduct and Crossgate,Burglary,2.6667,2.816,2.5841,12-month average,same
+2026-12,Viaduct and Crossgate,Criminal damage and arson,6.25,6.1495,6.2353,12-month average,same
+2026-12,Viaduct and Crossgate,Other theft,5.75,6.0337,5.2282,12-month average,same
+2026-12,Viaduct and Crossgate,Public order,13.0833,13.1141,12.0143,12-month average,same
+2026-12,Viaduct and Crossgate,Robbery,1.25,1.2539,1.1735,12-month average,same
+2026-12,Viaduct and Crossgate,Shoplifting,13.5833,12.6691,13.3209,12-month average,same
+2026-12,Viaduct and Crossgate,Theft from the person,0.8333,0.844,0.761,Machine learning,same
+2026-12,Viaduct and Crossgate,Vehicle crime,1.0,0.9945,0.9494,12-month average,same
+2026-12,Viaduct and Crossgate,Violence and sexual offences,34.1667,33.9763,33.6282,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Anti-social behaviour,1.75,1.3697,1.4875,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Bicycle theft,0.1667,0.1569,0.1219,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Burglary,1.25,1.32,1.2402,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Criminal damage and arson,0.75,0.7379,0.7867,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Other theft,1.4167,1.4866,1.2888,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Public order,1.1667,1.1694,1.0375,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Robbery,0.1667,0.1672,0.1322,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Shoplifting,2.8333,2.6426,2.8328,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2026-12,Neville's Cross and Crossgate Moor,Vehicle crime,0.0833,0.0829,0.1294,12-month average,same
+2026-12,Neville's Cross and Crossgate Moor,Violence and sexual offences,2.9167,2.9004,2.8588,12-month average,same
+2026-12,University science site and Shincliffe,Anti-social behaviour,2.4167,1.8914,1.9906,12-month average,same
+2026-12,University science site and Shincliffe,Bicycle theft,0.9167,0.8629,0.7722,12-month average,same
+2026-12,University science site and Shincliffe,Burglary,0.6667,0.704,0.7108,12-month average,same
+2026-12,University science site and Shincliffe,Criminal damage and arson,1.5,1.4759,1.446,12-month average,same
+2026-12,University science site and Shincliffe,Other theft,1.4167,1.4866,1.2669,12-month average,same
+2026-12,University science site and Shincliffe,Public order,1.1667,1.1694,1.0465,12-month average,same
+2026-12,University science site and Shincliffe,Robbery,0.0,0.0,0.0,12-month average,same
+2026-12,University science site and Shincliffe,Shoplifting,0.0833,0.0777,0.0969,12-month average,same
+2026-12,University science site and Shincliffe,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2026-12,University science site and Shincliffe,Vehicle crime,0.9167,0.9116,0.9523,12-month average,same
+2026-12,University science site and Shincliffe,Violence and sexual offences,4.5833,4.5578,4.6738,12-month average,same
+2026-12,Gilesgate,Anti-social behaviour,19.25,15.0663,15.3913,12-month average,same
+2026-12,Gilesgate,Bicycle theft,0.9167,0.8629,0.7652,12-month average,same
+2026-12,Gilesgate,Burglary,4.5833,4.8399,4.1432,12-month average,same
+2026-12,Gilesgate,Criminal damage and arson,8.75,8.6093,8.2291,12-month average,same
+2026-12,Gilesgate,Other theft,6.1667,6.4709,5.7605,12-month average,same
+2026-12,Gilesgate,Public order,8.1667,8.1859,7.4994,12-month average,same
+2026-12,Gilesgate,Robbery,1.4167,1.4211,1.2936,12-month average,same
+2026-12,Gilesgate,Shoplifting,40.25,37.5409,41.0376,12-month average,same
+2026-12,Gilesgate,Theft from the person,0.4167,0.422,0.3723,Machine learning,same
+2026-12,Gilesgate,Vehicle crime,3.4167,3.3978,3.2905,12-month average,same
+2026-12,Gilesgate,Violence and sexual offences,29.25,29.0871,28.8681,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Anti-social behaviour,5.25,4.109,4.1971,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Burglary,1.8333,1.936,1.7591,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Criminal damage and arson,2.9167,2.8698,2.7593,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Other theft,4.5833,4.8095,4.261,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Public order,2.0,2.0047,1.7984,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Robbery,0.0833,0.0836,0.0718,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Shoplifting,5.9167,5.5184,5.5972,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2026-12,"Belmont, Carrville and Dragonville",Vehicle crime,1.3333,1.326,1.2658,12-month average,same
+2026-12,"Belmont, Carrville and Dragonville",Violence and sexual offences,13.1667,13.0933,12.9948,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Anti-social behaviour,8.5833,6.7179,7.3778,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Bicycle theft,0.1667,0.1569,0.128,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Burglary,1.8333,1.936,1.8666,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Criminal damage and arson,4.0,3.9357,3.9123,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Other theft,2.8333,2.9731,2.6618,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Public order,5.4167,5.4294,4.8525,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Robbery,0.0,0.0,0.0,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Shoplifting,3.0,2.7981,2.8775,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Theft from the person,0.25,0.2532,0.2047,Machine learning,lower
+2026-12,Framwellgate Moor and Aykley Heads,Vehicle crime,1.3333,1.326,1.275,12-month average,same
+2026-12,Framwellgate Moor and Aykley Heads,Violence and sexual offences,25.6667,25.5237,25.1488,12-month average,same
+2026-12,Newton Hall and Brasside,Anti-social behaviour,2.5,1.9567,2.0593,12-month average,same
+2026-12,Newton Hall and Brasside,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2026-12,Newton Hall and Brasside,Burglary,0.6667,0.704,0.6951,12-month average,same
+2026-12,Newton Hall and Brasside,Criminal damage and arson,2.0833,2.0498,2.0706,12-month average,same
+2026-12,Newton Hall and Brasside,Other theft,0.5833,0.6121,0.5759,12-month average,same
+2026-12,Newton Hall and Brasside,Public order,1.0833,1.0859,0.9306,12-month average,same
+2026-12,Newton Hall and Brasside,Robbery,0.0,0.0,0.0,12-month average,same
+2026-12,Newton Hall and Brasside,Shoplifting,0.9167,0.855,0.9141,12-month average,same
+2026-12,Newton Hall and Brasside,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2026-12,Newton Hall and Brasside,Vehicle crime,0.4167,0.4144,0.4552,12-month average,same
+2026-12,Newton Hall and Brasside,Violence and sexual offences,12.75,12.679,12.214,12-month average,same
+2026-12,Arnison Centre and Pity Me,Anti-social behaviour,8.1667,6.3918,6.9593,12-month average,same
+2026-12,Arnison Centre and Pity Me,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2026-12,Arnison Centre and Pity Me,Burglary,0.8333,0.88,0.7768,12-month average,same
+2026-12,Arnison Centre and Pity Me,Criminal damage and arson,1.6667,1.6399,1.6792,12-month average,same
+2026-12,Arnison Centre and Pity Me,Other theft,1.3333,1.3991,1.26,12-month average,same
+2026-12,Arnison Centre and Pity Me,Public order,2.3333,2.3388,2.1648,12-month average,same
+2026-12,Arnison Centre and Pity Me,Robbery,0.4167,0.418,0.3571,12-month average,same
+2026-12,Arnison Centre and Pity Me,Shoplifting,16.0,14.9231,15.7883,12-month average,same
+2026-12,Arnison Centre and Pity Me,Theft from the person,0.25,0.2532,0.2091,Machine learning,lower
+2026-12,Arnison Centre and Pity Me,Vehicle crime,1.0833,1.0773,1.0686,12-month average,same
+2026-12,Arnison Centre and Pity Me,Violence and sexual offences,6.5,6.4638,6.6284,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Anti-social behaviour,9.9167,7.7614,8.4505,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Burglary,1.25,1.32,1.156,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Criminal damage and arson,5.3333,5.2476,5.4714,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Other theft,1.5833,1.6615,1.5386,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Public order,2.6667,2.6729,2.3978,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Robbery,0.1667,0.1672,0.1329,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Shoplifting,2.0,1.8654,1.9798,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Vehicle crime,0.9167,0.9116,0.9286,12-month average,same
+2026-12,"Langley Moor, Meadowfield and Broompark",Violence and sexual offences,13.8333,13.7563,13.4376,12-month average,same
+2027-01,City centre,Anti-social behaviour,16.6667,13.5983,13.9829,12-month average,same
+2027-01,City centre,Bicycle theft,0.75,0.764,0.5966,12-month average,same
+2027-01,City centre,Burglary,4.0,4.3842,4.1204,12-month average,same
+2027-01,City centre,Criminal damage and arson,6.4167,6.2809,6.5495,12-month average,same
+2027-01,City centre,Other theft,5.8333,5.574,5.4997,12-month average,same
+2027-01,City centre,Public order,10.8333,9.7802,10.2477,12-month average,same
+2027-01,City centre,Robbery,1.5833,1.5634,1.473,12-month average,same
+2027-01,City centre,Shoplifting,9.75,8.9348,10.1176,12-month average,same
+2027-01,City centre,Theft from the person,0.5833,0.5616,0.5053,Machine learning,same
+2027-01,City centre,Vehicle crime,2.0833,2.012,1.9336,12-month average,same
+2027-01,City centre,Violence and sexual offences,38.1667,41.9492,37.3792,12-month average,same
+2027-01,Viaduct and Crossgate,Anti-social behaviour,24.8333,20.2615,20.4862,12-month average,same
+2027-01,Viaduct and Crossgate,Bicycle theft,0.4167,0.4245,0.3268,12-month average,same
+2027-01,Viaduct and Crossgate,Burglary,2.6667,2.9228,2.5838,12-month average,same
+2027-01,Viaduct and Crossgate,Criminal damage and arson,6.25,6.1178,6.2038,12-month average,same
+2027-01,Viaduct and Crossgate,Other theft,5.75,5.4944,5.2682,12-month average,same
+2027-01,Viaduct and Crossgate,Public order,13.0833,11.8115,12.1493,12-month average,same
+2027-01,Viaduct and Crossgate,Robbery,1.25,1.2342,1.2,12-month average,same
+2027-01,Viaduct and Crossgate,Shoplifting,13.5833,12.4476,13.3559,12-month average,same
+2027-01,Viaduct and Crossgate,Theft from the person,0.8333,0.8023,0.725,Machine learning,same
+2027-01,Viaduct and Crossgate,Vehicle crime,1.0,0.9657,0.9562,12-month average,same
+2027-01,Viaduct and Crossgate,Violence and sexual offences,34.1667,37.5528,33.4618,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Anti-social behaviour,1.75,1.4278,1.5345,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Bicycle theft,0.1667,0.1698,0.1235,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Burglary,1.25,1.3701,1.2311,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Criminal damage and arson,0.75,0.7341,0.774,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Other theft,1.4167,1.3537,1.2986,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Public order,1.1667,1.0533,1.0595,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Robbery,0.1667,0.1646,0.1351,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Shoplifting,2.8333,2.5964,2.8681,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-01,Neville's Cross and Crossgate Moor,Vehicle crime,0.0833,0.0805,0.1296,12-month average,same
+2027-01,Neville's Cross and Crossgate Moor,Violence and sexual offences,2.9167,3.2057,2.8868,12-month average,same
+2027-01,University science site and Shincliffe,Anti-social behaviour,2.4167,1.9718,2.0536,12-month average,same
+2027-01,University science site and Shincliffe,Bicycle theft,0.9167,0.9338,0.7881,12-month average,same
+2027-01,University science site and Shincliffe,Burglary,0.6667,0.7307,0.7097,12-month average,same
+2027-01,University science site and Shincliffe,Criminal damage and arson,1.5,1.4683,1.4224,12-month average,same
+2027-01,University science site and Shincliffe,Other theft,1.4167,1.3537,1.2766,12-month average,same
+2027-01,University science site and Shincliffe,Public order,1.1667,1.0533,1.0687,12-month average,same
+2027-01,University science site and Shincliffe,Robbery,0.0,0.0,0.0,12-month average,same
+2027-01,University science site and Shincliffe,Shoplifting,0.0833,0.0764,0.0988,12-month average,same
+2027-01,University science site and Shincliffe,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-01,University science site and Shincliffe,Vehicle crime,0.9167,0.8853,0.9538,12-month average,same
+2027-01,University science site and Shincliffe,Violence and sexual offences,4.5833,5.0376,4.6845,12-month average,same
+2027-01,Gilesgate,Anti-social behaviour,19.25,15.7061,15.611,12-month average,same
+2027-01,Gilesgate,Bicycle theft,0.9167,0.9338,0.7759,12-month average,same
+2027-01,Gilesgate,Burglary,4.5833,5.0235,4.18,12-month average,same
+2027-01,Gilesgate,Criminal damage and arson,8.75,8.5649,8.0097,12-month average,same
+2027-01,Gilesgate,Other theft,6.1667,5.8925,5.832,12-month average,same
+2027-01,Gilesgate,Public order,8.1667,7.3728,7.5836,12-month average,same
+2027-01,Gilesgate,Robbery,1.4167,1.3988,1.3228,12-month average,same
+2027-01,Gilesgate,Shoplifting,40.25,36.8846,41.4105,12-month average,same
+2027-01,Gilesgate,Theft from the person,0.4167,0.4011,0.3547,Machine learning,same
+2027-01,Gilesgate,Vehicle crime,3.4167,3.2996,3.3038,12-month average,same
+2027-01,Gilesgate,Violence and sexual offences,29.25,32.1489,28.7252,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Anti-social behaviour,5.25,4.2835,4.2849,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Burglary,1.8333,2.0094,1.7462,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Criminal damage and arson,2.9167,2.855,2.7142,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Other theft,4.5833,4.3796,4.3068,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Public order,2.0,1.8056,1.8365,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Robbery,0.0833,0.0823,0.0739,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Shoplifting,5.9167,5.422,5.6119,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-01,"Belmont, Carrville and Dragonville",Vehicle crime,1.3333,1.2877,1.2749,12-month average,same
+2027-01,"Belmont, Carrville and Dragonville",Violence and sexual offences,13.1667,14.4716,12.9304,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Anti-social behaviour,8.5833,7.0031,7.5368,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Bicycle theft,0.1667,0.1698,0.1298,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Burglary,1.8333,2.0094,1.8773,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Criminal damage and arson,4.0,3.9154,3.8357,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Other theft,2.8333,2.7074,2.6865,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Public order,5.4167,4.8901,4.899,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Robbery,0.0,0.0,0.0,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Shoplifting,3.0,2.7492,2.8947,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Theft from the person,0.25,0.2407,0.1934,Machine learning,lower
+2027-01,Framwellgate Moor and Aykley Heads,Vehicle crime,1.3333,1.2877,1.2749,12-month average,same
+2027-01,Framwellgate Moor and Aykley Heads,Violence and sexual offences,25.6667,28.2104,25.2062,12-month average,same
+2027-01,Newton Hall and Brasside,Anti-social behaviour,2.5,2.0398,2.1244,12-month average,same
+2027-01,Newton Hall and Brasside,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-01,Newton Hall and Brasside,Burglary,0.6667,0.7307,0.7012,12-month average,same
+2027-01,Newton Hall and Brasside,Criminal damage and arson,2.0833,2.0393,2.0487,12-month average,same
+2027-01,Newton Hall and Brasside,Other theft,0.5833,0.5574,0.5812,12-month average,same
+2027-01,Newton Hall and Brasside,Public order,1.0833,0.978,0.9488,12-month average,same
+2027-01,Newton Hall and Brasside,Robbery,0.0,0.0,0.0,12-month average,same
+2027-01,Newton Hall and Brasside,Shoplifting,0.9167,0.84,0.9195,12-month average,same
+2027-01,Newton Hall and Brasside,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-01,Newton Hall and Brasside,Vehicle crime,0.4167,0.4024,0.4592,12-month average,same
+2027-01,Newton Hall and Brasside,Violence and sexual offences,12.75,14.0136,12.1337,12-month average,same
+2027-01,Arnison Centre and Pity Me,Anti-social behaviour,8.1667,6.6632,7.1557,12-month average,same
+2027-01,Arnison Centre and Pity Me,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-01,Arnison Centre and Pity Me,Burglary,0.8333,0.9134,0.7894,12-month average,same
+2027-01,Arnison Centre and Pity Me,Criminal damage and arson,1.6667,1.6314,1.6641,12-month average,same
+2027-01,Arnison Centre and Pity Me,Other theft,1.3333,1.2741,1.2717,12-month average,same
+2027-01,Arnison Centre and Pity Me,Public order,2.3333,2.1065,2.2107,12-month average,same
+2027-01,Arnison Centre and Pity Me,Robbery,0.4167,0.4114,0.3675,12-month average,same
+2027-01,Arnison Centre and Pity Me,Shoplifting,16.0,14.6622,16.0476,12-month average,same
+2027-01,Arnison Centre and Pity Me,Theft from the person,0.25,0.2407,0.2013,Machine learning,lower
+2027-01,Arnison Centre and Pity Me,Vehicle crime,1.0833,1.0462,1.0702,12-month average,same
+2027-01,Arnison Centre and Pity Me,Violence and sexual offences,6.5,7.1442,6.5956,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Anti-social behaviour,9.9167,8.091,8.6891,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Burglary,1.25,1.3701,1.1559,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Criminal damage and arson,5.3333,5.2205,5.4044,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Other theft,1.5833,1.5129,1.5481,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Public order,2.6667,2.4074,2.4487,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Robbery,0.1667,0.1646,0.1358,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Shoplifting,2.0,1.8328,2.019,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Vehicle crime,0.9167,0.8853,0.9301,12-month average,same
+2027-01,"Langley Moor, Meadowfield and Broompark",Violence and sexual offences,13.8333,15.2043,13.4683,12-month average,same
+2027-02,City centre,Anti-social behaviour,16.6667,14.8148,13.9829,12-month average,same
+2027-02,City centre,Bicycle theft,0.75,0.7544,0.6222,12-month average,same
+2027-02,City centre,Burglary,4.0,3.8598,4.0721,12-month average,same
+2027-02,City centre,Criminal damage and arson,6.4167,6.5416,6.4898,12-month average,same
+2027-02,City centre,Other theft,5.8333,5.6424,5.4997,12-month average,same
+2027-02,City centre,Public order,10.8333,10.4216,10.2477,12-month average,same
+2027-02,City centre,Robbery,1.5833,1.5933,1.4632,12-month average,same
+2027-02,City centre,Shoplifting,9.75,9.9099,10.2809,12-month average,same
+2027-02,City centre,Theft from the person,0.5833,0.5873,0.502,Machine learning,same
+2027-02,City centre,Vehicle crime,2.0833,2.1685,1.9037,12-month average,same
+2027-02,City centre,Violence and sexual offences,38.1667,39.0616,37.6509,12-month average,same
+2027-02,Viaduct and Crossgate,Anti-social behaviour,24.8333,22.0741,20.4862,12-month average,same
+2027-02,Viaduct and Crossgate,Bicycle theft,0.4167,0.4191,0.3408,12-month average,same
+2027-02,Viaduct and Crossgate,Burglary,2.6667,2.5732,2.5386,12-month average,same
+2027-02,Viaduct and Crossgate,Criminal damage and arson,6.25,6.3717,6.1473,12-month average,same
+2027-02,Viaduct and Crossgate,Other theft,5.75,5.5618,5.2844,12-month average,same
+2027-02,Viaduct and Crossgate,Public order,13.0833,12.5861,12.1493,12-month average,same
+2027-02,Viaduct and Crossgate,Robbery,1.25,1.2579,1.192,12-month average,same
+2027-02,Viaduct and Crossgate,Shoplifting,13.5833,13.8061,13.6701,12-month average,same
+2027-02,Viaduct and Crossgate,Theft from the person,0.8333,0.8391,0.7202,Machine learning,same
+2027-02,Viaduct and Crossgate,Vehicle crime,1.0,1.0409,0.9414,12-month average,same
+2027-02,Viaduct and Crossgate,Violence and sexual offences,34.1667,34.9678,33.4618,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Anti-social behaviour,1.75,1.5556,1.5345,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Bicycle theft,0.1667,0.1676,0.1295,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Burglary,1.25,1.2062,1.2167,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Criminal damage and arson,0.75,0.7646,0.7781,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Other theft,1.4167,1.3703,1.2986,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Public order,1.1667,1.1223,1.0595,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Robbery,0.1667,0.1677,0.1342,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Shoplifting,2.8333,2.8798,2.9233,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-02,Neville's Cross and Crossgate Moor,Vehicle crime,0.0833,0.0867,0.128,12-month average,same
+2027-02,Neville's Cross and Crossgate Moor,Violence and sexual offences,2.9167,2.9851,2.8868,12-month average,same
+2027-02,University science site and Shincliffe,Anti-social behaviour,2.4167,2.1481,2.0536,12-month average,same
+2027-02,University science site and Shincliffe,Bicycle theft,0.9167,0.922,0.8263,12-month average,same
+2027-02,University science site and Shincliffe,Burglary,0.6667,0.6433,0.7065,12-month average,same
+2027-02,University science site and Shincliffe,Criminal damage and arson,1.5,1.5292,1.4094,12-month average,same
+2027-02,University science site and Shincliffe,Other theft,1.4167,1.3703,1.2766,12-month average,same
+2027-02,University science site and Shincliffe,Public order,1.1667,1.1223,1.0687,12-month average,same
+2027-02,University science site and Shincliffe,Robbery,0.0,0.0,0.0,12-month average,same
+2027-02,University science site and Shincliffe,Shoplifting,0.0833,0.0847,0.1,12-month average,same
+2027-02,University science site and Shincliffe,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-02,University science site and Shincliffe,Vehicle crime,0.9167,0.9541,0.9377,12-month average,same
+2027-02,University science site and Shincliffe,Violence and sexual offences,4.5833,4.6908,4.6507,12-month average,same
+2027-02,Gilesgate,Anti-social behaviour,19.25,17.1111,15.611,12-month average,same
+2027-02,Gilesgate,Bicycle theft,0.9167,0.922,0.8136,12-month average,same
+2027-02,Gilesgate,Burglary,4.5833,4.4227,4.1368,12-month average,same
+2027-02,Gilesgate,Criminal damage and arson,8.75,8.9203,8.0526,12-month average,same
+2027-02,Gilesgate,Other theft,6.1667,5.9648,5.832,12-month average,same
+2027-02,Gilesgate,Public order,8.1667,7.8563,7.5836,12-month average,same
+2027-02,Gilesgate,Robbery,1.4167,1.4256,1.314,12-month average,same
+2027-02,Gilesgate,Shoplifting,40.25,40.91,42.0789,12-month average,same
+2027-02,Gilesgate,Theft from the person,0.4167,0.4195,0.3524,Machine learning,lower
+2027-02,Gilesgate,Vehicle crime,3.4167,3.5564,3.2393,12-month average,same
+2027-02,Gilesgate,Violence and sexual offences,29.25,29.9359,28.934,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Anti-social behaviour,5.25,4.6667,4.2849,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Burglary,1.8333,1.7691,1.7282,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Criminal damage and arson,2.9167,2.9734,2.6895,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Other theft,4.5833,4.4333,4.3068,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Public order,2.0,1.924,1.8365,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Robbery,0.0833,0.0839,0.0735,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Shoplifting,5.9167,6.0137,5.7358,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-02,"Belmont, Carrville and Dragonville",Vehicle crime,1.3333,1.3878,1.2461,12-month average,same
+2027-02,"Belmont, Carrville and Dragonville",Violence and sexual offences,13.1667,13.4754,12.9304,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Anti-social behaviour,8.5833,7.6296,7.5368,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Bicycle theft,0.1667,0.1676,0.1361,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Burglary,1.8333,1.7691,1.8419,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Criminal damage and arson,4.0,4.0779,3.8007,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Other theft,2.8333,2.7406,2.6865,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Public order,5.4167,5.2108,4.899,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Robbery,0.0,0.0,0.0,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Shoplifting,3.0,3.0492,2.9801,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Theft from the person,0.25,0.2517,0.1922,Machine learning,lower
+2027-02,Framwellgate Moor and Aykley Heads,Vehicle crime,1.3333,1.3878,1.2461,12-month average,same
+2027-02,Framwellgate Moor and Aykley Heads,Violence and sexual offences,25.6667,26.2685,25.2062,12-month average,same
+2027-02,Newton Hall and Brasside,Anti-social behaviour,2.5,2.2222,2.1244,12-month average,same
+2027-02,Newton Hall and Brasside,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-02,Newton Hall and Brasside,Burglary,0.6667,0.6433,0.688,12-month average,same
+2027-02,Newton Hall and Brasside,Criminal damage and arson,2.0833,2.1239,2.0448,12-month average,same
+2027-02,Newton Hall and Brasside,Other theft,0.5833,0.5642,0.5795,12-month average,same
+2027-02,Newton Hall and Brasside,Public order,1.0833,1.0422,0.9488,12-month average,same
+2027-02,Newton Hall and Brasside,Robbery,0.0,0.0,0.0,12-month average,same
+2027-02,Newton Hall and Brasside,Shoplifting,0.9167,0.9317,0.9412,12-month average,same
+2027-02,Newton Hall and Brasside,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-02,Newton Hall and Brasside,Vehicle crime,0.4167,0.4337,0.4547,12-month average,same
+2027-02,Newton Hall and Brasside,Violence and sexual offences,12.75,13.049,12.2219,12-month average,same
+2027-02,Arnison Centre and Pity Me,Anti-social behaviour,8.1667,7.2593,7.1557,12-month average,same
+2027-02,Arnison Centre and Pity Me,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-02,Arnison Centre and Pity Me,Burglary,0.8333,0.8041,0.77,12-month average,same
+2027-02,Arnison Centre and Pity Me,Criminal damage and arson,1.6667,1.6991,1.661,12-month average,same
+2027-02,Arnison Centre and Pity Me,Other theft,1.3333,1.2897,1.2717,12-month average,same
+2027-02,Arnison Centre and Pity Me,Public order,2.3333,2.2446,2.2107,12-month average,same
+2027-02,Arnison Centre and Pity Me,Robbery,0.4167,0.4193,0.3651,12-month average,same
+2027-02,Arnison Centre and Pity Me,Shoplifting,16.0,16.2623,16.3066,12-month average,same
+2027-02,Arnison Centre and Pity Me,Theft from the person,0.25,0.2517,0.2,Machine learning,lower
+2027-02,Arnison Centre and Pity Me,Vehicle crime,1.0833,1.1276,1.0676,12-month average,same
+2027-02,Arnison Centre and Pity Me,Violence and sexual offences,6.5,6.6524,6.6435,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Anti-social behaviour,9.9167,8.8148,8.6891,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Burglary,1.25,1.2062,1.144,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Criminal damage and arson,5.3333,5.4372,5.4334,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Other theft,1.5833,1.5315,1.5481,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Public order,2.6667,2.5653,2.4487,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Robbery,0.1667,0.1677,0.1349,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Shoplifting,2.0,2.0328,2.0515,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Vehicle crime,0.9167,0.9541,0.9211,12-month average,same
+2027-02,"Langley Moor, Meadowfield and Broompark",Violence and sexual offences,13.8333,14.1577,13.4683,12-month average,same
+2027-03,City centre,Anti-social behaviour,16.6667,16.3028,16.0542,12-month average,same
+2027-03,City centre,Bicycle theft,0.75,0.7273,0.6734,12-month average,same
+2027-03,City centre,Burglary,4.0,4.4206,4.1995,12-month average,same
+2027-03,City centre,Criminal damage and arson,6.4167,6.5171,6.78,12-month average,same
+2027-03,City centre,Other theft,5.8333,5.9929,5.9369,12-month average,same
+2027-03,City centre,Public order,10.8333,11.5585,11.1196,12-month average,same
+2027-03,City centre,Robbery,1.5833,1.6183,1.6047,12-month average,same
+2027-03,City centre,Shoplifting,9.75,10.9803,10.6906,12-month average,same
+2027-03,City centre,Theft from the person,0.5833,0.5822,0.5689,Machine learning,same
+2027-03,City centre,Vehicle crime,2.0833,2.1087,1.9529,12-month average,same
+2027-03,City centre,Violence and sexual offences,38.1667,41.791,38.8272,12-month average,same
+2027-03,Viaduct and Crossgate,Anti-social behaviour,24.8333,24.2912,23.1823,12-month average,same
+2027-03,Viaduct and Crossgate,Bicycle theft,0.4167,0.404,0.3671,12-month average,same
+2027-03,Viaduct and Crossgate,Burglary,2.6667,2.947,2.6387,12-month average,same
+2027-03,Viaduct and Crossgate,Criminal damage and arson,6.25,6.3479,6.4475,12-month average,same
+2027-03,Viaduct and Crossgate,Other theft,5.75,5.9073,5.6506,12-month average,same
+2027-03,Viaduct and Crossgate,Public order,13.0833,13.9591,13.2892,12-month average,same
+2027-03,Viaduct and Crossgate,Robbery,1.25,1.2776,1.294,12-month average,same
+2027-03,Viaduct and Crossgate,Shoplifting,13.5833,15.2974,14.1682,12-month average,same
+2027-03,Viaduct and Crossgate,Theft from the person,0.8333,0.8317,0.8162,Machine learning,same
+2027-03,Viaduct and Crossgate,Vehicle crime,1.0,1.0122,0.9587,12-month average,same
+2027-03,Viaduct and Crossgate,Violence and sexual offences,34.1667,37.4111,34.8653,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Anti-social behaviour,1.75,1.7118,1.7641,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Bicycle theft,0.1667,0.1616,0.1416,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Burglary,1.25,1.3814,1.2689,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Criminal damage and arson,0.75,0.7617,0.8128,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Other theft,1.4167,1.4554,1.4046,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Public order,1.1667,1.2448,1.1723,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Robbery,0.1667,0.1703,0.1473,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Shoplifting,2.8333,3.1909,3.0711,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-03,Neville's Cross and Crossgate Moor,Vehicle crime,0.0833,0.0843,0.1318,12-month average,same
+2027-03,Neville's Cross and Crossgate Moor,Violence and sexual offences,2.9167,3.1936,2.9957,12-month average,same
+2027-03,University science site and Shincliffe,Anti-social behaviour,2.4167,2.3639,2.3849,12-month average,same
+2027-03,University science site and Shincliffe,Bicycle theft,0.9167,0.8889,0.8981,12-month average,same
+2027-03,University science site and Shincliffe,Burglary,0.6667,0.7368,0.7308,12-month average,same
+2027-03,University science site and Shincliffe,Criminal damage and arson,1.5,1.5235,1.471,12-month average,same
+2027-03,University science site and Shincliffe,Other theft,1.4167,1.4554,1.3785,12-month average,same
+2027-03,University science site and Shincliffe,Public order,1.1667,1.2448,1.1825,12-month average,same
+2027-03,University science site and Shincliffe,Robbery,0.0,0.0,0.0,12-month average,same
+2027-03,University science site and Shincliffe,Shoplifting,0.0833,0.0938,0.1053,12-month average,same
+2027-03,University science site and Shincliffe,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-03,University science site and Shincliffe,Vehicle crime,0.9167,0.9278,0.9689,12-month average,same
+2027-03,University science site and Shincliffe,Violence and sexual offences,4.5833,5.0186,4.8119,12-month average,same
+2027-03,Gilesgate,Anti-social behaviour,19.25,18.8297,17.6647,12-month average,same
+2027-03,Gilesgate,Bicycle theft,0.9167,0.8889,0.8887,12-month average,same
+2027-03,Gilesgate,Burglary,4.5833,5.0652,4.2617,12-month average,same
+2027-03,Gilesgate,Criminal damage and arson,8.75,8.887,8.3174,12-month average,same
+2027-03,Gilesgate,Other theft,6.1667,6.3354,6.2568,12-month average,same
+2027-03,Gilesgate,Public order,8.1667,8.7133,8.2952,12-month average,same
+2027-03,Gilesgate,Robbery,1.4167,1.4479,1.441,12-month average,same
+2027-03,Gilesgate,Shoplifting,40.25,45.3291,43.7561,12-month average,same
+2027-03,Gilesgate,Theft from the person,0.4167,0.4158,0.3994,Machine learning,same
+2027-03,Gilesgate,Vehicle crime,3.4167,3.4582,3.3284,12-month average,same
+2027-03,Gilesgate,Violence and sexual offences,29.25,32.0276,29.8379,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Anti-social behaviour,5.25,5.1354,4.8488,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Burglary,1.8333,2.0261,1.7804,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Criminal damage and arson,2.9167,2.9623,2.8071,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Other theft,4.5833,4.7087,4.6348,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Public order,2.0,2.1339,2.0215,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Robbery,0.0833,0.0852,0.0797,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Shoplifting,5.9167,6.6633,5.9235,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-03,"Belmont, Carrville and Dragonville",Vehicle crime,1.3333,1.3495,1.2783,12-month average,same
+2027-03,"Belmont, Carrville and Dragonville",Violence and sexual offences,13.1667,14.417,13.4313,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Anti-social behaviour,8.5833,8.3959,8.5657,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Bicycle theft,0.1667,0.1616,0.1472,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Burglary,1.8333,2.0261,1.9192,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Criminal damage and arson,4.0,4.0626,3.9609,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Other theft,2.8333,2.9108,2.9004,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Public order,5.4167,5.7792,5.3586,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Robbery,0.0,0.0,0.0,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Shoplifting,3.0,3.3786,3.0797,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Theft from the person,0.25,0.2495,0.2168,Machine learning,same
+2027-03,Framwellgate Moor and Aykley Heads,Vehicle crime,1.3333,1.3495,1.2823,12-month average,same
+2027-03,Framwellgate Moor and Aykley Heads,Violence and sexual offences,25.6667,28.104,26.1826,12-month average,same
+2027-03,Newton Hall and Brasside,Anti-social behaviour,2.5,2.4454,2.4672,12-month average,same
+2027-03,Newton Hall and Brasside,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-03,Newton Hall and Brasside,Burglary,0.6667,0.7368,0.7175,12-month average,same
+2027-03,Newton Hall and Brasside,Criminal damage and arson,2.0833,2.116,2.1271,12-month average,same
+2027-03,Newton Hall and Brasside,Other theft,0.5833,0.5993,0.6308,12-month average,same
+2027-03,Newton Hall and Brasside,Public order,1.0833,1.1558,1.0463,12-month average,same
+2027-03,Newton Hall and Brasside,Robbery,0.0,0.0,0.0,12-month average,same
+2027-03,Newton Hall and Brasside,Shoplifting,0.9167,1.0323,0.9846,12-month average,same
+2027-03,Newton Hall and Brasside,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-03,Newton Hall and Brasside,Vehicle crime,0.4167,0.4217,0.4665,12-month average,same
+2027-03,Newton Hall and Brasside,Violence and sexual offences,12.75,13.9607,12.4888,12-month average,same
+2027-03,Arnison Centre and Pity Me,Anti-social behaviour,8.1667,7.9884,8.1326,12-month average,same
+2027-03,Arnison Centre and Pity Me,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-03,Arnison Centre and Pity Me,Burglary,0.8333,0.921,0.799,12-month average,same
+2027-03,Arnison Centre and Pity Me,Criminal damage and arson,1.6667,1.6928,1.7351,12-month average,same
+2027-03,Arnison Centre and Pity Me,Other theft,1.3333,1.3698,1.3772,12-month average,same
+2027-03,Arnison Centre and Pity Me,Public order,2.3333,2.4895,2.4088,12-month average,same
+2027-03,Arnison Centre and Pity Me,Robbery,0.4167,0.4259,0.4004,12-month average,same
+2027-03,Arnison Centre and Pity Me,Shoplifting,16.0,18.019,17.0236,12-month average,same
+2027-03,Arnison Centre and Pity Me,Theft from the person,0.25,0.2495,0.2267,Machine learning,same
+2027-03,Arnison Centre and Pity Me,Vehicle crime,1.0833,1.0965,1.0994,12-month average,same
+2027-03,Arnison Centre and Pity Me,Violence and sexual offences,6.5,7.1172,6.8241,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Anti-social behaviour,9.9167,9.7002,9.8753,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Burglary,1.25,1.3814,1.1749,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Criminal damage and arson,5.3333,5.4168,5.618,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Other theft,1.5833,1.6266,1.6751,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Public order,2.6667,2.8452,2.6954,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Robbery,0.1667,0.1703,0.1473,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Shoplifting,2.0,2.2524,2.1552,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Vehicle crime,0.9167,0.9278,0.9456,12-month average,same
+2027-03,"Langley Moor, Meadowfield and Broompark",Violence and sexual offences,13.8333,15.147,13.99,12-month average,same
+2027-04,City centre,Anti-social behaviour,16.6667,15.3687,17.0334,12-month average,same
+2027-04,City centre,Bicycle theft,0.75,0.7389,0.6964,12-month average,same
+2027-04,City centre,Burglary,4.0,3.7797,4.0964,12-month average,same
+2027-04,City centre,Criminal damage and arson,6.4167,6.3787,6.7999,12-month average,same
+2027-04,City centre,Other theft,5.8333,5.8305,5.8997,12-month average,same
+2027-04,City centre,Public order,10.8333,11.6897,11.363,12-month average,same
+2027-04,City centre,Robbery,1.5833,1.5883,1.6452,12-month average,same
+2027-04,City centre,Shoplifting,9.75,10.2172,10.8387,12-month average,same
+2027-04,City centre,Theft from the person,0.5833,0.5616,0.5613,Machine learning,same
+2027-04,City centre,Vehicle crime,2.0833,2.1225,1.9192,12-month average,same
+2027-04,City centre,Violence and sexual offences,38.1667,42.147,39.354,12-month average,same
+2027-04,Viaduct and Crossgate,Anti-social behaviour,24.8333,22.8994,24.8733,12-month average,same
+2027-04,Viaduct and Crossgate,Bicycle theft,0.4167,0.4105,0.3798,12-month average,same
+2027-04,Viaduct and Crossgate,Burglary,2.6667,2.5198,2.5804,12-month average,same
+2027-04,Viaduct and Crossgate,Criminal damage and arson,6.25,6.213,6.4665,12-month average,same
+2027-04,Viaduct and Crossgate,Other theft,5.75,5.7472,5.6467,12-month average,same
+2027-04,Viaduct and Crossgate,Public order,13.0833,14.1175,13.5801,12-month average,same
+2027-04,Viaduct and Crossgate,Robbery,1.25,1.2539,1.3267,12-month average,same
+2027-04,Viaduct and Crossgate,Shoplifting,13.5833,14.2343,14.4107,12-month average,same
+2027-04,Viaduct and Crossgate,Theft from the person,0.8333,0.8023,0.8053,Machine learning,same
+2027-04,Viaduct and Crossgate,Vehicle crime,1.0,1.0188,0.9379,12-month average,same
+2027-04,Viaduct and Crossgate,Violence and sexual offences,34.1667,37.7298,35.2296,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Anti-social behaviour,1.75,1.6137,1.8953,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Bicycle theft,0.1667,0.1642,0.1466,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Burglary,1.25,1.1812,1.2342,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Criminal damage and arson,0.75,0.7456,0.8282,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Other theft,1.4167,1.416,1.4036,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Public order,1.1667,1.2589,1.2263,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Robbery,0.1667,0.1672,0.1527,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Shoplifting,2.8333,2.9691,3.1437,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-04,Neville's Cross and Crossgate Moor,Vehicle crime,0.0833,0.0849,0.1286,12-month average,same
+2027-04,Neville's Cross and Crossgate Moor,Violence and sexual offences,2.9167,3.2208,3.0752,12-month average,same
+2027-04,University science site and Shincliffe,Anti-social behaviour,2.4167,2.2285,2.5623,12-month average,same
+2027-04,University science site and Shincliffe,Bicycle theft,0.9167,0.9031,0.9239,12-month average,same
+2027-04,University science site and Shincliffe,Burglary,0.6667,0.6299,0.7107,12-month average,same
+2027-04,University science site and Shincliffe,Criminal damage and arson,1.5,1.4911,1.5239,12-month average,same
+2027-04,University science site and Shincliffe,Other theft,1.4167,1.416,1.3843,12-month average,same
+2027-04,University science site and Shincliffe,Public order,1.1667,1.2589,1.237,12-month average,same
+2027-04,University science site and Shincliffe,Robbery,0.0,0.0,0.0,12-month average,same
+2027-04,University science site and Shincliffe,Shoplifting,0.0833,0.0873,0.1073,12-month average,same
+2027-04,University science site and Shincliffe,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-04,University science site and Shincliffe,Vehicle crime,0.9167,0.9339,0.9423,12-month average,same
+2027-04,University science site and Shincliffe,Violence and sexual offences,4.5833,5.0613,4.8772,12-month average,same
+2027-04,Gilesgate,Anti-social behaviour,19.25,17.7509,19.105,12-month average,same
+2027-04,Gilesgate,Bicycle theft,0.9167,0.9031,0.9045,12-month average,same
+2027-04,Gilesgate,Burglary,4.5833,4.3309,4.1746,12-month average,same
+2027-04,Gilesgate,Criminal damage and arson,8.75,8.6982,8.5314,12-month average,same
+2027-04,Gilesgate,Other theft,6.1667,6.1637,6.2369,12-month average,same
+2027-04,Gilesgate,Public order,8.1667,8.8122,8.4768,12-month average,same
+2027-04,Gilesgate,Robbery,1.4167,1.4211,1.4774,12-month average,same
+2027-04,Gilesgate,Shoplifting,40.25,42.1788,44.3619,12-month average,same
+2027-04,Gilesgate,Theft from the person,0.4167,0.4011,0.394,Machine learning,same
+2027-04,Gilesgate,Vehicle crime,3.4167,3.4808,3.2553,12-month average,same
+2027-04,Gilesgate,Violence and sexual offences,29.25,32.3004,30.2428,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Anti-social behaviour,5.25,4.8412,5.2584,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Burglary,1.8333,1.7324,1.7361,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Criminal damage and arson,2.9167,2.8994,2.9251,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Other theft,4.5833,4.5811,4.5927,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Public order,2.0,2.1581,2.1147,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Robbery,0.0833,0.0836,0.0823,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Shoplifting,5.9167,6.2002,6.087,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-04,"Belmont, Carrville and Dragonville",Vehicle crime,1.3333,1.3584,1.2506,12-month average,same
+2027-04,"Belmont, Carrville and Dragonville",Violence and sexual offences,13.1667,14.5398,13.6136,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Anti-social behaviour,8.5833,7.9149,8.9897,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Bicycle theft,0.1667,0.1642,0.1491,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Burglary,1.8333,1.7324,1.8663,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Criminal damage and arson,4.0,3.9763,4.0192,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Other theft,2.8333,2.8319,2.8912,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Public order,5.4167,5.8448,5.5359,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Robbery,0.0,0.0,0.0,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Shoplifting,3.0,3.1438,3.1895,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Theft from the person,0.25,0.2407,0.2186,Machine learning,same
+2027-04,Framwellgate Moor and Aykley Heads,Vehicle crime,1.3333,1.3584,1.2506,12-month average,same
+2027-04,Framwellgate Moor and Aykley Heads,Violence and sexual offences,25.6667,28.3434,26.5379,12-month average,same
+2027-04,Newton Hall and Brasside,Anti-social behaviour,2.5,2.3053,2.6507,12-month average,same
+2027-04,Newton Hall and Brasside,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-04,Newton Hall and Brasside,Burglary,0.6667,0.6299,0.6999,12-month average,same
+2027-04,Newton Hall and Brasside,Criminal damage and arson,2.0833,2.071,2.1743,12-month average,same
+2027-04,Newton Hall and Brasside,Other theft,0.5833,0.583,0.6288,12-month average,same
+2027-04,Newton Hall and Brasside,Public order,1.0833,1.169,1.1124,12-month average,same
+2027-04,Newton Hall and Brasside,Robbery,0.0,0.0,0.0,12-month average,same
+2027-04,Newton Hall and Brasside,Shoplifting,0.9167,0.9606,1.0112,12-month average,same
+2027-04,Newton Hall and Brasside,Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-04,Newton Hall and Brasside,Vehicle crime,0.4167,0.4245,0.4537,12-month average,same
+2027-04,Newton Hall and Brasside,Violence and sexual offences,12.75,14.0797,12.7675,12-month average,same
+2027-04,Arnison Centre and Pity Me,Anti-social behaviour,8.1667,7.5307,8.627,12-month average,same
+2027-04,Arnison Centre and Pity Me,Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-04,Arnison Centre and Pity Me,Burglary,0.8333,0.7874,0.7827,12-month average,same
+2027-04,Arnison Centre and Pity Me,Criminal damage and arson,1.6667,1.6568,1.7679,12-month average,same
+2027-04,Arnison Centre and Pity Me,Other theft,1.3333,1.3327,1.3686,12-month average,same
+2027-04,Arnison Centre and Pity Me,Public order,2.3333,2.5178,2.5198,12-month average,same
+2027-04,Arnison Centre and Pity Me,Robbery,0.4167,0.418,0.4149,12-month average,same
+2027-04,Arnison Centre and Pity Me,Shoplifting,16.0,16.7667,17.2593,12-month average,same
+2027-04,Arnison Centre and Pity Me,Theft from the person,0.25,0.2407,0.226,Machine learning,same
+2027-04,Arnison Centre and Pity Me,Vehicle crime,1.0833,1.1037,1.0693,12-month average,same
+2027-04,Arnison Centre and Pity Me,Violence and sexual offences,6.5,7.1779,6.9167,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Anti-social behaviour,9.9167,9.1444,10.4757,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Bicycle theft,0.0,0.0,0.0,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Burglary,1.25,1.1812,1.1544,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Criminal damage and arson,5.3333,5.3017,5.6519,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Other theft,1.5833,1.5826,1.6646,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Public order,2.6667,2.8775,2.8196,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Robbery,0.1667,0.1672,0.1527,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Shoplifting,2.0,2.0958,2.213,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Theft from the person,0.0,0.0,0.0,Machine learning,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Vehicle crime,0.9167,0.9339,0.9226,12-month average,same
+2027-04,"Langley Moor, Meadowfield and Broompark",Violence and sexual offences,13.8333,15.276,14.1798,12-month average,same
