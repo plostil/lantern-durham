@@ -74,6 +74,7 @@ def main():
     season = sub.add_parser("seasonal", help="test what differs by month, following docs/seasonal_protocol.md")
     season.add_argument("step", choices=("search", "final", "save"))
     sub.add_parser("ranges", help="work out how far real months fall from the average")
+    sub.add_parser("score", help="score the saved forecasts on any month the police have since published")
     sub.add_parser("streets", help="fetch the app's street map")
     sub.add_parser("release", help="write the figures the app shows")
     sub.add_parser("load", help="put the figures in the database")
@@ -103,6 +104,9 @@ def main():
     if a.command == "ranges":
         from .ranges import ranges
         sys.exit(ranges())
+    if a.command == "score":
+        from .live import live
+        sys.exit(live())
     if a.command == "streets":
         from .streets import streets
         sys.exit(streets())

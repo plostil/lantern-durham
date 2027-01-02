@@ -22,6 +22,8 @@ It forecasts places, never people. This is an independent project, not a Durham 
 
 **Does the time of year matter?** Not in a way the test could prove. Across 10 areas and 11 incident types, a simple seasonal average passed for none. Machine learning passed for two, with 2 to 3% less error, but the gain did not look seasonal. So My area shows the same figures every month ([rules](docs/seasonal_protocol.md), [results](reports/seasonal_results.md)).
 
+The cleanest test is still to come: the map's forecasts for November 2026 to April 2027 were saved before police published those months. They are [scored here](reports/live_results.md) as each month comes out, under [rules fixed beforehand](docs/live_protocol.md).
+
 ![Yearly results for the model and the 12-month average, and the gap for each crime type tested](reports/history.png)
 
 Read more: [one-page summary](reports/model_summary.md), [first test](reports/model_results.md), [108 older months](reports/history_results.md), [improved model](reports/improve_results.md), [further ahead](reports/ahead_results.md), [data quality](reports/data_quality.md).

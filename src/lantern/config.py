@@ -52,6 +52,9 @@ HISTORY_FIRST, HISTORY_LAST = "2014-11", "2025-10"
 # Each archive holds about 36 months. Later archives come first, because they carry corrections.
 ARCHIVES = ("2026-09", "2023-10", "2020-10", "2017-10")
 
+# Months scored against the saved forecasts, kept apart so no earlier result can pick them up.
+LIVE = ROOT / "data" / "live"
+
 # Files the app reads. Totals per square and month only, so they are safe to keep in git.
 WEB_DATA = ROOT / "web" / "public" / "data"
 

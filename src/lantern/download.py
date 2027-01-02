@@ -29,19 +29,31 @@ def absent_months(path, first, last):
     return [m for m in month_range(first, last) if m not in held]
 
 
-def download(dest=RAW):
-    jar = http.cookiejar.CookieJar()
-    web = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+def browser():
+    """A function that fetches pages from the site, keeping its cookies."""
+    web = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
     def get(url, data=None):
         req = urllib.request.Request(url, data=data, headers={"Referer": f"{SITE}/data/"})
         return web.open(req, timeout=60)
+    return get
 
-    first, last = latest_months(json.load(get(f"{SITE}/api/crimes-street-dates")))
+
+def street_dates(get):
+    return json.load(get(f"{SITE}/api/crimes-street-dates"))
+
+
+def published_months():
+    return {d["date"] for d in street_dates(browser())}
+
+
+def fetch(first, last, out, get=None):
+    """Save the police's zip for a run of months to `out`. If it holds no file for this force, save nothing and return None."""
+    get = get or browser()
     page = get(f"{SITE}/data/").read().decode()
     token = re.search(r"name='csrfmiddlewaretoken' value='([^']+)'", page)
     if not token:
-        raise RuntimeError("The download form has changed. Download the zip by hand into data/raw/.")
+        raise RuntimeError(f"The download form has changed. Download the zip by hand into {out.parent}.")
     form = {
         "csrfmiddlewaretoken": token[1],
         "date_from": first,
@@ -64,14 +76,25 @@ def download(dest=RAW):
     else:
         raise RuntimeError("The site took too long to generate the file.")
 
-    dest.mkdir(parents=True, exist_ok=True)
-    out = dest / f"{FORCE}-street_{first}_to_{last}.zip"
+    out.parent.mkdir(parents=True, exist_ok=True)
     part = out.with_suffix(".part")
     part.write_bytes(get(state["url"]).read())
     absent = absent_months(part, first, last)
+    if len(absent) == len(month_range(first, last)):
+        part.unlink()
+        return None
     if absent:
         print(f"Warning: the police download has no file for {', '.join(absent)}.")
     part.replace(out)
+    return out
+
+
+def download(dest=RAW):
+    get = browser()
+    first, last = latest_months(street_dates(get))
+    out = fetch(first, last, dest / f"{FORCE}-street_{first}_to_{last}.zip", get)
+    if not out:
+        raise RuntimeError(f"The police download has no files for {FORCE}.")
     (dest / "source.json").write_text(json.dumps({
         "file": out.name,
         "source": f"{SITE}/data/",
